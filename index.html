@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#24082f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ether Wars">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>html,body{margin:0;padding:0}</style>
 <title>Ether Wars</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -423,6 +431,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
 .lb-desc ul{line-height:1.4}
 @media (max-height:740px){.title.lobby{padding:10px 14px}.title.lobby .t-name{display:none}.title.lobby .lb-l{display:none}.lb-slot{min-height:36px;padding:3px 10px 3px 8px}.lb-slot svg{width:22px;height:22px}#tLobby{gap:6px}.lb-desc{padding:7px 10px}}
 @media (max-height:620px){.lb-desc p{display:none}.lb-slot small{display:none}}
+.fs-off .fs-only{display:none}
 #mRoster{margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
 #mRoster .t-lbl{margin-bottom:2px}
 .mr-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid rgba(111,211,255,.25);border-left:4px solid var(--c);border-radius:8px;font-size:14px}
@@ -548,7 +557,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station. Break theirs.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button></div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div>
     <div class="t-step" id="tMpStep" hidden>
       <label class="t-field"><span class="t-lbl">Your name</span><input id="tMpName" class="t-in" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Player"></label>
       <button class="t-btn primary" id="tHost" type="button">Host</button>
@@ -594,6 +603,8 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
     <button class="m-btn" data-menu="sfx" id="mSfx" type="button" aria-pressed="true">Sound: On</button>
     <div style="height:8px"></div>
     <button class="m-btn" data-menu="tut" id="mTut" type="button" aria-pressed="true">Tutorials: On</button>
+    <div class="fs-only" style="height:8px"></div>
+    <button class="m-btn fs-only" data-menu="fs" id="mFs" type="button" aria-pressed="false">Full screen: Off</button>
     <div style="height:8px"></div>
     <button class="m-btn" data-menu="title" type="button">Main menu</button>
   </div>
@@ -6015,6 +6026,17 @@ $('tLobby').addEventListener('click', e => {
   const c = e.target.closest('[data-lcol]'); if (c && !c.disabled) { setup.color = c.dataset.lcol; saveSetup(); renderSetup(); myCard(); renderLobby(); $('lbCols').querySelector(`[data-lcol=${setup.color}]`).focus(); }
 });
 addEventListener('pagehide', () => { if (MP.conn) MP.conn.leave(); });
+/* (v74) full screen: offered where the browser allows it (Android, desktop) and the game isn't already running as an installed app */
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsOk = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && (!!fsEl() || !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);   // still shown while full screen, so it can exit
+function fsLabel() { document.body.classList.toggle('fs-off', !fsOk()); const on = !!fsEl(); $('mFs').textContent = `Full screen: ${on ? 'On' : 'Off'}`; $('mFs').setAttribute('aria-pressed', String(on)); $('tFs').textContent = on ? 'Exit full screen' : 'Full screen'; }
+function toggleFs() {
+  const d = document.documentElement;
+  try { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } } catch (e) {}
+}
+$('tFs').onclick = toggleFs;
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, fsLabel);
+fsLabel();
 /* quick select: Gatherers, attack ships (with Fighter / Bomber / Viper toggles), the scout, and the inventory */
 let gathIdx = -1, ftogOn = null;
 const FT_CLS = ['fighter', 'bomber', 'viper'];
@@ -6279,6 +6301,7 @@ menuEl.addEventListener('click', e => {
   if (b.dataset.menu === 'title') { $('mMain').hidden = true; $('mConfirm').hidden = false; menuEl.querySelector('[data-menu=stay]').focus(); }   // warn first: it ends the game
   if (b.dataset.menu === 'stay') { $('mConfirm').hidden = true; $('mMain').hidden = false; }
   if (b.dataset.menu === 'quit') location.reload();
+  if (b.dataset.menu === 'fs') toggleFs();
 });
 
 /* ---------- Loop ---------- */

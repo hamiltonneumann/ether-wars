@@ -9,9 +9,19 @@ A space-themed, top-down real-time strategy game that runs in the browser. Mine 
 | Path | What it is |
 | --- | --- |
 | `index.html` | The whole game: one file of HTML, CSS and JavaScript. Art and sound are drawn and synthesized in code. |
+| `manifest.webmanifest`, `icons/` | Home-screen app settings and icons. |
+| `tools/build-gh.sh` | Builds this `index.html` from the claude.ai artifact source. |
 | `vendor/peerjs.min.js` | [PeerJS](https://peerjs.com) 1.5.4 (MIT), used for multiplayer connections. |
 
 No build step. Open `index.html` through any static web server (for example `python3 -m http.server`) to play locally.
+
+## Full screen on phones
+
+The site is an installable web app (`manifest.webmanifest`, `icons/`), so it can run without the browser bars:
+
+- **iPhone / iPad (Safari):** Share → **Add to Home Screen**, then open Ether Wars from the home screen.
+- **Android (Chrome):** ⋮ menu → **Add to Home screen** / **Install app**. Or tap **Full screen** on the main menu or in the in-game menu.
+- **Desktop:** the **Full screen** button, or install it from the address bar.
 
 ## Multiplayer
 
