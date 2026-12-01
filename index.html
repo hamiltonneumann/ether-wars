@@ -87,6 +87,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 @keyframes luStroke{0%,30%{stroke:#6fd3ff;filter:none}36%{stroke:#fff;filter:drop-shadow(0 0 6px #6fd3ff) drop-shadow(0 0 14px #6fd3ff)}60%,100%{stroke:#6fd3ff;filter:drop-shadow(0 0 4px rgba(111,211,255,.6))}}
 @media (prefers-reduced-motion:reduce){#lvlUp{animation:luFade 3.8s both}}
 @keyframes luFade{0%,100%{opacity:0}10%,80%{opacity:1}}
+ /* (v80) dread plate: Gatherer lost / player defeated. Slow drop, a dying flicker; see-through, never blocks taps */
+#doomPlate{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);z-index:41;pointer-events:none;font:700 20px var(--display);letter-spacing:.35em;color:#ffe1e1;background:rgba(40,4,8,.82);border:1.5px solid #ff4a4a;border-radius:5px;padding:6px 14px 6px 18px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;transform:translateX(-50%);animation:dpIn 4.2s cubic-bezier(.3,0,.3,1) both}
+#doomPlate[hidden]{display:none}
+@keyframes dpIn{0%{opacity:0;transform:translate(-50%,-30%)}12%,80%{opacity:1;transform:translate(-50%,0)}84%{opacity:.2}86%{opacity:.9}100%{opacity:0;transform:translate(-50%,12%)}}
+@media (max-width:420px){#doomPlate{font-size:16px;letter-spacing:.25em}}
+@media (prefers-reduced-motion:reduce){#doomPlate{animation:luFade 4.2s both}}
 #toast{position:fixed;top:calc(46px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.18em;
   color:#cfe9ff;text-transform:uppercase;pointer-events:none;text-shadow:0 0 8px rgba(120,200,255,.7)}
 .bl{bottom:calc(12px + env(safe-area-inset-bottom,0px));left:calc(12px + env(safe-area-inset-left,0px));min-width:200px}
@@ -538,6 +544,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
   <button id="menuBtn" type="button" aria-label="Menu" title="Menu (P pauses)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </div>
 <div id="toast" hidden></div>
+<div id="doomPlate" hidden role="status"></div>
 <div id="lvlUp" hidden aria-live="polite" aria-label="Level up"><div class="lu-hex"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round"><path class="hx" d="M50 4 90 27v46L50 96 10 73V27z" fill="rgba(6,18,54,.85)" stroke="#6fd3ff" stroke-width="3.5"/><path d="M50 14 81 32v36L50 86 19 68V32z" stroke="#6fd3ff" stroke-opacity=".45" stroke-width="2"/></svg><div class="lu-roll"><span class="old" id="luOld">1</span><span class="new" id="luN">2</span></div></div><div class="lu-plate">LEVEL UP</div></div>
 
 <div class="hud bl" id="sel" hidden></div>
@@ -1312,6 +1319,19 @@ function addXP(team, n, x, y) {
   if (X.lvl >= MAX_LVL) X.xp = 0;
 }
 let lvlPop = 0, luT = 0;
+let doomQ = [], doomT = 0;
+function doomFx(text, color) {                         // (v80) one at a time: a second loss waits for the first plate to finish
+  doomQ.push({ text, color }); if (doomQ.length === 1) doomNext();
+}
+function doomNext() {
+  const el = document.getElementById('doomPlate'), o = doomQ[0]; if (!el || !o) return;
+  const c = o.color || '#ff4a4a', rgb = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) || 0);
+  el.textContent = o.text; el.style.borderColor = c;
+  el.style.background = `rgba(${rgb.map(v => Math.round(v * 0.16)).join(',')},.84)`;
+  el.style.color = o.color ? `rgb(${rgb.map(v => Math.round(v + (255 - v) * 0.75)).join(',')})` : '#ffe1e1';
+  el.hidden = true; void el.offsetWidth; el.hidden = false;
+  clearTimeout(doomT); doomT = setTimeout(() => { el.hidden = true; doomQ.shift(); doomNext(); }, 4300);
+}
 function levelUpFx(n) {                                // (v77) hex badge under the top bar: rolls from the old level to the new one
   const el = document.getElementById('lvlUp'); if (!el) return;
   document.getElementById('luOld').textContent = n - 1;
@@ -3713,7 +3733,7 @@ function fireTurret(f, tgt) {
   }
   if (vis) flashes.push({ x: f.x + c * 16, y: f.y + s * 16, t: 0, c: G.c, r: lv === 3 ? 16 : 9 });
 }
-/* (v79) idle attack ships of yours rush to a nearby friend under fire, fight only while it's being shot, then fly back */
+/* (v79-80) idle Fighters of yours rush to a nearby friend under fire, fight only while it's being shot, then fly back */
 const DEFEND = { r: 1500, drop: 450 };              // r: how far an idle ship will go to help; drop: how far it lets an attacker get from the victim
 function defendCall(f) {
   let best = null, bd = DEFEND.r;
@@ -3767,7 +3787,7 @@ function updateFighter(f, dt) {
   }
   if (f.scanT <= 0) {
     f.scanT = 0.25;
-    if (T === 'p') updateDefend(f);
+    if (T === 'p' && f.cls === 'fighter') updateDefend(f);   // (v80) Fighters only
     const r = fighterTarget(f); f.aim = r.aim;
     if (!f.target && (f.state !== 'move' || (f.hitBy && time - f.hitAt < RECENT && r.best === f.hitBy)) && !(f.leashT > time && r.best && dist(f, r.best) > C.range)) f.target = r.best;
     else if (f.target && !f.forced && r.best && r.best !== f.target && (T !== 'px' || dist(f, r.best) < CL(f).range + 140) && tierOf(f, r.best) < tierOf(f, f.target)) f.target = r.best;   // a higher-priority enemy came into range: switch
@@ -3990,6 +4010,7 @@ function destroyStruct(u) {
   u.hp = 0; u.dead = true;
   const last = !mine && foeTeams('p').length === 0;          // the last computer player standing just fell
   if (mine || last) gameOver = mine ? 'lose' : 'win';
+  else if (T.player && T.player.human && Object.keys(TEAMS).filter(k => k !== 'px').length > 2) doomFx(`${T.player.name.toUpperCase()} DEFEATED`, T.accent);   // (v80) an online player falls in a 3-4 player match
   else toast(`${T.player ? esc(T.player.name) : T.name + ' enemy'} eliminated · ${foeTeams('p').length} left`);
   boom(u.x, u.y, 700, 220, ['#ffd23f', '#ff8a3d', '#ffffff', '#ff5a4a', T.accent, T.gen[1]]);
   deaths.push({ T, t: 0, next: 0, dissolved: false, shown: !(mine || last) });
@@ -4366,7 +4387,7 @@ function destroyGatherer(g) {
     if (killer === 'p' && got.length) { floaters.push({ x: g.x, y: g.y - 110, t: 0, text: 'Bounty ' + got.map(([k, v]) => `+${v} ${k}`).join(' '), c: '#ffd23f' }); toast('Enemy Gatherer destroyed · bounty collected'); }
   }
   recalcRes(); updateCaps();
-  if ((g.team || 'p') === 'p') toast('Gatherer destroyed');
+  if ((g.team || 'p') === 'p') { doomFx('GATHERER LOST'); }
 }
 /* small health bar over any damaged ship you can see */
 function drawHpBars() {   // bombers get a wider bar
@@ -6481,7 +6502,7 @@ requestAnimationFrame(frame);
   const td = tryDeposit; tryDeposit = (h, g) => { const t = g.team || 'p', b = tot(t), r = td(h, g); const got = Math.max(0, tot(t) - b); if (STATS[t]) STATS[t].mined += got; if (got) addXP(t, got / 10 * XP.per10 * (facOf(t) === 'guild' ? XP.guildMine : 1)); return r; };
   const gs = grantSalvage; grantSalvage = (team, w, rescue) => { const b = tot(team); gs(team, w, rescue); STATS[team].mined += Math.max(0, tot(team) - b); };
 }
-window.__ew = { crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen };
+window.__ew = { doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen };
 })();
 </script>
 
