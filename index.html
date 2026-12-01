@@ -554,6 +554,21 @@ button.lb-slot.add span{color:rgba(191,230,255,.75)}
   #abil2{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
   .menu{max-height:calc(100% - 80px)}
 }
+/* (v93, hamilton) phones: the resource bar lives at the bottom, everything else in the lower corners steps up above it,
+   and the build/research sheet opens above the bar so resources stay in view */
+@media (max-width:640px), (pointer:coarse) and (max-height:640px), (pointer:coarse) and (max-width:900px){
+  :root{--hb:50px}
+  .topbar{top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  #qsel{bottom:calc(12px + var(--hb) + env(safe-area-inset-bottom,0px))}
+  #sel.bl{bottom:calc(12px + var(--hb) + env(safe-area-inset-bottom,0px))}
+  #inv,body.abon #inv{bottom:calc(12px + var(--hb) + env(safe-area-inset-bottom,0px))}
+  :is(#abil,#abil2),body.ab2 #abil{bottom:calc(12px + var(--hb) + env(safe-area-inset-bottom,0px))}
+  #abil2{bottom:calc(56px + var(--hb) + env(safe-area-inset-bottom,0px))}
+  #guide{bottom:calc(max(16vh, 112px) + var(--hb) + env(safe-area-inset-bottom,0px))}
+  #aimTag{bottom:calc(124px + var(--hb) + env(safe-area-inset-bottom,0px))}
+  .upg#upg{left:12px;right:12px;width:auto;bottom:calc(10px + var(--hb) + env(safe-area-inset-bottom,0px));height:min(430px,56vh);max-height:none;padding-bottom:12px;border-radius:18px;border-bottom:1.5px solid var(--holo)}   /* (v93) a pop-up window, one fixed size for every tab (longer tabs scroll inside) */
+  html.app .sbar{height:env(safe-area-inset-top,0px);border:0}
+}
 </style>
 
 <canvas id="game" tabindex="0" aria-label="Ether Wars map"></canvas>
@@ -613,7 +628,7 @@ button.lb-slot.add span{color:rgba(191,230,255,.75)}
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station. Break theirs.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v92</div></div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v94</div></div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -692,7 +707,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v92';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v94';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -1102,7 +1117,7 @@ function setAim(id) {
 }
 function dropItem(id, x, y) {
   if (!inv[id]) { setAim(null); return false; }
-  inv[id]--; setAim(null); invKey = ''; renderInv(); SFX.play('build');
+  inv[id]--; setAim(null); invKey = ''; renderInv(); SFX.play('item_' + id);
   if (id === 'blackhole') { holes.push({ x, y, t: 0, parts: [] }); toast('Black hole opening'); }
   if (id === 'bounty') hirePirates(x, y);
   pings.push({ x, y, t: 0, c: id === 'blackhole' ? '#c08bff' : '#ffb347' });
@@ -1207,7 +1222,7 @@ function useItem(id) {
   if (!inv[id]) { toast(`No ${I.name} left · buy more in the Store`); return false; }
   if (id === 'overcharge' && TEAMS.p.overUntil > time) { toast('Overcharge is already running'); return false; }
   if (I.aim) { setAim(aiming === id ? null : id); return false; }     // aimed items are spent when you pick the spot
-  inv[id]--; SFX.play('build');
+  inv[id]--; SFX.play('item_' + id);
   if (id === 'repair') {
     let n = 0;
     for (const u of allShips()) if ((u.team || 'p') === 'p' && u.hp < u.maxHp) { u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.5); n++; if (seenByYou(u, 40)) for (let k = 0; k < 6; k++) repairSpark(u.x + rand(-18, 18), u.y + rand(-18, 18)); }
@@ -1356,7 +1371,7 @@ function addXP(team, n, x, y) {
   X.xp += n;
   while (X.lvl < MAX_LVL && X.xp >= xpNeed(X.lvl)) {
     X.xp -= xpNeed(X.lvl); X.lvl++; X.sp++;
-    if (team === 'p') { levelUpFx(X.lvl); SFX.play('build'); setTimeout(() => SFX.play('build'), 140); lvlPop = 1.2; }
+    if (team === 'p') { levelUpFx(X.lvl); SFX.play('levelUp'); lvlPop = 1.2; }
   }
   if (X.lvl >= MAX_LVL) X.xp = 0;
 }
@@ -2674,7 +2689,7 @@ function addChunk(x, y, R, dir, sp, size) {
 const ACCENTS = ['#ffd23f', '#7dff8a', '#5fd8ff', '#ff5fd2', '#ff8a3d'];
 function crushAsteroid(a) {
   const R = RES[a.type];
-  if (inSight(a.x, a.y, 200)) crushFx(a, R);
+  if (inSight(a.x, a.y, 200)) { crushFx(a, R); SFX.play('crush', a.x, a.y); }
   a.dead = true;
   asteroids.splice(asteroids.indexOf(a), 1);
   for (const c of clusters) { const k = c.list.indexOf(a); if (k >= 0) c.list.splice(k, 1); }
@@ -2819,7 +2834,7 @@ function updatePickups(dt) {
       const put = creditTeam(team, c.type, c.amount, u.kind === 'gatherer' ? u : null);
       if (put > 0) {
         c.amount -= put; STATS[team].mined += put;
-        if (team === 'p') { bump(c.type); SFX.play('deposit', u.x, u.y); floaters.push({ x: u.x + rand(-20, 20), y: u.y - 40, t: 0, text: `+${put}`, c: '#ffffff', small: true }); }
+        if (team === 'p') { bump(c.type); SFX.play('pickup', u.x, u.y); floaters.push({ x: u.x + rand(-20, 20), y: u.y - 40, t: 0, text: `+${put}`, c: '#ffffff', small: true }); }
       }
     }
     for (const h of harvesters) {
@@ -2900,7 +2915,7 @@ const wrecks = [], junk = [];
 const SALVAGE_TIME = 30;
 /* a scout that circles a wreck for 30s strips it: one big haul of a random resource, plus some of another */
 function grantSalvage(team, w, rescue = false) {
-  w.salvaged = true; addXP(team, rescue ? XP.rescue : XP.salvage, w.x, w.y);
+  w.salvaged = true; addXP(team, rescue ? XP.rescue : XP.salvage, w.x, w.y); if (team === 'p') SFX.play('pickup');
   if (wrecks.includes(w)) {                             // stripped bare: it breaks up and clears away
     w.fade = 0;
     if (inSight(w.x, w.y, 200)) for (const p of w.pieces) for (let k = 0; k < 14; k++) addChunk(w.x + p.dx, w.y + p.dy, DEBRIS, rand(0, TAU), rand(30, 140), rand(2, 6));
@@ -3044,7 +3059,7 @@ function spawnAnomaly() {
     if (clusters.some(c => c.list.length && Math.hypot(c.x - x, c.y - y) < 520)) continue;
     if (anomalies.some(a => Math.hypot(a.x - x, a.y - y) < 600)) continue;
     const type = ['metal', 'water', 'crystal'][Math.floor(Math.random() * 3)];
-    anomalies.push({ x, y, t: 0, type, wreck: Math.random() < 0.35 });         // about a third leave a fresh shipwreck
+    anomalies.push({ x, y, t: 0, type, wreck: Math.random() < 0.35 }); SFX.play('anomaly', x, y);         // about a third leave a fresh shipwreck
     toast('Anomaly detected');
     return;
   }
@@ -3327,6 +3342,7 @@ function updateRescue(dt) {
 }
 function anomalyBurst(an) {
   const R = RES[an.type];
+  SFX.play('warp', an.x, an.y);
   flashes.push({ x: an.x, y: an.y, t: 0, c: R.ui, r: 260 });
   for (let i = 0; i < 900; i++) {
     const roll = Math.random();
@@ -3364,6 +3380,7 @@ let toastTimer = 0;
 function toast(text) {
   if (SYNC.capture) return;                            // (v81) a remote player's order running on the host: not your news
   if (SYNC.role === 'client') { const k = text + '|', now = performance.now(); if (SYNC.lastToast === k && now - SYNC.lastToastT < 3000) return; SYNC.lastToast = k; SYNC.lastToastT = now; }   // the host's update can replay a moment you already saw
+  if (/recharging|need more|not enough|can't afford|at most|cap reached/i.test(text)) SFX.play('deny');
   const el = $('toast'); el.textContent = text; el.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
 }
@@ -3532,6 +3549,15 @@ function harvWork(h) {
   if (TM(h).upgrades.radar && g.state === 'idle') return radarPick(h);
   return null;
 }
+function orderSound(gs, ds, ss, fs) {             // (v94) each kind answers an order in its own voice
+  if (SYNC.capture || MP.server) return;
+  const at = () => [];                              // your own units answer at full volume
+  if (gs.length) SFX.play('gatherBoot', ...at(gs[0]));
+  if (ds.length) SFX.play('droneAck', ...at(ds[0]));
+  if (ss.length && !gs.length && !ds.length && !fs.length) SFX.play('ackScout', ...at(ss[0]));
+  const cls = [...new Set(fs.map(f => f.cls))];
+  cls.slice(0, 2).forEach((c, i) => setTimeout(() => SFX.play(c === 'bomber' ? 'ackBomber' : c === 'viper' ? 'ackViper' : 'ackFighter'), i * 130));
+}
 function cmdHarvest(h, a) {
   h.target = a;
   if (h.cargo && h.load >= 0.5) h.state = 'return';
@@ -3551,6 +3577,7 @@ function commandAt(wx, wy, clicked) {
   const gs = gatherers.filter(u => u.sel), ds = drones.filter(u => u.sel), ss = scouts.filter(u => u.sel), fs0 = fighters.filter(u => u.sel);
   const fs = fs0;
   if (!gs.length && !ds.length && !ss.length && !fs.length) return false;
+  orderSound(gs, ds, ss, fs0);
   if (ss.length) {
     // objective: a ship (yours or a visible enemy), a base, or a field. Otherwise just fly there.
     const unit = (clicked && hostile(clicked) ? clicked : null) || enemyAt(wx, wy);          // enemies only: your own ships and base just get selected
@@ -3891,6 +3918,7 @@ function updateFighter(f, dt) {
 function boostBomber(f) {
   if (f.cls !== 'bomber' || f.boostCd > 0) return false;
   f.boostT = BOOST.t; f.boostCd = BOOST.t + BOOST.cd;
+  if (seenByYou(f, 120)) SFX.play('boost', f.x, f.y);
   if (seenByYou(f, 120)) { flashes.push({ x: f.x - Math.cos(f.ang) * 46, y: f.y - Math.sin(f.ang) * 46, t: 0, c: '#ffd23f', r: 40 });
     for (let k = 0; k < 40; k++) { const a = f.ang + Math.PI + rand(-0.8, 0.8), v = rand(100, 340);
       addP({ kind: 'streak', x: f.x - Math.cos(f.ang) * 46, y: f.y - Math.sin(f.ang) * 46, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.9, life: rand(0.3, 0.7), max: 0.7, c: ['#ffffff', '#ffd23f', '#ff8a3d', '#ff5ad1'][k % 4], s: 2 }); } }
@@ -3907,7 +3935,7 @@ function findResource(sc) {
   if (seenByYou(sc, 60)) { flashes.push({ x: sc.x, y: sc.y, t: 0, c: '#7dffb2', r: 46 });
     for (let k = 0; k < 28; k++) { const a = rand(0, TAU), v = rand(80, 260);
       addP({ kind: 'streak', x: sc.x, y: sc.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.9, life: rand(0.3, 0.6), max: 0.6, c: ['#ffffff', '#7dffb2', '#6fd3ff'][k % 3], s: 2 }); } }
-  if ((sc.team || 'p') === 'p') toast('Scout is hunting for a new field');
+  if ((sc.team || 'p') === 'p') { toast('Scout is hunting for a new field'); SFX.play('scan'); }
   return true;
 }
 function jumpHome(sc) {
@@ -3919,7 +3947,7 @@ function jumpHome(sc) {
   if ((sc.team || 'p') === 'p' || seenByYou(sc)) burst(sc.x, sc.y);
   sc.x = B.x + Math.cos(a) * SCOUT.orbitR; sc.y = B.y + Math.sin(a) * SCOUT.orbitR; sc.ang = a + Math.PI / 2; sc.speed = 0;
   sc.state = 'home'; sc.dest = null; sc.obj = null; sc.wreck = null; sc.field = null; sc.jumpCd = JUMP_CD;
-  if ((sc.team || 'p') === 'p') { burst(sc.x, sc.y); toast('Scout jumped home'); }
+  if ((sc.team || 'p') === 'p') { burst(sc.x, sc.y); toast('Scout jumped home'); SFX.play('jump'); }
   return true;
 }
 function jumpSelected() {
@@ -4114,7 +4142,7 @@ function updateDeaths(dt) {
     }
     if (!D.shown && D.t >= 9) {
       D.shown = true;
-      $('endTitle').textContent = mine ? 'Defeat' : 'Victory';
+      $('endTitle').textContent = mine ? 'Defeat' : 'Victory'; SFX.play(mine ? 'defeat' : 'victory');
       $('endText').textContent = (mine ? 'Your generator was destroyed.' + (SYNC.hostOut ? ' You are hosting: keep this tab open until the match ends.' : '') : aiTeams().length > 1 ? 'Every enemy generator is destroyed. Ether is yours.' : 'The enemy generator is destroyed. Ether is yours.') + ' Game time ' + clockText(time) + '.';
       const rs = t => Object.values(NODE).filter(N => N.has(TEAMS[t].upgrades)).length;
       const rows = [['Resources gathered', 'mined'], ['Ships built', 'built'], ['Ships destroyed', 'kills'], ['Ships lost', 'lost'], ['Modules destroyed', 'mods']];
@@ -4304,99 +4332,436 @@ function drawBullets() {
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
-/* ---------- Sound: tiny lo-fi synth, no audio files ----------
-   Everything is made from a few oscillators and a crunchy noise buffer, run through a bit-crusher
-   and a low-pass. Big explosions are mostly low rumble. Sounds fade out as they leave the screen. */
+/* ---------- Sound (v94): a small synth, no audio files ----------
+   Every sound is built from oscillators and three noise colors (white, pink, brown), panned by where it
+   happens on screen, through a soft space reverb and a gentle compressor. Ambience is a slow stereo
+   "space wind". SFX.locate(x, y) -> {v, pan} is set by the game; without it everything plays centered. */
 const SFX = (() => {
-  let ac = null, out = null, noise = null, muted = false;
+  let ac = null, sfx = null, rev = null, master = null, amb = null, bed = null, muted = false, VOL = 0.8, ambOn = true;
   try { muted = localStorage.getItem('ew-sfx') === 'off'; } catch (e) {}
-  const last = {}, VOL = 0.6;
+  const N = {}, last = {}, R = (a, b) => a + Math.random() * (b - a);
+  let live = 0;
+  function noiseBuf(kind, secs) {
+    const n = Math.round(ac.sampleRate * secs), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, br = 0, pk = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      if (kind === 'w') d[i] = w;
+      else if (kind === 'p') {                       // Paul Kellet's pink filter
+        b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+        b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+        d[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362; b6 = w * 0.115926;
+      } else { br = (br + 0.02 * w) / 1.02; d[i] = br; }
+      pk = Math.max(pk, Math.abs(d[i]));
+    }
+    for (let i = 0; i < n; i++) d[i] /= pk;
+    return b;
+  }
+  function impulse(secs, decay) {                    // a dark, airy stereo tail
+    const n = Math.round(ac.sampleRate * secs), b = ac.createBuffer(2, n, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0;
+      for (let i = 0; i < n; i++) { const k = i / n; lp += (Math.random() * 2 - 1 - lp) * (0.5 - 0.42 * k); d[i] = lp * Math.pow(1 - k, decay); } }
+    return b;
+  }
   function init() {
     if (ac) { if (ac.state === 'suspended' && !muted) ac.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try { ac = new C(); } catch (e) { return; }
-    out = ac.createGain(); out.gain.value = muted ? 0 : VOL;
-    const crush = ac.createWaveShaper(), curve = new Float32Array(1024);
-    for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.round(x * 10) / 10; }   // few levels: crunchy
-    crush.curve = curve;
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600;
-    out.connect(crush); crush.connect(lp); lp.connect(ac.destination);
-    const n = ac.sampleRate; noise = ac.createBuffer(1, n, n); const d = noise.getChannelData(0);
-    for (let i = 0, v = 0; i < n; i++) { if (i % 5 === 0) v = Math.random() * 2 - 1; d[i] = v; }   // sample-and-hold: grainy
-    ambient();
+    N.w = noiseBuf('w', 2); N.p = noiseBuf('p', 3); N.b = noiseBuf('b', 4);
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.25;
+    master = ac.createGain(); master.gain.value = muted ? 0 : VOL;
+    const top = ac.createBiquadFilter(); top.type = 'lowpass'; top.frequency.value = 11000;
+    comp.connect(top); top.connect(master); master.connect(ac.destination);
+    sfx = ac.createGain(); sfx.connect(comp);
+    const cv = ac.createConvolver(); cv.buffer = impulse(2.6, 2.6);
+    rev = ac.createGain(); rev.gain.value = 0.55; rev.connect(cv); cv.connect(comp);
+    ambient(comp); engineBed();
     if (muted) ac.suspend();
   }
-  function env(g, t, a, dur, vol) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
-  function tone(type, f0, f1, dur, vol, delay = 0, lpf) {
-    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    env(g, t, 0.004, dur, vol);
-    if (lpf) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lpf; o.connect(f); f.connect(g); } else o.connect(g);
-    g.connect(out); o.start(t); o.stop(t + dur + 0.05);
+  /* ---- building blocks ---- */
+  function voice(p, wet = 0.18) {                    // one sound's output: volume + pan + reverb send
+    const g = ac.createGain(); g.gain.value = p.v; let n = g;
+    if (ac.createStereoPanner && p.pan) { const s = ac.createStereoPanner(); s.pan.value = Math.max(-1, Math.min(1, p.pan)); g.connect(s); n = s; }
+    n.connect(sfx);
+    if (wet > 0) { const w = ac.createGain(); w.gain.value = wet; n.connect(w); w.connect(rev); }
+    return { d: g, t: ac.currentTime + 0.005 };
   }
-  function hiss(dur, vol, f0, f1, delay = 0, a = 0.004) {
-    const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
-    env(g, t, a, dur, vol); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  function env(g, t, a, h, dur, vol) {
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + a);
+    if (h) g.gain.setValueAtTime(Math.max(0.0002, vol), t + a + h);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a + h + 0.01, dur));
   }
-  function ambient() {                                // a low, slow space hum under everything
-    const g = ac.createGain(); g.gain.value = 0.05;
-    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 220;
-    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 90; lfo.connect(lg); lg.connect(f.frequency); lfo.start();
-    for (const [type, fr] of [['sine', 55], ['sine', 55.6], ['triangle', 82.4]]) { const o = ac.createOscillator(); o.type = type; o.frequency.value = fr; o.connect(f); o.start(); }
-    f.connect(g); g.connect(out);
+  function ramp(param, v, t, dur, lin) {
+    if (Array.isArray(v)) { param.setValueAtTime(v[0], t); if (v.length > 1) { const e = t + dur * (v[2] || 1);
+      lin ? param.linearRampToValueAtTime(v[1], e) : param.exponentialRampToValueAtTime(Math.max(1, v[1]), e); } }
+    else param.setValueAtTime(v, t);
   }
-  /* how loud a sound at (x, y) is: full on screen, fading to nothing 600px past the edge */
-  function near(x, y) {
-    if (x == null) return 1;
-    const s = toScreen(x, y), dx = Math.max(0, Math.abs(s.x - W / 2) - W / 2), dy = Math.max(0, Math.abs(s.y - H / 2) - H / 2), off = Math.hypot(dx, dy);
-    return off > 600 ? 0 : (1 - off / 600) * (0.55 + 0.45 * Math.min(1, cam.z));
+  function filt(type, f, q, t, dur) { const b = ac.createBiquadFilter(); b.type = type; ramp(b.frequency, f, t, dur); if (q) b.Q.value = q; return b; }
+  function mod(param, rate, depth, t, dur, type = 'sine') {     // vibrato / tremolo
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = rate; g.gain.value = depth;
+    o.connect(g); g.connect(param); o.start(t); o.stop(t + dur + 0.1);
   }
-  const GAP = { shot: 0.05, dshot: 0.07, tshot: 0.06, hit: 0.04, deposit: 0.12, laser: 0.15, shell: 0.08, mine: 0.25, click: 0.03, build: 0.1 };
-  const SOUNDS = {
-    shot: v => tone('square', 760, 190, 0.07, 0.07 * v, 0, 2400),
-    dshot: v => tone('square', 980, 330, 0.05, 0.045 * v, 0, 2200),
-    tshot: v => { tone('square', 420, 110, 0.1, 0.08 * v, 0, 1600); hiss(0.06, 0.04 * v, 1800, 400); },
-    shell: v => { tone('sine', 150, 45, 0.28, 0.25 * v); hiss(0.14, 0.08 * v, 700, 120); },
-    laser: v => { tone('sawtooth', 220, 660, 0.4, 0.05 * v, 0, 1400); tone('triangle', 110, 140, 0.5, 0.06 * v); },
-    hit: v => hiss(0.06, 0.08 * v, 2400, 500),
-    deposit: v => { tone('triangle', 523, 523, 0.06, 0.05 * v); tone('triangle', 784, 784, 0.08, 0.045 * v, 0.06); },
-    mine: v => tone('square', 196, 180, 0.12, 0.025 * v, 0, 900),
-    click: () => tone('triangle', 600, 480, 0.04, 0.045),
-    build: () => { tone('triangle', 330, 330, 0.07, 0.06); tone('triangle', 494, 494, 0.07, 0.06, 0.07); tone('triangle', 659, 659, 0.12, 0.06, 0.14); },
+  const curves = {};
+  function shaper(k) {                               // soft clipping for grit: tanh(k*x)
+    if (!curves[k]) { const c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } curves[k] = c; }
+    const w = ac.createWaveShaper(); w.curve = curves[k]; w.oversample = '2x'; return w;
+  }
+  function chain(src, o, s, t) {                     // grit -> filters -> envelope -> voice
+    let n = src;
+    if (s.dist) { const w = shaper(s.dist); n.connect(w); n = w; }
+    if (s.hp) { const f = filt('highpass', s.hp, s.hq || 0.7, t, s.dur); n.connect(f); n = f; }
+    if (s.lp) { const f = filt('lowpass', s.lp, s.lq || 0.9, t, s.dur); n.connect(f); n = f; }
+    if (s.bp) { const f = filt('bandpass', s.bp, s.q || 1, t, s.dur); n.connect(f); n = f; }
+    const g = ac.createGain(); n.connect(g);
+    env(g, t, s.a || 0.004, s.h || 0, s.dur, s.vol);
+    if (s.am) { const m = ac.createGain(); m.gain.value = 1; g.connect(m); mod(m.gain, s.am[0], s.am[1], t, s.dur); m.connect(o.d); }
+    else g.connect(o.d);
+  }
+  function osc(o, s) {
+    const t = o.t + (s.delay || 0), x = ac.createOscillator();
+    x.type = s.type || 'sine'; ramp(x.frequency, s.f, t, s.dur, s.lin);
+    if (s.det) x.detune.value = s.det;
+    if (s.vib) mod(x.frequency, s.vib[0], s.vib[1], t, s.dur, s.vib[2]);
+    chain(x, o, s, t); x.start(t); x.stop(t + s.dur + 0.1); live++; x.onended = () => live--;
+  }
+  function nz(o, s) {
+    const t = o.t + (s.delay || 0), x = ac.createBufferSource();
+    x.buffer = N[s.c || 'w']; x.loop = true; if (s.rate) x.playbackRate.value = s.rate;
+    chain(x, o, s, t); x.start(t, Math.random() * 1.5); x.stop(t + s.dur + 0.1); live++; x.onended = () => live--;
+  }
+  const clank = (o, f, vol, delay = 0, dur = 0.35) => {          // a struck metal plate: inharmonic partials + a hit of noise
+    for (const [m, g] of [[1, 1], [1.47, 0.6], [2.09, 0.45], [2.56, 0.3], [3.9, 0.18]])
+      osc(o, { type: 'sine', f: f * m * R(0.99, 1.01), dur: dur * (1.1 - m * 0.12), vol: vol * g * 0.5, a: 0.002, delay });
+    nz(o, { c: 'w', bp: f * 2.2, q: 2.5, dur: 0.05, vol: vol * 0.9, a: 0.001, delay });
   };
-  function play(k, x, y) {
-    if (!ac || muted) return;
-    const now = ac.currentTime; if (now - (last[k] || -9) < (GAP[k] || 0.05)) return;
-    const v = near(x, y); if (v <= 0.02) return;
-    last[k] = now; SOUNDS[k](v);
-  }
-  function boom(x, y, r) {                            // explosions: low thump and rumble, little top end
-    if (!ac || muted) return;
-    const v = near(x, y), now = ac.currentTime; if (v <= 0.02 || now - (last.boom || -9) < 0.06) return; last.boom = now;
-    const big = Math.min(1.6, r / 110);
-    if (r >= 90) {
-      tone('sine', 85, 26, 0.9 + 0.4 * big, Math.min(0.6, 0.38 * big) * v);
-      tone('triangle', 55, 22, 1.1 + 0.4 * big, 0.25 * v);
-      hiss(1.1 + 0.5 * big, Math.min(0.5, 0.3 * big) * v, 420, 60, 0, 0.02);
-    } else {
-      tone('sine', 140, 45, 0.35, 0.22 * v);
-      hiss(0.35, 0.16 * v, 1100, 160);
+  const radio = (o, base, syl, vol, gap, grit = 4) => {        // a military radio burst: click, static, clipped chatter, click
+    vol *= 4;
+    nz(o, { c: 'w', bp: 2600, q: 1, dur: 0.012, vol: vol * 0.7, a: 0.001 });
+    nz(o, { c: 'w', bp: 1900, q: 0.7, dur: 0.07, vol: vol * 0.28, a: 0.002, delay: 0.01 });
+    let d = 0.05;
+    for (let i = 0; i < syl; i++) { const len = gap * R(0.8, 1.15), f = base * R(0.82, 1.25);
+      nz(o, { c: 'p', bp: [f, f * R(0.7, 1.3)], q: 5, dur: len, vol: vol * 0.55, a: 0.008, delay: d, dist: grit, am: [R(24, 38), 0.55] });
+      osc(o, { type: 'sawtooth', f: [R(115, 140), R(100, 130)], dur: len, vol: vol * 0.18, a: 0.008, delay: d, bp: f * 0.8, q: 3, dist: grit });
+      d += len + R(0.015, 0.035); }
+    nz(o, { c: 'w', bp: 1900, q: 0.7, dur: 0.06, vol: vol * 0.22, a: 0.003, delay: d });
+    nz(o, { c: 'w', bp: 2600, q: 1, dur: 0.012, vol: vol * 0.6, a: 0.001, delay: d + 0.05 });
+  };
+  const chirp = (o, f0, f1, dur, vol, delay = 0, type = 'sine') => osc(o, { type, f: [f0, f1], dur, vol, a: 0.004, delay, lp: 5200 });
+
+  /* ---- ambience: a slow stereo space wind, a deep drone, and a gust now and then ---- */
+  function ambient(dest) {
+    amb = ac.createGain(); amb.gain.value = 0.0001; amb.connect(dest);
+    const t = ac.currentTime;
+    const loopSrc = c => { const s = ac.createBufferSource(); s.buffer = N[c]; s.loop = true; s.start(t, Math.random() * 3); return s; };
+    const lfo = (param, rate, depth) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g); g.connect(param); o.start(t); };
+    for (const [pan, f, r1, r2] of [[-0.7, 320, 0.031, 0.047], [0.7, 380, 0.043, 0.029]]) {
+      const s = loopSrc('b'), bp = ac.createBiquadFilter(), g = ac.createGain();
+      bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 0.8; g.gain.value = 0.55;
+      lfo(bp.frequency, r1, 170); lfo(g.gain, r2, 0.22);
+      s.connect(bp); bp.connect(g);
+      if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(amb); } else g.connect(amb);
     }
+    { const s = loopSrc('p'), bp = ac.createBiquadFilter(), g = ac.createGain();   // a thin, high whistle in the wind
+      bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 14; g.gain.value = 0.05; lfo(bp.frequency, 0.019, 380); lfo(g.gain, 0.06, 0.035);
+      s.connect(bp); bp.connect(g); g.connect(amb); }
+    { const lp = ac.createBiquadFilter(), g = ac.createGain(); lp.type = 'lowpass'; lp.frequency.value = 120; g.gain.value = 0.16;   // the deep drone
+      for (const [f, dt] of [[41.2, 0], [41.5, 0], [61.7, 0]]) { const o = ac.createOscillator(); o.frequency.value = f + dt; o.connect(lp); o.start(t); }
+      lfo(g.gain, 0.05, 0.06); lp.connect(g); g.connect(amb); }
+    const gs = loopSrc('b'), gbp = ac.createBiquadFilter(), gg = ac.createGain();   // gusts
+    gbp.type = 'bandpass'; gbp.Q.value = 1.1; gbp.frequency.value = 260; gg.gain.value = 0.0001; gs.connect(gbp); gbp.connect(gg); gg.connect(amb);
+    const gust = () => {
+      if (ac.state === 'running' && ambOn) { const n = ac.currentTime, up = R(1.6, 3), down = R(2.5, 4.5), pk = R(0.35, 0.7);
+        gbp.frequency.cancelScheduledValues(n); gg.gain.cancelScheduledValues(n);
+        gbp.frequency.setValueAtTime(240, n); gbp.frequency.exponentialRampToValueAtTime(R(560, 900), n + up); gbp.frequency.exponentialRampToValueAtTime(220, n + up + down);
+        gg.gain.setValueAtTime(0.0001, n); gg.gain.exponentialRampToValueAtTime(pk, n + up); gg.gain.exponentialRampToValueAtTime(0.0001, n + up + down); }
+      setTimeout(gust, R(7000, 15000));
+    };
+    setTimeout(gust, 4000);
+    setAmbient(ambOn);
+  }
+  function setAmbient(on) {
+    ambOn = on; if (!amb) return; const n = ac.currentTime;
+    amb.gain.cancelScheduledValues(n); amb.gain.setValueAtTime(Math.max(0.0001, amb.gain.value), n);
+    amb.gain.exponentialRampToValueAtTime(on ? 0.15 : 0.0001, n + (on ? 3 : 0.6));
+  }
+  /* ---- engine bed: one soft burner hum that grows with the attack ships in view ---- */
+  function engineBed() {
+    const t = ac.currentTime; bed = ac.createGain(); bed.gain.value = 0.0001; bed.connect(sfx);
+    const s = ac.createBufferSource(); s.buffer = N.p; s.loop = true; s.start(t);
+    const low = ac.createBiquadFilter(); low.type = 'bandpass'; low.frequency.value = 110; low.Q.value = 0.9;
+    const hi = ac.createBiquadFilter(); hi.type = 'bandpass'; hi.frequency.value = 620; hi.Q.value = 1.6;
+    const lg = ac.createGain(), hg = ac.createGain(); lg.gain.value = 1; hg.gain.value = 0.12;
+    s.connect(low); low.connect(lg); lg.connect(bed); s.connect(hi); hi.connect(hg); hg.connect(bed);
+    const o = ac.createOscillator(), og = ac.createGain(), ol = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 52;
+    ol.type = 'lowpass'; ol.frequency.value = 150; og.gain.value = 0.18; o.connect(ol); ol.connect(og); og.connect(bed); o.start(t);
+    const w = ac.createOscillator(), wg = ac.createGain(); w.frequency.value = 0.4; wg.gain.value = 3; w.connect(wg); wg.connect(o.frequency); w.start(t);
+  }
+  function engines(n, boost) {                       // n = weighted count of attack ships moving on screen
+    if (!bed || muted) return;
+    const v = n <= 0 ? 0.0001 : Math.min(0.3, 0.07 * Math.sqrt(n)) * (boost ? 1.5 : 1);
+    bed.gain.setTargetAtTime(v, ac.currentTime, 0.35);
+  }
+
+  /* ---- the sounds ---- */
+  const GAP = { shot: 0.045, dshot: 0.06, tshot: 0.07, hit: 0.035, deposit: 0.1, laser: 0.12, shell: 0.08, mine: 0.3, click: 0.03, build: 0.15,
+    crush: 0.12, pickup: 0.08, gatherBoot: 0.4, droneAck: 0.3, ackFighter: 0.3, ackBomber: 0.25, ackViper: 0.18, ackScout: 0.18, shield: 0.3 };
+  const S = {
+    /* Gatherer: a heavy engine turning over: a deep thunk, a shaking low rumble you feel, a turbine spooling up */
+    gatherBoot: p => { const o = voice(p, 0.22);
+      osc(o, { f: [74, 36], dur: 0.32, vol: 0.75, a: 0.003 });
+      nz(o, { c: 'b', lp: [600, 120], dur: 0.25, vol: 0.5, a: 0.002 });
+      osc(o, { f: [30, 58, 0.8], dur: 1.6, vol: 0.55, a: 0.35, h: 0.5, am: [17, 0.7], delay: 0.05 });
+      osc(o, { type: 'sawtooth', f: [55, 150, 0.85], dur: 1.5, vol: 0.12, a: 0.4, h: 0.4, lp: [250, 1100], lq: 4, delay: 0.1 });
+      nz(o, { c: 'p', bp: [180, 1400, 0.9], q: 2.2, dur: 1.5, vol: 0.3, a: 0.6, h: 0.3, delay: 0.1 });
+      osc(o, { type: 'triangle', f: [440, 880, 0.9], dur: 1.2, vol: 0.04, a: 0.5, delay: 0.3 });
+    },
+    /* Gatherer shield: a resonant sweep up into a shimmering, humming dome */
+    shield: p => { const o = voice(p, 0.4);
+      for (const d of [-9, 9]) osc(o, { type: 'sawtooth', f: [180, 360], dur: 0.7, vol: 0.12, a: 0.25, det: d, lp: [300, 3200], lq: 9 });
+      nz(o, { c: 'p', bp: [400, 3000], q: 1.5, dur: 0.55, vol: 0.22, a: 0.3 });
+      for (const [f, v] of [[880, 0.07], [1320, 0.05], [1760, 0.035]]) osc(o, { f, dur: 1.9, vol: v, a: 0.2, h: 0.5, am: [11, 0.6], delay: 0.45 });
+      osc(o, { f: [110, 112], dur: 2.1, vol: 0.25, a: 0.3, h: 0.9, delay: 0.4 });
+      osc(o, { type: 'triangle', f: [165, 166], dur: 2, vol: 0.08, a: 0.3, h: 0.8, delay: 0.45 });
+    },
+    ackScout: p => { const o = voice(p, 0.35);
+      chirp(o, 1180, 1180, 0.14, 0.08); chirp(o, 1580, 1580, 0.2, 0.06, 0.1);
+    },
+    /* Bomber boost: an afterburner roar */
+    boost: p => { const o = voice(p, 0.25);
+      nz(o, { c: 'p', bp: [300, 1800, 0.4], q: 0.9, dur: 1.6, vol: 0.5, a: 0.15, h: 0.4 });
+      nz(o, { c: 'b', lp: 500, dur: 1.8, vol: 0.5, a: 0.08, h: 0.6, am: [23, 0.4] });
+      osc(o, { type: 'sawtooth', f: [70, 140, 0.5], dur: 1.6, vol: 0.1, lp: 400, a: 0.1, h: 0.5 });
+    },
+    /* a new field found: a sonar ping */
+    field: p => { const o = voice(p, 0.6);
+      osc(o, { f: 1320, dur: 0.9, vol: 0.12, a: 0.005 }); osc(o, { f: 1980, dur: 0.5, vol: 0.04, a: 0.005 });
+      osc(o, { f: 1320, dur: 0.6, vol: 0.04, a: 0.005, delay: 0.32 });
+    },
+    /* scout Find Field: a quick rising scan */
+    scan: p => { const o = voice(p, 0.45);
+      [880, 1175, 1568].forEach((f, i) => osc(o, { f, dur: 0.35, vol: 0.08, delay: i * 0.11 }));
+      nz(o, { c: 'p', bp: [500, 4000], q: 3, dur: 0.45, vol: 0.08, a: 0.1 });
+    },
+    /* an anomaly bursting into a field */
+    warp: p => { const o = voice(p, 0.5);
+      osc(o, { f: [60, 30], dur: 0.9, vol: 0.6 });
+      nz(o, { c: 'b', lp: [1200, 90], dur: 1.2, vol: 0.5 });
+      [660, 990, 1320].forEach((f, i) => osc(o, { f, dur: 1.4, vol: 0.04, a: 0.05, delay: 0.05 + i * 0.07, am: [8, 0.5] }));
+    },
+    /* picking up a container or salvage */
+    pickup: p => { const o = voice(p, 0.2);
+      chirp(o, 660, 660, 0.07, 0.09, 0, 'triangle'); chirp(o, 990, 990, 0.12, 0.08, 0.06, 'triangle');
+      nz(o, { c: 'w', bp: 5000, q: 3, dur: 0.04, vol: 0.04 });
+    },
+    item: p => { const o = voice(p, 0.35);
+      osc(o, { type: 'triangle', f: [300, 900], dur: 0.35, vol: 0.12, a: 0.05 });
+      nz(o, { c: 'p', bp: [500, 3000], q: 2, dur: 0.4, vol: 0.12, a: 0.15 });
+      clank(o, 900, 0.12, 0.3, 0.25);
+    },
+    victory: p => { const o = voice(p, 0.5);
+      [[392, 0], [523, 0.18], [659, 0.36], [784, 0.54], [1047, 0.72]].forEach(([f, d]) => osc(o, { type: 'triangle', f, dur: d > 0.7 ? 1.6 : 0.4, vol: 0.12, delay: d }));
+      osc(o, { f: 131, dur: 2.2, vol: 0.2, a: 0.4, delay: 0.5 });
+    },
+    defeat: p => { const o = voice(p, 0.5);
+      [[392, 0], [349, 0.3], [311, 0.6], [262, 0.9]].forEach(([f, d]) => osc(o, { type: 'triangle', f, dur: d > 0.8 ? 1.8 : 0.5, vol: 0.12, delay: d, lp: 1600 }));
+      osc(o, { f: [65, 50], dur: 2.6, vol: 0.3, a: 0.6, delay: 0.6 });
+    },
+    tick: p => { const o = voice(p, 0.2); osc(o, { f: 880, dur: 0.12, vol: 0.12 }); osc(o, { f: 1760, dur: 0.05, vol: 0.03 }); },
+    deny: p => { const o = voice(p, 0.08); osc(o, { type: 'square', f: 180, dur: 0.08, vol: 0.05, lp: 900 }); osc(o, { type: 'square', f: 150, dur: 0.12, vol: 0.05, lp: 900, delay: 0.1 }); },
+    /* harvester mining laser: a low plasma-cutter hum with a fine sizzle where it bites the rock */
+    mine: p => { const o = voice(p, 0.18);
+      nz(o, { c: 'w', bp: 2600, q: 2, dur: 0.035, vol: 0.12, a: 0.001 });
+      osc(o, { f: 118, dur: 0.8, vol: 0.22, a: 0.04, h: 0.5, am: [50, 0.25] });
+      osc(o, { type: 'sawtooth', f: 236, dur: 0.8, vol: 0.06, a: 0.04, h: 0.5, lp: 650 });
+      nz(o, { c: 'w', hp: 3800, dur: 0.75, vol: 0.05, a: 0.03, h: 0.45, am: [37, 0.7] });
+    },
+    /* banking material: a muffled cargo stash dropping into the hold, gravel settling */
+    deposit: p => { const o = voice(p, 0.12);
+      nz(o, { c: 'b', lp: 260, dur: 0.26, vol: 0.75, a: 0.003 });
+      osc(o, { f: [115, 52], dur: 0.22, vol: 0.5, a: 0.003 });
+      clank(o, 132, 0.22, 0.015, 0.22);
+      for (let k = 0; k < 7; k++) nz(o, { c: 'p', bp: R(500, 1300), q: 3, dur: 0.025, vol: 0.05, a: 0.002, delay: 0.04 + k * R(0.02, 0.035), lp: 1800 });
+    },
+    /* Security Drone: two low, calm machine tones */
+    droneAck: p => { const o = voice(p, 0.18), b = R(0.97, 1.03);
+      osc(o, { f: [430 * b, 470 * b], dur: 0.14, vol: 0.12, a: 0.012, lp: 1400 });
+      osc(o, { f: [560 * b, 520 * b], dur: 0.2, vol: 0.11, a: 0.012, lp: 1400, delay: 0.2 });
+      nz(o, { c: 'p', bp: 900, q: 4, dur: 0.12, vol: 0.05, a: 0.01, am: [30, 0.5] });
+    },
+    /* attack ships answer over the radio: a click, static, a clipped burst of chatter, a click */
+    ackFighter: p => { const o = voice(p, 0.18);      // (v94c) a jet throttling up and the guns arming: clack-clack
+      nz(o, { c: 'p', bp: [280, 1500, 0.8], q: 1.1, dur: 0.5, vol: 0.4, a: 0.12, h: 0.1 });
+      osc(o, { type: 'sawtooth', f: [70, 150, 0.8], dur: 0.5, vol: 0.12, lp: 480, dist: 3, a: 0.1, h: 0.1 });
+      clank(o, 520, 0.18, 0.08, 0.08); nz(o, { c: 'w', bp: 2200, q: 4, dur: 0.012, vol: 0.2, delay: 0.08, dist: 3 });
+      clank(o, 430, 0.2, 0.2, 0.1); nz(o, { c: 'w', bp: 1800, q: 4, dur: 0.014, vol: 0.22, delay: 0.2, dist: 3 });
+    },
+    ackBomber: p => { const o = voice(p, 0.16);
+      radio(o, 760, 2, 0.34, 0.13);
+      osc(o, { f: [58, 46], dur: 0.6, vol: 0.15, a: 0.03, h: 0.15 });
+      nz(o, { c: 'p', hp: [2200, 800], dur: 0.45, vol: 0.1, a: 0.05, delay: 0.2 });
+    },
+    ackViper: p => { const o = voice(p, 0.2);         // (v94c) the plasma core spinning up: a gritty rising surge with a few sparks
+      osc(o, { type: 'sawtooth', f: [55, 170, 0.85], dur: 0.45, vol: 0.2, lp: [400, 1400], lq: 3, dist: 5, a: 0.06, h: 0.12 });
+      osc(o, { f: [110, 340, 0.85], dur: 0.45, vol: 0.12, a: 0.06, h: 0.12 });
+      nz(o, { c: 'w', hp: 3000, dur: 0.4, vol: 0.05, a: 0.1, am: [60, 0.7] });
+      for (let k = 0; k < 4; k++) nz(o, { c: 'w', bp: R(2500, 4500), q: 4, dur: 0.012, vol: 0.12, a: 0.001, delay: 0.15 + k * R(0.05, 0.08), dist: 3 });
+    },
+    /* Fighter autocannon: a pressure punch, a gritty crack, a short tail */
+    shot: p => { const o = voice(p, 0.12), b = R(0.92, 1.08);
+      osc(o, { f: [190 * b, 52], dur: 0.12, vol: 0.55, a: 0.001 });
+      nz(o, { c: 'w', bp: 1700 * b, q: 0.9, dur: 0.05, vol: 0.45, a: 0.001, dist: 5 });
+      nz(o, { c: 'p', lp: [2600, 300], dur: 0.2, vol: 0.25, a: 0.002 });
+      nz(o, { c: 'w', bp: 4200, q: 5, dur: 0.012, vol: 0.12, a: 0.001, delay: 0.04 });
+    },
+    /* Security Drone guns: a smaller, suppressed rifle */
+    dshot: p => { const o = voice(p, 0.1), b = R(0.92, 1.08);
+      osc(o, { f: [260 * b, 85], dur: 0.07, vol: 0.4, a: 0.001 });
+      nz(o, { c: 'w', bp: 2400 * b, q: 1.2, dur: 0.03, vol: 0.32, a: 0.001, dist: 4 });
+      nz(o, { c: 'p', lp: [1800, 300], dur: 0.1, vol: 0.15, a: 0.002 });
+    },
+    /* Viper beam: a heavy, distorted plasma drone that crackles while it burns */
+    laser: p => { const o = voice(p, 0.25);
+      osc(o, { f: [95, 40], dur: 0.25, vol: 0.6, a: 0.002 });
+      nz(o, { c: 'w', bp: 1400, q: 0.8, dur: 0.06, vol: 0.4, a: 0.001, dist: 6 });
+      osc(o, { type: 'sawtooth', f: [58, 50], dur: 1.4, vol: 0.28, a: 0.03, h: 1, lp: 950, lq: 2, dist: 5, am: [13, 0.25] });
+      osc(o, { type: 'sawtooth', f: [116.5, 101], dur: 1.4, vol: 0.09, a: 0.05, h: 1, lp: 1700, dist: 3 });
+      nz(o, { c: 'w', hp: 2600, dur: 1.35, vol: 0.06, a: 0.05, h: 0.95, am: [57, 0.7] });
+      for (let k = 0; k < 16; k++) nz(o, { c: 'w', bp: R(1800, 5200), q: 4, dur: 0.014, vol: R(0.06, 0.14), a: 0.001, delay: 0.08 + Math.random() * 1.25, dist: 3 });
+    },
+    /* Bomber artillery: a deep, distorted cannon boom, then the breech cycling */
+    shell: p => { const o = voice(p, 0.3);            // (v94c) a mortar tube: a hollow thoomp, then the shell rushing away
+      osc(o, { f: [165, 58], dur: 0.22, vol: 0.8, a: 0.002 });
+      nz(o, { c: 'p', bp: 420, q: 4, dur: 0.16, vol: 0.55, a: 0.002 });
+      nz(o, { c: 'b', lp: [600, 120], dur: 0.35, vol: 0.45, a: 0.002 });
+      nz(o, { c: 'p', bp: [900, 260], q: 1.6, dur: 0.5, vol: 0.18, a: 0.04, delay: 0.05 });
+    },
+    /* base turret: a flak cannon, heavier than any ship gun */
+    tshot: p => { const o = voice(p, 0.25), b = R(0.95, 1.05);
+      osc(o, { f: [125 * b, 36], dur: 0.32, vol: 0.75, a: 0.001, dist: 2 });
+      nz(o, { c: 'w', bp: 1250, q: 0.9, dur: 0.06, vol: 0.45, a: 0.001, dist: 6 });
+      nz(o, { c: 'b', lp: [1500, 140], dur: 0.45, vol: 0.45, a: 0.002 });
+      clank(o, 185, 0.14, 0.01, 0.18);
+    },
+    /* a round striking armor: a dull, gritty metal impact */
+    hit: p => { const o = voice(p, 0.1);              // (v94c) a round thudding into armor plate, with a couple of sparks
+      nz(o, { c: 'b', lp: 420, dur: 0.09, vol: 0.7, a: 0.001 });
+      osc(o, { f: [150, 70], dur: 0.09, vol: 0.45, a: 0.001 });
+      clank(o, R(170, 220), 0.12, 0, 0.12);
+      for (let k = 0; k < 2; k++) nz(o, { c: 'w', bp: R(2500, 4000), q: 4, dur: 0.01, vol: 0.06, a: 0.001, delay: 0.02 + k * 0.03 });
+    },
+    /* a ship rolls out: the clamp lets go, a gear ratchet runs, hydraulics vent, a heavy latch slams */
+    build: p => { const o = voice(p, 0.28);
+      clank(o, 96, 0.55, 0, 0.55); osc(o, { f: [72, 34], dur: 0.4, vol: 0.5, a: 0.002 });
+      for (let k = 0; k < 11; k++) nz(o, { c: 'w', bp: 1500, q: 4, dur: 0.012, vol: 0.13, a: 0.001, delay: 0.12 + k * 0.045, dist: 3 });
+      osc(o, { type: 'sawtooth', f: [62, 84], dur: 0.6, vol: 0.08, lp: 320, a: 0.06, h: 0.3, delay: 0.1 });
+      nz(o, { c: 'p', hp: [2600, 600], dur: 0.7, vol: 0.24, a: 0.04, h: 0.15, delay: 0.38 });
+      clank(o, 128, 0.65, 0.92, 0.5); osc(o, { f: [64, 28], dur: 0.45, vol: 0.6, delay: 0.92, dist: 1.5 });
+      nz(o, { c: 'b', lp: 320, dur: 0.3, vol: 0.45, delay: 0.92 });
+    },
+    /* scout hyper jump: the air pulls in, then a deep pressure drop and a pop */
+    jump: p => { const o = voice(p, 0.4);
+      nz(o, { c: 'p', lp: [180, 3800], dur: 0.48, vol: 0.4, a: 0.42 });
+      osc(o, { f: [38, 150], dur: 0.48, vol: 0.28, a: 0.42 });
+      osc(o, { f: [95, 24], dur: 0.7, vol: 0.85, a: 0.002, delay: 0.44, dist: 2 });
+      nz(o, { c: 'b', lp: [1300, 90], dur: 0.6, vol: 0.55, a: 0.002, delay: 0.44 });
+      nz(o, { c: 'w', bp: 1200, q: 0.8, dur: 0.05, vol: 0.25, a: 0.001, delay: 0.44, dist: 4 });
+    },
+    /* an asteroid crushed: a hard crack, a deep thud, rubble rolling away */
+    crush: p => { const o = voice(p, 0.22);
+      nz(o, { c: 'w', lp: 2200, dur: 0.07, vol: 0.5, a: 0.001, dist: 7 });
+      osc(o, { f: [72, 26], dur: 0.55, vol: 0.65, a: 0.002 });
+      nz(o, { c: 'b', lp: [650, 70], dur: 1, vol: 0.55, a: 0.004 });
+      for (let k = 0; k < 14; k++) nz(o, { c: 'p', bp: R(350, 1400), q: 2, dur: 0.03, vol: 0.09, a: 0.002, delay: 0.05 + Math.pow(Math.random(), 1.3) * 0.95 });
+    },
+    /* an anomaly opening: just a deep, swelling rumble */
+    anomaly: p => { const o = voice(p, 0.35);
+      nz(o, { c: 'b', lp: [90, 200, 0.7], dur: 3.3, vol: 0.9, a: 1.4, h: 0.7, am: [2.7, 0.3] });
+      osc(o, { f: [30, 36], dur: 3.2, vol: 0.5, a: 1.3, h: 0.7 });
+      nz(o, { c: 'b', lp: 320, dur: 3, vol: 0.2, a: 1.6, h: 0.4 });
+    },
+    /* level up: one soft synth note that swells and fades */
+    levelUp: p => { const o = voice(p, 0.5); osc(o, { type: 'triangle', f: 392, dur: 0.4, vol: 0.12 }); },   // (v94e) the first note of the victory sound
+    /* items, one sound each */
+    item_repair: p => { const o = voice(p, 0.2);           // a wrench ratchet, a weld sizzle, a settle
+      for (let k = 0; k < 5; k++) nz(o, { c: 'w', bp: 2000, q: 5, dur: 0.014, vol: 0.16, a: 0.001, delay: k * 0.06, dist: 3 });
+      nz(o, { c: 'w', hp: 3000, dur: 0.6, vol: 0.12, a: 0.02, h: 0.3, am: [43, 0.8], delay: 0.32 });
+      osc(o, { f: 330, dur: 0.5, vol: 0.06, a: 0.05, delay: 0.55, lp: 1200 }); clank(o, 210, 0.2, 0.95, 0.25);
+    },
+    item_overcharge: p => { const o = voice(p, 0.3);      // a capacitor whine climbing, then a heavy electric thump
+      osc(o, { f: [180, 2600], dur: 0.95, vol: 0.05, a: 0.85 });
+      osc(o, { type: 'sawtooth', f: [55, 110], dur: 0.95, vol: 0.12, a: 0.8, lp: 600, dist: 3 });
+      osc(o, { f: [110, 36], dur: 0.6, vol: 0.75, a: 0.002, delay: 0.92, dist: 2 });
+      nz(o, { c: 'w', bp: 2400, q: 1, dur: 0.08, vol: 0.3, delay: 0.92, dist: 6 });
+      for (let k = 0; k < 10; k++) nz(o, { c: 'w', bp: R(2000, 5000), q: 4, dur: 0.012, vol: 0.1, delay: 0.95 + Math.random() * 0.5, dist: 3 });
+    },
+    item_scan: p => { const o = voice(p, 0.75);           // a deep radar pulse rolling outward
+      osc(o, { f: [260, 200], dur: 1.3, vol: 0.16, a: 0.01 });
+      nz(o, { c: 'p', bp: [300, 2200, 0.9], q: 5, dur: 1.2, vol: 0.12, a: 0.3 });
+      osc(o, { f: [260, 200], dur: 0.9, vol: 0.06, a: 0.01, delay: 0.6 });
+    },
+    item_blackhole: p => { const o = voice(p, 0.4);       // everything gets pulled in, then a sub drop
+      nz(o, { c: 'b', lp: [90, 1600, 0.85], dur: 1.2, vol: 0.6, a: 1.0 });
+      osc(o, { f: [420, 55], dur: 1.8, vol: 0.07, a: 0.2, h: 0.6 });
+      osc(o, { f: [60, 18], dur: 2.2, vol: 0.9, a: 0.01, delay: 1.0, dist: 2 });
+      nz(o, { c: 'b', lp: [500, 50], dur: 1.6, vol: 0.5, delay: 1.0 });
+    },
+    item_bounty: p => { const o = voice(p, 0.3);          // a rough pirate radio call, then ships warping in
+      radio(o, 820, 3, 0.4, 0.12, 8);
+      [0.75, 0.92, 1.12].forEach(d => { osc(o, { f: [120, 38], dur: 0.35, vol: 0.45, delay: d }); nz(o, { c: 'p', lp: [1800, 200], dur: 0.3, vol: 0.25, delay: d }); });
+    },
+    /* menu tap: a quiet, low tick */
+    click: p => { const o = voice(p, 0.03); osc(o, { f: [820, 560], dur: 0.025, vol: 0.05 }); osc(o, { f: [210, 120], dur: 0.04, vol: 0.06 }); },
+    /* under attack: the same two-pulse pattern as a low, gritty warning horn */
+    alert: p => { const o = voice(p, 0.25);
+      for (let i = 0; i < 2; i++) { for (const d of [-8, 8]) osc(o, { type: 'sawtooth', f: [470, 400], det: d, dur: 0.22, vol: 0.09, a: 0.02, h: 0.1, delay: i * 0.28, lp: 1300, lq: 2, dist: 1.5 });
+        osc(o, { f: [235, 200], dur: 0.22, vol: 0.12, a: 0.02, h: 0.1, delay: i * 0.28 }); }
+    },
+  };
+  /* explosions: a deep thump, a rolling rumble, a mid crunch and sparks crackling as the debris flies */
+  function boomSound(p, r) {
+    const big = Math.max(0.3, Math.min(1.8, r / 110)), o = voice(p, 0.2 + 0.2 * Math.min(1, big));
+    osc(o, { f: [72 - 12 * Math.min(1, big), 24], dur: 0.5 + 0.9 * big, vol: 0.7 * Math.min(1, 0.35 + big * 0.6), a: 0.003 });
+    nz(o, { c: 'b', lp: [700 + 500 * Math.min(1, big), 60], dur: 0.6 + 1.5 * big, vol: 0.75 * Math.min(1, 0.3 + big * 0.6), a: 0.008 });
+    nz(o, { c: 'p', bp: [900, 160], q: 0.8, dur: 0.2 + 0.25 * big, vol: 0.28, a: 0.002 });
+    if (big > 0.7) osc(o, { f: [48, 30], dur: 1.4 * big, vol: 0.35, a: 0.15, delay: 0.1, am: [9, 0.35] });
+    const n = Math.round(3 + 9 * big);
+    for (let k = 0; k < n; k++) nz(o, { c: 'w', bp: R(900, 2600), q: 4, dur: R(0.02, 0.04), vol: R(0.03, 0.07), a: 0.001, delay: 0.06 + Math.pow(Math.random(), 1.5) * (0.4 + 0.7 * big) });
+  }
+  /* loudness trim per sound, measured so frequent sounds sit low and big moments stand out */
+  const LVL = { gatherBoot: 0.4, shield: 0.63, boost: 0.6, ackScout: 1.8, warp: 0.7, pickup: 2.2, victory: 0.8, defeat: 0.55, tick: 2.5, deny: 1.4, ackFighter: 0.55, ackViper: 0.3, hit: 0.7, ackBomber: 0.6,
+    mine: 0.22, deposit: 0.8, droneAck: 0.87, shot: 0.85, laser: 0.23, shell: 0.8, tshot: 0.5, build: 0.6, jump: 0.2, crush: 0.62, anomaly: 0.14,
+    levelUp: 0.8, item_overcharge: 0.25, item_blackhole: 0.18, item_bounty: 0.4, click: 1.6, alert: 0.48 };
+  let locate = () => ({ v: 1, pan: 0 });
+  function ready() { return ac && !muted && ac.state !== 'closed' && live < 120; }
+  function play(k, x, y) {
+    if (!ready() || !S[k]) return;
+    const now = ac.currentTime; if (now - (last[k] || -9) < (GAP[k] || 0.05)) return;
+    const p = x == null ? { v: 1, pan: 0 } : locate(x, y); if (p.v <= 0.02) return;
+    last[k] = now; S[k]({ v: p.v * (LVL[k] || 1), pan: p.pan });
+  }
+  function boom(x, y, r) {
+    if (!ready()) return;
+    const now = ac.currentTime; if (now - (last.boom || -9) < 0.05) return;
+    const p = x == null ? { v: 1, pan: 0 } : locate(x, y); if (p.v <= 0.02) return;
+    last.boom = now; boomSound(p, r);
   }
   let alertAt = -99;
-  function alert() {
-    if (!ac || muted || time - alertAt < 4) return; alertAt = time;
-    tone('square', 330, 330, 0.12, 0.07, 0, 1200); tone('square', 247, 247, 0.16, 0.07, 0.15, 1200);
-  }
+  function alert() { if (!ready() || ac.currentTime - alertAt < 4) return; alertAt = ac.currentTime; S.alert({ v: LVL.alert, pan: 0 }); }
   function setMuted(m) {
     muted = m; try { localStorage.setItem('ew-sfx', m ? 'off' : 'on'); } catch (e) {}
     if (!ac) { if (!m) init(); return; }
-    out.gain.value = m ? 0 : VOL; if (m) ac.suspend(); else ac.resume();
+    master.gain.value = m ? 0 : VOL; if (m) ac.suspend(); else ac.resume();
   }
+  function setVolume(v) { VOL = v; if (master && !muted) master.gain.value = v; }
   addEventListener('pointerdown', init, true); addEventListener('keydown', init, true);
-  return { init, play, boom, alert, setMuted, get muted() { return muted; } };
+  return { init, play, boom, alert, engines, setMuted, setVolume, setAmbient, list: Object.keys(S),
+    set locate(f) { locate = f; }, get muted() { return muted; }, get ctx() { return ac; } };
 })();
+SFX.locate = (x, y) => {          // full on screen, fading out 600px past the edge; panned by screen position
+  const s = toScreen(x, y), dx = Math.max(0, Math.abs(s.x - W / 2) - W / 2), dy = Math.max(0, Math.abs(s.y - H / 2) - H / 2), off = Math.hypot(dx, dy);
+  return { v: off > 600 ? 0 : (1 - off / 600) * (0.55 + 0.45 * Math.min(1, cam.z)), pan: Math.max(-0.8, Math.min(0.8, (s.x - W / 2) / W * 1.4)) };
+};
 function boom(x, y, n, r, cols) {
   if (!inSight(x, y, 150)) return;
   SFX.boom(x, y, r);
@@ -4693,6 +5058,7 @@ const nearEnemyBase = (team, x, y) => knownFoeBases(team).some(B => Math.hypot(x
 function raiseShield(g) {
   if (g.shieldCd > 0) return false;
   g.shieldT = GSHIELD.t; g.shieldCd = GSHIELD.cd;
+  if (seenByYou(g, 120)) SFX.play('shield', g.x, g.y);
   if (seenByYou(g, 120)) { flashes.push({ x: g.x, y: g.y, t: 0, c: '#8fe4ff', r: 110 });
     for (let k = 0; k < 40; k++) { const a = k / 40 * TAU, v = rand(140, 260);
       addP({ kind: 'streak', x: g.x + Math.cos(a) * 60, y: g.y + Math.sin(a) * 40, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.88, life: rand(0.3, 0.55), max: 0.55, c: ['#ffffff', '#8fe4ff', '#6fd3ff'][k % 3], s: 2 }); } }
@@ -5331,7 +5697,7 @@ function sightSources() {
 const inSight = (x, y, pad = 0) => sights.some(s => (s.x - x) ** 2 + (s.y - y) ** 2 < (s.r * 0.9 + pad) ** 2);
 /* a new field comes into view: say so, and the scout that spotted it goes to circle it */
 function fieldFound(c, a) {
-  toast(`${RES[c.type].name} field found`); addXP('p', XP.field, a.x, a.y);
+  toast(`${RES[c.type].name} field found`); SFX.play('field'); addXP('p', XP.field, a.x, a.y);
   if (guide.step === 'seek' && !guide.found) guide.found = c;
   let best = null, bd = 1e9;
   for (const sc of own(scouts)) { const d = Math.hypot(sc.x - a.x, sc.y - a.y); if (d < SIGHT.scout + er(a) && d < bd) { bd = d; best = sc; } }
@@ -6133,7 +6499,7 @@ function lobbySync() {
 }
 function countdownSync() {
   const me = lobbyPeers().find(p => p.me);
-  if (MP.cd && me && (MP.seats.includes(me.id) || MP.server)) { if (MP.cdTok !== MP.cd) { MP.cdTok = MP.cd; MP.cdEnd = performance.now() + 5000; SFX.play('build'); tickCd(); } }
+  if (MP.cd && me && (MP.seats.includes(me.id) || MP.server)) { if (MP.cdTok !== MP.cd) { MP.cdTok = MP.cd; MP.cdEnd = performance.now() + 5000; SFX.play('tick'); tickCd(); } }
   else if (MP.cdTok) { MP.cdTok = 0; clearTimeout(MP.cdT); }
 }
 function tickCd() {
@@ -6500,12 +6866,23 @@ function simulate(dt) {
   updateFx(dt);
 }
 let last = performance.now(), time = 0;
+let engAt = 0;
+function engineTick(dt, running) {                  // (v94) one soft burner hum that follows the attack ships in view
+  if ((engAt -= dt) > 0) return; engAt = 0.2;
+  let n = 0, boost = false;
+  if (running) for (const f of fighters) {
+    if (!seenByYou(f)) continue; const p = toScreen(f.x, f.y); if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) continue;
+    n += f.cls === 'bomber' ? 1.6 : f.cls === 'viper' ? 0.8 : 1; if (f.boostT > 0) boost = true;
+  }
+  SFX.engines(n, boost);
+}
 function frame(now) {
   const realDt = Math.min(0.05, (now - last) / 1000); last = now;
   updateCamera(realDt);
   const dt = isPaused() ? 0 : realDt; time += dt;
   if (dt > 0) { if (SYNC.role === 'client') clientSimulate(dt); else simulate(dt); }
   if (SYNC.role === 'host') syncTick(realDt);
+  engineTick(realDt, dt > 0);
 
   drawBackground(time);
   const sx0 = cam.x, sy0 = cam.y;
@@ -6828,7 +7205,7 @@ function syncRebuild(delta) {
   const P = TEAMS.p;
   if (P) { base = P.base; resources = P.resources; upgrades = P.upgrades; research = P.research; modules = P.modules; if (P.inv) inv = P.inv; }
   const X = SYNC.gx;
-  if (X.xps) for (const t in X.xps) { if (!XPS[t]) XPS[t] = {}; const was = XPS[t].lvl; mergeInto(XPS[t], X.xps[t]); if (t === 'p' && SYNC.started && was && XPS.p.lvl > was) { levelUpFx(XPS.p.lvl); SFX.play('build'); lvlPop = 1.2; } }
+  if (X.xps) for (const t in X.xps) { if (!XPS[t]) XPS[t] = {}; const was = XPS[t].lvl; mergeInto(XPS[t], X.xps[t]); if (t === 'p' && SYNC.started && was && XPS.p.lvl > was) { levelUpFx(XPS.p.lvl); SFX.play('levelUp'); lvlPop = 1.2; } }
   if (X.stats) for (const t in X.stats) { if (!STATS[t]) STATS[t] = {}; mergeInto(STATS[t], X.stats[t]); }
   if (SYNC.n++ % 50 === 0) {                           // drop what's long gone
     const live = new Set([...Object.values(SYNC.arrIds).flat(), ...Object.values(SYNC.tk || {})]);
@@ -7008,7 +7385,7 @@ function serverTick() {
 }
 function serverBoot() {
   MP.server = true; setup.name = 'Server';
-  for (const k of ['boom', 'alert']) SFX[k] = () => {};   // a server stays quiet
+  for (const k of ['boom', 'alert', 'engines', 'setAmbient']) SFX[k] = () => {};   // a server stays quiet
   $('tLobby').classList.add('srv');
   mpEnter(null, true);
 }
@@ -7144,7 +7521,7 @@ function syncPeers() {
     }, 3000);
   }
 }
-window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen };
+window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen, SFX, raiseShield, findResource };
 })();
 </script>
 
