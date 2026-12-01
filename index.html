@@ -88,6 +88,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 @media (prefers-reduced-motion:reduce){#lvlUp{animation:luFade 3.8s both}}
 @keyframes luFade{0%,100%{opacity:0}10%,80%{opacity:1}}
  /* (v80) dread plate: Gatherer lost / player defeated. Slow drop, a dying flicker; see-through, never blocks taps */
+.t-btn.srv{border-color:#7dffb0;color:#7dffb0;display:flex;align-items:center;justify-content:center;gap:10px}
+.t-btn.srv::before{content:'';width:8px;height:8px;border-radius:50%;background:#7dffb0;box-shadow:0 0 8px #7dffb0}
+.t-btn.srv small{font-size:11px;letter-spacing:.08em;opacity:.8}
+.t-btn.srv:disabled{opacity:.55;cursor:default}
+#tLobby.srv .lb-l,#tLobby.srv #lbFacs,#tLobby.srv #lbDesc,#tLobby.srv #lbCols,#tLobby.srv #lbReady,#tLobby.srv #lbLeave{display:none}
+#srvShield{position:fixed;inset:0;z-index:9000;background:transparent}
+#srvBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 44px);transform:translateX(-50%);z-index:9001;font:600 12px var(--display);letter-spacing:.14em;color:#7dffb0;background:rgba(4,20,14,.82);border:1.5px solid #7dffb0;border-radius:8px;padding:7px 14px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+#srvShield[hidden],#srvBar[hidden]{display:none}
 #doomPlate{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);z-index:41;pointer-events:none;font:700 20px var(--display);letter-spacing:.35em;color:#ffe1e1;background:rgba(40,4,8,.82);border:1.5px solid #ff4a4a;border-radius:5px;padding:6px 14px 6px 18px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;transform:translateX(-50%);animation:dpIn 4.2s cubic-bezier(.3,0,.3,1) both}
 #doomPlate[hidden]{display:none}
 @keyframes dpIn{0%{opacity:0;transform:translate(-50%,-30%)}12%,80%{opacity:1;transform:translate(-50%,0)}84%{opacity:.2}86%{opacity:.9}100%{opacity:0;transform:translate(-50%,12%)}}
@@ -545,6 +553,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
 </div>
 <div id="toast" hidden></div>
 <div id="doomPlate" hidden role="status"></div>
+<div id="srvShield" hidden></div><div id="srvBar" hidden role="status"></div>
 <div id="lvlUp" hidden aria-live="polite" aria-label="Level up"><div class="lu-hex"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round"><path class="hx" d="M50 4 90 27v46L50 96 10 73V27z" fill="rgba(6,18,54,.85)" stroke="#6fd3ff" stroke-width="3.5"/><path d="M50 14 81 32v36L50 86 19 68V32z" stroke="#6fd3ff" stroke-opacity=".45" stroke-width="2"/></svg><div class="lu-roll"><span class="old" id="luOld">1</span><span class="new" id="luN">2</span></div></div><div class="lu-plate">LEVEL UP</div></div>
 
 <div class="hud bl" id="sel" hidden></div>
@@ -583,9 +592,10 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station. Break theirs.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn srv" id="tSrv" type="button" hidden></button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div>
     <div class="t-step" id="tMpStep" hidden>
       <label class="t-field"><span class="t-lbl">Your name</span><input id="tMpName" class="t-in" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Player"></label>
+      <button class="t-btn srv" id="tSrv2" type="button" hidden></button>
       <button class="t-btn primary" id="tHost" type="button">Host</button>
       <div class="t-field"><span class="t-lbl">Join with a code</span>
         <div class="t-join"><input id="tCode" class="t-in" type="text" maxlength="4" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="ABCD" aria-label="Game code"><button class="t-btn" id="tJoin" type="button">Join</button></div></div>
@@ -5724,7 +5734,7 @@ cv.addEventListener('wheel', e => {
   cam.x += before.x - after.x; cam.y += before.y - after.y; clampCam();
 }, { passive: false });
 addEventListener('keydown', e => {
-  if (!titleEl.hidden) return;                       // the title screen handles its own buttons
+  if (!titleEl.hidden || MP.server) return;                       // the title screen handles its own buttons
   const k = e.key.toLowerCase();
   if (guide.step && !['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'p'].includes(k) && !(k === 'b' && guide.step === 'scan') && !(k === 'c' && ['scout', 'move', 'scan'].includes(guide.step))) {
     if (k === 'escape' && !menuEl.hidden) setMenu(false); return; }
@@ -5878,7 +5888,7 @@ function applySetup(mp) {                           // mp: the lobby's seats [{n
     delete TEAMS[id];                                   // this seat stays empty: its fields are free for the taking
   });
   BRAINS = BRAINS.slice(0, foes);
-  TEAMS.p.faction = myFac; TEAMS.p.player = { name: setup.name, color: myCol, faction: myFac, ...(meS ? { human: true, peer: meS.id, host: !!meS.host } : {}) };
+  TEAMS.p.faction = myFac; TEAMS.p.player = { name: MP.server && meS ? meS.name : setup.name, color: myCol, faction: myFac, ...(meS ? { human: true, peer: meS.id, host: !!meS.host } : {}) };
   const keys = Object.keys(FACTIONS);
   for (const id of aiTeams()) {
     const o = others && others[AI_IDS.indexOf(id)];
@@ -5895,7 +5905,7 @@ function applySetup(mp) {                           // mp: the lobby's seats [{n
     if (F === 'bank') { for (const k of ['metal', 'water', 'crystal']) T.resources[k] = Math.round(T.resources[k] * 1.1); XPS[t].sp += 1; }   // (v69) a skill point to spend instead of a free Fleet Discount
   }
   recalcRes(); updateCaps();
-  try { localStorage.setItem('ew-setup', JSON.stringify(setup)); } catch (e) {}
+  if (!MP.server) try { localStorage.setItem('ew-setup', JSON.stringify(setup)); } catch (e) {}
 }
 let testDiff = null;                                 // difficulty levels are gone from the menu: everyone plays Medium (tests may still pick)
 titleEl.addEventListener('click', e => {
@@ -6017,17 +6027,18 @@ function lobbyPeers() {                              // every seat card in the r
 }
 function myCard() {
   if (!MP.conn) return;
-  MP.conn.set({ ew: 1, name: playerName(), faction: setup.faction, color: setup.color, ready: MP.ready, host: MP.host, t: MP.t, started: MP.inGame, ...(MP.host ? { seats: MP.seats, cd: MP.cd } : {}) });
+  MP.conn.set({ ew: 1, ...(MP.server ? { server: true } : {}), name: playerName(), faction: setup.faction, color: setup.color, ready: MP.ready, host: MP.host, t: MP.t, started: MP.inGame, ...(MP.host ? { seats: MP.seats, cd: MP.cd } : {}) });
 }
 const saveSetup = () => { try { localStorage.setItem('ew-setup', JSON.stringify(setup)); } catch (e) {} };
-async function mpEnter(code, host) {
+async function mpEnter(code, host, pre) {
   const rj = !host && rjLoad(); if (rj && rj.code === code) { mpStep('tMain'); mpRejoin(rj); return; }   // (v81) your seat in a running match
   mpErr(''); $('tHost').disabled = $('tJoin').disabled = true;
-  setup.name = playerName(); saveSetup();
-  let conn = null;
-  for (let tries = 0; !conn && tries < 4; tries++) {
+  setup.name = playerName(); if (!MP.server) saveSetup();
+  let conn = pre || null;
+  for (let tries = 0; !conn && tries < (MP.server ? 1e9 : 4); tries++) {
     try { conn = await Net.join(code, host); }
     catch (e) {
+      if (MP.server) { $('tMpErr').textContent = 'Starting the server…'; await new Promise(r => setTimeout(r, 4000)); continue; }   // (v84) the server keeps its code: wait for it to free up
       if (e && e.code === 'taken' && host) { code = newCode(); continue; }   // someone already hosts this code: roll another
       mpErr(e && e.code === 'unavailable' ? 'Multiplayer works when the game is opened on claude.ai while signed in.' : e && e.code === 'unreachable' ? 'Could not reach the multiplayer service. Check your connection and try again.' : 'Could not reach that lobby. Try again.');
       break;
@@ -6048,8 +6059,8 @@ function mpLeave() {
 }
 function hostSeats(ps) {                             // the host keeps seat order stable: itself first, then by arrival, at most 4
   const ids = new Set(ps.map(p => p.id)), me = ps.find(p => p.me);
-  const s = MP.seats.filter(id => ids.has(id));
-  if (me && !s.includes(me.id)) s.unshift(me.id);
+  const s = MP.seats.filter(id => ids.has(id) && !(MP.server && me && id === me.id));
+  if (me && !s.includes(me.id) && !MP.server) s.unshift(me.id);   // (v84) a server hosts without a seat
   for (const p of ps.filter(p => !p.host).sort((a, b) => a.t - b.t)) if (!s.includes(p.id) && s.length < 4) s.push(p.id);
   return s;
 }
@@ -6075,7 +6086,7 @@ function lobbySync() {
 }
 function countdownSync() {
   const me = lobbyPeers().find(p => p.me);
-  if (MP.cd && me && MP.seats.includes(me.id)) { if (MP.cdTok !== MP.cd) { MP.cdTok = MP.cd; MP.cdEnd = performance.now() + 5000; SFX.play('build'); tickCd(); } }
+  if (MP.cd && me && (MP.seats.includes(me.id) || MP.server)) { if (MP.cdTok !== MP.cd) { MP.cdTok = MP.cd; MP.cdEnd = performance.now() + 5000; SFX.play('build'); tickCd(); } }
   else if (MP.cdTok) { MP.cdTok = 0; clearTimeout(MP.cdT); }
 }
 function tickCd() {
@@ -6086,16 +6097,17 @@ function tickCd() {
 }
 function mpLaunch() {
   const rows = seatRows(lobbyPeers());
-  if (rows.length < 2 || !rows.some(p => p.me)) { MP.cdTok = 0; renderLobby(); return; }
+  if (rows.length < 2 || !rows.some(p => p.me) && !MP.server) { MP.cdTok = 0; renderLobby(); return; }
   const used = new Set(), order = [...AI_COLOR_ORDER, ...Object.keys(PALETTE)];
   const seats = rows.map(p => { let c = p.color; if (used.has(c)) c = order.find(k => !used.has(k)); used.add(c); return { id: p.id, me: p.me, host: p.host, name: p.name, faction: p.faction, color: c }; });   // two picked the same color: the later seat gets the next free one
+  if (MP.server) seats[0].me = true;                   // (v84) the server runs the match from the first seat's side
   MP.inGame = true; MP.cdTok = 0; myCard();
   startGame(seats);
 }
 function renderLobby() {
   if ($('tLobby').hidden) return;
   const ps = lobbyPeers(), rows = seatRows(ps), me = ps.find(p => p.me);
-  if (!rows.length && me) rows.push(me);             // before the host answers, show yourself
+  if (!rows.length && me && !MP.server) rows.push(me);             // before the host answers, show yourself
   let h = '';
   for (let i = 0; i < 4; i++) {
     const p = rows[i];
@@ -6110,7 +6122,7 @@ function renderLobby() {
   $('lbCols').innerHTML = Object.entries(PALETTE).map(([k, P]) => `<button type="button" data-lcol="${k}" class="${setup.color === k ? 'on' : ''}" style="--c:${P.accent}" role="radio" aria-checked="${setup.color === k}" aria-label="${P.name}${taken.has(k) ? ' (taken)' : ''}" title="${P.name}"${taken.has(k) && setup.color !== k ? ' disabled' : ''}></button>`).join('');
   const rb = $('lbReady'); rb.setAttribute('aria-pressed', MP.ready); rb.textContent = MP.ready ? 'Ready ✓' : 'Ready';
   const nReady = rows.filter(p => p.ready).length;
-  $('lbStatus').innerHTML = MP.cdTok ? `Launching in <b>${Math.max(1, Math.ceil((MP.cdEnd - performance.now()) / 1000))}</b>…`
+  $('lbStatus').innerHTML = MP.server && !MP.cdTok ? (rows.length < 2 ? 'Server is open · players join from Multiplayer' : `Server · waiting for everyone to be ready · ${nReady}/${rows.length}`) : MP.cdTok ? `Launching in <b>${Math.max(1, Math.ceil((MP.cdEnd - performance.now()) / 1000))}</b>…`
     : !MP.host && !MP.sawHost ? 'Looking for the host…'
     : rows.length < 2 ? 'Waiting for players…'
     : `Waiting for everyone to be ready · ${nReady}/${rows.length}`;
@@ -6635,7 +6647,7 @@ function syncTick(dt) {
   SYNC.acc = 0; SYNC.n++;
   syncGather();
   const slow = SYNC.n % 5 === 1, ev = SYNC.ev; SYNC.ev = [];
-  syncGrace();
+  syncGrace(); if (MP.server) serverTick();
   const succ = syncSucc(), hk = succ && { keys: syncKeysByPeer() }, hks = hk && JSON.stringify(hk);
   for (const [peer, S] of Object.entries(SYNC.peerTeam)) {
     if (!TEAMS[S] || !TEAMS[S].remote) continue;
@@ -6831,7 +6843,7 @@ const dies = (k, fn) => function (u) {                 // a player's own screen 
 destroyGatherer = dies('dg', REAL.destroyGatherer); destroyHarvester = dies('dh', REAL.destroyHarvester); destroyDrone = dies('dd', REAL.destroyDrone);
 destroyScout = dies('ds', REAL.destroyScout); destroyFighter = dies('df', REAL.destroyFighter); destroyStruct = dies('dt', REAL.destroyStruct);
 crushAsteroid = dies('cr', REAL.crushAsteroid);
-{ const play = SFX.play; SFX.play = function () { if (SYNC.capture) return; return play.apply(this, arguments); }; }
+{ const play = SFX.play; SFX.play = function () { if (SYNC.capture || MP.server) return; return play.apply(this, arguments); }; }
 
 /* starting and ending a live match */
 function syncStart(seats) {
@@ -6839,10 +6851,11 @@ function syncStart(seats) {
   SYNC.conn = conn;
   if (MP.host) {
     SYNC.role = 'host';
-    for (const t of aiTeams()) { const P = TEAMS[t].player; if (P && P.human && P.peer) { SYNC.peerTeam[P.peer] = t; TEAMS[t].remote = true; SYNC.keys[t] = seatKey(); } }
+    for (const t of MP.server ? Object.keys(TEAMS) : aiTeams()) { const P = TEAMS[t].player; if (P && P.human && P.peer) { SYNC.peerTeam[P.peer] = t; TEAMS[t].remote = true; SYNC.keys[t] = seatKey(); } }
     BRAINS = BRAINS.filter(B => !TEAMS[B.team] || !TEAMS[B.team].remote);
-    SYNC.gen = 0; SYNC.keys.p = seatKey(); rjSave({ code: MP.code, key: SYNC.keys.p, gen: 0, name: playerName(), at: Date.now() });   // (v83) so you can come back if you drop
+    SYNC.gen = 0; if (!MP.server) SYNC.keys.p = seatKey(), rjSave({ code: MP.code, key: SYNC.keys.p, gen: 0, name: playerName(), at: Date.now() });   // (v83) so you can come back if you drop
     conn.onMsg(hostHeard); syncBg();
+    if (MP.server) { $('srvShield').hidden = $('srvBar').hidden = false; }
   } else {
     SYNC.role = 'client'; BRAINS = [];
     const hostSeat = seats.find(s => s.host); SYNC.hostPeer = conn.hostId || (hostSeat && hostSeat.id);
@@ -6865,7 +6878,7 @@ const rjSave = o => { try { if (o) localStorage.setItem(RJ_KEY, JSON.stringify(o
 function rjButton() { const o = !ON_CLAUDE && rjLoad(), b = $('tRejoin'); b.hidden = !o; if (o) b.textContent = `Rejoin match · ${o.code}`; }
 function hostRejoin(key, peer) {
   const t = typeof key === 'string' && Object.keys(SYNC.keys).find(k => SYNC.keys[k] === key), T = t && TEAMS[t];
-  if (!T || t === 'p' || T.base.hp <= 0 || T.base.gone || gameOver) { SYNC.conn.send({ t: 'rj', ok: false }, peer); return; }
+  if (!T || t === 'p' && !MP.server || T.base.hp <= 0 || T.base.gone || gameOver) { SYNC.conn.send({ t: 'rj', ok: false }, peer); return; }
   delete T.waitT;
   const old = Object.keys(SYNC.peerTeam).find(p => SYNC.peerTeam[p] === t);
   if (old !== peer) { if (old) { delete SYNC.peerTeam[old]; SYNC.out.delete(old); } SYNC.peerTeam[peer] = t; SYNC.out.delete(peer); }
@@ -6920,7 +6933,7 @@ function syncSucc() {                                  // the first player in se
 function syncKeysByPeer() {
   const o = {};
   for (const [t, k] of Object.entries(SYNC.keys)) {
-    if (t === 'p') { if (MP.conn && MP.conn.myId) o[MP.conn.myId] = k; continue; }
+    if (t === 'p' && !MP.server) { if (MP.conn && MP.conn.myId) o[MP.conn.myId] = k; continue; }
     const P = TEAMS[t] && TEAMS[t].player; if (P && P.peer) o[P.peer] = k;
   }
   return o;
@@ -6936,6 +6949,59 @@ function syncGrace() {                                 // a player who was mid-h
     toast(`${T.player ? T.player.name : 'A player'} did not reconnect · the computer takes over their side`);
   }
 }
+/* (v84) server mode: a laptop opens the game with ?server and hosts every match under the code HOME, without a side of its own.
+   Players see it on the title screen and join with one tap. After each match the page reloads and opens a fresh lobby. */
+const SERVER_CODE = 'HOME', SERVER_Q = !ON_CLAUDE && new URLSearchParams(location.search).has('server');
+function serverTick() {
+  const alive = Object.values(TEAMS).filter(T => T.base.hp > 0 && !T.base.gone).length;
+  const on = Object.entries(SYNC.peerTeam).filter(([p, t]) => TEAMS[t] && TEAMS[t].remote).length;
+  const end = alive <= 1 ? 20 : on === 0 ? 60 : 0;      // the match is decided, or everyone is gone (they get a minute to rejoin)
+  if (!end) SYNC.endAt = 0; else if (!SYNC.endAt) SYNC.endAt = performance.now() + end * 1000;
+  if (SYNC.endAt && performance.now() > SYNC.endAt) { SYNC.endAt = Infinity; try { MP.conn.leave(); } catch (e) {} setTimeout(() => location.reload(), 1500); }
+  if (SYNC.n % 10 === 0) $('srvBar').textContent = `Server · ${MP.code} · ${on} player${on === 1 ? '' : 's'} connected · ${clockText(time)}${SYNC.endAt ? ' · new lobby soon' : ''}`;
+}
+function serverBoot() {
+  MP.server = true; setup.name = 'Server';
+  for (const k of ['boom', 'alert']) SFX[k] = () => {};   // a server stays quiet
+  $('tLobby').classList.add('srv');
+  mpEnter(SERVER_CODE, true);
+}
+const SRV = { conn: null, info: null, busy: false, t: 0 };
+function srvRead() {
+  const h = SRV.conn && SRV.conn.peers().find(p => p.ew === 1 && p.host === true && p.server === true);
+  return h ? { started: h.started === true, n: Array.isArray(h.seats) ? h.seats.length : 0 } : null;
+}
+function srvShow() {
+  const i = SRV.info, vis = !!i && !MP.conn && !titleEl.hidden;
+  for (const id of ['tSrv', 'tSrv2']) {
+    const b = $(id); b.hidden = !vis; if (!vis) continue;
+    b.disabled = i.started || i.n >= 4;
+    b.innerHTML = i.started ? 'Server · match in progress' : i.n >= 4 ? 'Server · full' : `Join server <small>${i.n}/4 players</small>`;
+  }
+}
+async function srvProbe() {                            // look for the server while the title screen is up
+  clearTimeout(SRV.t);
+  if (ON_CLAUDE || MP.server) return;
+  if (titleEl.hidden || MP.conn) {
+    if (SRV.conn) { SRV.conn.leave(); SRV.conn = null; }
+    SRV.info = null; srvShow(); SRV.t = setTimeout(srvProbe, 3000); return;
+  }
+  if (!SRV.conn) {
+    if (SRV.busy) return; SRV.busy = true;
+    try { const c = await Net.join(SERVER_CODE, false); SRV.conn = c; c.onPeers(() => { if (SRV.conn === c) { SRV.info = srvRead(); srvShow(); } }); } catch (e) { SRV.conn = null; }
+    SRV.busy = false; SRV.t = setTimeout(srvProbe, 3500); return;
+  }
+  SRV.info = srvRead(); srvShow();
+  if (!SRV.info) { SRV.conn.leave(); SRV.conn = null; }   // nobody there: ask again shortly
+  SRV.t = setTimeout(srvProbe, SRV.info ? 3000 : 5000);
+}
+function srvJoin() {
+  const c = SRV.conn; SRV.conn = null; SRV.info = null; srvShow();
+  if ($('tMpStep').hidden) mpStep('tMpStep');
+  mpEnter(SERVER_CODE, false, c && c.peers().some(p => p.server === true) ? c : null);
+}
+$('tSrv').onclick = $('tSrv2').onclick = srvJoin;
+if (SERVER_Q) setTimeout(serverBoot, 300); else srvProbe();
 function goSolo() {
   SYNC.role = null; rjSave(null);
   BRAINS = aiTeams().filter(t => TEAMS[t].base.hp > 0).map(t => { const B = makeBrain(t); B.setRaid(time + 180); return B; });
