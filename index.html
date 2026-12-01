@@ -5878,7 +5878,7 @@ function applySetup(mp) {                           // mp: the lobby's seats [{n
     delete TEAMS[id];                                   // this seat stays empty: its fields are free for the taking
   });
   BRAINS = BRAINS.slice(0, foes);
-  TEAMS.p.faction = myFac; TEAMS.p.player = { name: setup.name, color: myCol, faction: myFac };
+  TEAMS.p.faction = myFac; TEAMS.p.player = { name: setup.name, color: myCol, faction: myFac, ...(meS ? { human: true, peer: meS.id, host: !!meS.host } : {}) };
   const keys = Object.keys(FACTIONS);
   for (const id of aiTeams()) {
     const o = others && others[AI_IDS.indexOf(id)];
@@ -5984,7 +5984,7 @@ async function peerJoin(code, host) {
     onPeers: fn => { fns.add(fn); queueMicrotask(fn); return () => fns.delete(fn); },
     leave: () => { closed = true; try { peer.destroy(); } catch (e) {} return Promise.resolve(); },
     live: true,                                       // (v81) can carry a live match
-    hostId,
+    hostId, myId,
     send: (d, to) => {                                // host: to one player (or everyone); player: to the host
       if (host) { for (const [id, c] of conns) if (c.open && (!to || id === to)) c.send({ t: 'g', d }); }
       else if (hostConn && hostConn.open) hostConn.send({ t: 'g', d });
@@ -6635,11 +6635,15 @@ function syncTick(dt) {
   SYNC.acc = 0; SYNC.n++;
   syncGather();
   const slow = SYNC.n % 5 === 1, ev = SYNC.ev; SYNC.ev = [];
+  syncGrace();
+  const succ = syncSucc(), hk = succ && { keys: syncKeysByPeer() }, hks = hk && JSON.stringify(hk);
   for (const [peer, S] of Object.entries(SYNC.peerTeam)) {
     if (!TEAMS[S] || !TEAMS[S].remote) continue;
     let st = SYNC.out.get(peer); if (!st) SYNC.out.set(peer, st = { props: new Map(), arrs: {}, gx: {}, tk: '' });
     const m = snapFor(S, st, slow || !st.n);
-    if (!st.n) m.seat = { key: SYNC.keys[S], code: MP.code };   // only this player sees their seat key: it lets them back in
+    if (!st.n) m.seat = { key: SYNC.keys[S], code: MP.code, gen: SYNC.gen };   // only this player sees their seat key: it lets them back in
+    if (st.succ !== succ || st.gen !== SYNC.gen) { st.succ = succ; st.gen = SYNC.gen; m.succ = succ || null; m.gen = SYNC.gen; }   // (v83) who takes over if this browser drops
+    if (peer === succ && st.hk !== hks) { st.hk = hks; m.hk = hk; }                             // ...and only they get the seat keys to do it
     st.n = (st.n || 0) + 1;
     if (ev.length) m.ev = ev;
     SYNC.conn.send(m, peer);
@@ -6696,7 +6700,9 @@ function applySnap(m) {
   if (!m || m.t !== 's') return;
   SYNC.applying = true;
   try {
-    if (m.seat && typeof m.seat.key === 'string') rjSave({ code: m.seat.code, key: m.seat.key, name: playerName(), at: Date.now() });
+    if (m.seat && typeof m.seat.key === 'string') rjSave({ code: m.seat.code, key: m.seat.key, gen: +m.seat.gen || 0, name: playerName(), at: Date.now() });
+    if ('succ' in m) { SYNC.succ = m.succ; SYNC.gen = +m.gen || 0; }
+    if (m.hk && m.hk.keys) SYNC.hk = m.hk;
     if (m.ev && SYNC.started) for (const e of m.ev) syncDie(e);
     if (m.tk) syncBindTeams(m.tk, m.mc);
     if (m.a) Object.assign(SYNC.arrIds, m.a);
@@ -6835,18 +6841,21 @@ function syncStart(seats) {
     SYNC.role = 'host';
     for (const t of aiTeams()) { const P = TEAMS[t].player; if (P && P.human && P.peer) { SYNC.peerTeam[P.peer] = t; TEAMS[t].remote = true; SYNC.keys[t] = seatKey(); } }
     BRAINS = BRAINS.filter(B => !TEAMS[B.team] || !TEAMS[B.team].remote);
-    conn.onMsg(hostHeard);
-    if (!SYNC.bg) try {                                // a background tab still has to run the match for everyone
-      SYNC.bg = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'], { type: 'text/javascript' })));
-      let last = performance.now();
-      SYNC.bg.onmessage = () => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; if (!document.hidden || SYNC.role !== 'host') return; time += dt; simulate(dt); syncTick(dt); };
-    } catch (e) {}
+    SYNC.gen = 0; SYNC.keys.p = seatKey(); rjSave({ code: MP.code, key: SYNC.keys.p, gen: 0, name: playerName(), at: Date.now() });   // (v83) so you can come back if you drop
+    conn.onMsg(hostHeard); syncBg();
   } else {
     SYNC.role = 'client'; BRAINS = [];
-    const hostSeat = seats.find(s => s.host); SYNC.hostPeer = hostSeat ? hostSeat.id : conn.hostId;
+    const hostSeat = seats.find(s => s.host); SYNC.hostPeer = conn.hostId || (hostSeat && hostSeat.id);
     conn.onMsg(d => applySnap(d));
   }
   conn.onPeers(syncPeers);
+}
+function syncBg() {
+  if (!SYNC.bg) try {                                  // a background tab still has to run the match for everyone
+    SYNC.bg = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'], { type: 'text/javascript' })));
+    let last = performance.now();
+    SYNC.bg.onmessage = () => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; if (!document.hidden || SYNC.role !== 'host') return; time += dt; simulate(dt); syncTick(dt); };
+  } catch (e) {}
 }
 /* (v82) rejoin: the host gives every player a private seat key; a player who drops can come back with it */
 const RJ_KEY = 'ew-rejoin';
@@ -6856,13 +6865,15 @@ const rjSave = o => { try { if (o) localStorage.setItem(RJ_KEY, JSON.stringify(o
 function rjButton() { const o = !ON_CLAUDE && rjLoad(), b = $('tRejoin'); b.hidden = !o; if (o) b.textContent = `Rejoin match · ${o.code}`; }
 function hostRejoin(key, peer) {
   const t = typeof key === 'string' && Object.keys(SYNC.keys).find(k => SYNC.keys[k] === key), T = t && TEAMS[t];
-  if (!T || T.base.hp <= 0 || T.base.gone || gameOver) { SYNC.conn.send({ t: 'rj', ok: false }, peer); return; }
+  if (!T || t === 'p' || T.base.hp <= 0 || T.base.gone || gameOver) { SYNC.conn.send({ t: 'rj', ok: false }, peer); return; }
+  delete T.waitT;
   const old = Object.keys(SYNC.peerTeam).find(p => SYNC.peerTeam[p] === t);
   if (old !== peer) { if (old) { delete SYNC.peerTeam[old]; SYNC.out.delete(old); } SYNC.peerTeam[peer] = t; SYNC.out.delete(peer); }
+  const prev = T.player && T.player.peer;               // (v83) after a handoff, the roster still knows them by their last id
   T.remote = true; if (T.player) T.player.peer = peer;
   BRAINS = BRAINS.filter(B => B.team !== t);           // the computer hands their side back
   for (const arr of UNIT_ARRS) for (const u of arr) if (u.team === t) u.sel = false;
-  const row = MP.roster && MP.roster.find(x => x.id === old); if (row) row.id = peer;
+  const row = MP.roster && MP.roster.find(x => x.id === (old || prev) || x.id === prev); if (row) row.id = peer;
   const roster = (MP.roster || []).map(x => ({ ...x, me: x.id === peer }));
   SYNC.conn.send({ t: 'rj', ok: true, roster }, peer);
   toast(`${T.player ? T.player.name : 'A player'} is back`);
@@ -6871,24 +6882,120 @@ function hostRejoin(key, peer) {
 async function mpRejoin(o) {
   const err = t => { $('tRjErr').textContent = t; }, btn = $('tRejoin');
   err(''); btn.disabled = true; btn.textContent = 'Rejoining…';
-  let conn = null;
-  try { conn = await Net.join(o.code, false); } catch (e) {}
-  if (!conn || !conn.live) { btn.disabled = false; rjButton(); err('Could not reach that match. The host may have left.'); return; }
-  const r = await new Promise(res => {
-    const off = conn.onMsg(d => { if (d && d.t === 'rj') { clearInterval(iv); off(); res(d); } });
-    const ask = () => conn.send({ fn: 'rejoin', key: o.key });
-    const iv = setInterval(ask, 700); ask();
-    setTimeout(() => { clearInterval(iv); off(); res(null); }, 9000);
-  });
+  let conn = null, r = null, gen = +o.gen || 0;
+  for (const g of [gen, gen + 1, gen + 2]) {           // (v83) the match may have moved to a new host since
+    try { conn = await Net.join(genCode(o.code, g), false); } catch (e) { conn = null; }
+    if (!conn || !conn.live) continue;
+    r = await askRejoin(conn, o.key, 4500);
+    if (r) { gen = g; break; }
+    conn.leave(); conn = null;
+  }
   btn.disabled = false;
-  if (!r || !r.ok) { conn.leave(); rjSave(null); rjButton(); err(r ? 'That match is over, or your side is out.' : 'Could not reach that match. The host may have left.'); return; }
+  if (!r || !r.ok) { if (conn) conn.leave(); rjSave(null); rjButton(); err(r ? 'That match is over, or your side is out.' : 'Could not reach that match. The host may have left.'); return; }
   const seats = Array.isArray(r.roster) ? r.roster.filter(x => x && typeof x.name === 'string' && PALETTE[x.color] && FACTIONS[x.faction]).slice(0, 4) : [];
   Object.assign(MP, { conn, code: o.code, host: false, ready: true, seats: seats.map(x => x.id), cd: 0, cdTok: 0, sawHost: true, inGame: true, on: true, roster: seats, t: Date.now() });
   myCard();
-  DIFF = 'medium'; titleEl.hidden = true; SYNC.rejoin = true;
+  DIFF = 'medium'; titleEl.hidden = true; SYNC.rejoin = true; SYNC.gen = gen;
   syncStart(seats); cv.focus();
 }
+function askRejoin(conn, key, ms) {                   // ask a host for your seat back; null if nobody answers
+  return new Promise(res => {
+    const off = conn.onMsg(d => { if (d && d.t === 'rj') { clearInterval(iv); clearTimeout(to); off(); res(d); } });
+    const ask = () => conn.send({ fn: 'rejoin', key });
+    const iv = setInterval(ask, 700); ask();
+    const to = setTimeout(() => { clearInterval(iv); off(); res(null); }, ms);
+  });
+}
 rjButton();
+/* (v83) host handoff: the host names a successor in every update and gives them the seat keys.
+   If the host drops, the successor hosts the match under the next code generation and everyone else reconnects to it. */
+const genCode = (code, g) => g ? code + '-' + g : code;
+function syncSucc() {                                  // the first player in seat order who is connected and still in it
+  if (!MP.conn) return null;
+  const live = new Set(MP.conn.peers().map(p => p.id)), me = MP.conn.myId;
+  const rows = (MP.roster || []).filter(r => r.id !== me && live.has(r.id) && TEAMS[SYNC.peerTeam[r.id]] && TEAMS[SYNC.peerTeam[r.id]].remote);
+  const r = rows.find(r => TEAMS[SYNC.peerTeam[r.id]].base.hp > 0);
+  return r ? r.id : null;
+}
+function syncKeysByPeer() {
+  const o = {};
+  for (const [t, k] of Object.entries(SYNC.keys)) {
+    if (t === 'p') { if (MP.conn && MP.conn.myId) o[MP.conn.myId] = k; continue; }
+    const P = TEAMS[t] && TEAMS[t].player; if (P && P.peer) o[P.peer] = k;
+  }
+  return o;
+}
+function syncGrace() {                                 // a player who was mid-handoff and never came back: the computer flies their side
+  if (gameOver && !SYNC.rjCleared && !SYNC.hostOut) { SYNC.rjCleared = true; rjSave(null); }
+  for (const [t, T] of Object.entries(TEAMS)) {
+    if (t === 'p' || !T.remote || !T.waitT || time < T.waitT) continue;
+    delete T.waitT;
+    if (Object.values(SYNC.peerTeam).includes(t)) continue;
+    T.remote = false;
+    if (T.base.hp > 0 && !T.base.gone) { const B = makeBrain(t); B.setRaid(time + 120); BRAINS.push(B); for (const a of asteroids) if (a.seen) a['k_' + t] = true; }
+    toast(`${T.player ? T.player.name : 'A player'} did not reconnect · the computer takes over their side`);
+  }
+}
+function goSolo() {
+  SYNC.role = null; rjSave(null);
+  BRAINS = aiTeams().filter(t => TEAMS[t].base.hp > 0).map(t => { const B = makeBrain(t); B.setRaid(time + 180); return B; });
+  for (const a of asteroids) for (const t of aiTeams()) if (a.seen) a['k_' + t] = true;
+  toast('The host left · the computer flies the other sides now');
+}
+async function promote() {                             // you were next in line: this browser runs the match now
+  const gen = (SYNC.gen || 0) + 1, hk = SYNC.hk && SYNC.hk.keys || {}, oldHost = SYNC.hostPeer, mine = rjLoad();
+  let conn = null;
+  for (let i = 0; !conn && i < 3; i++) { try { conn = await Net.join(genCode(MP.code, gen), true); } catch (e) { await new Promise(r => setTimeout(r, 1500)); } }
+  if (!conn || !conn.live || SYNC.role !== 'client') { if (conn) conn.leave(); goSolo(); return; }
+  try { MP.conn.leave(); } catch (e) {}
+  MP.conn = SYNC.conn = conn; MP.host = true;
+  let mx = uidN; for (const id of SYNC.byId.keys()) mx = Math.max(mx, id); for (const id of SYNC.mirror.keys()) mx = Math.max(mx, id);
+  uidN = mx + 1000;                                    // new ships never reuse an id the players already know
+  Object.assign(SYNC, { role: 'host', gen, solo: false, peerTeam: {}, keys: {}, out: new Map(), ev: [], acc: 0, n: 0, hk: null, succ: null, hostOut: false, hostPeer: null });
+  for (const [t, T] of Object.entries(TEAMS)) {
+    const was = !!T.remote; delete T.remote; delete T.waitT;
+    if (t === 'p') continue;
+    const P = T.player, k = P && P.peer && hk[P.peer];
+    if (P && P.host) P.host = false;
+    if (k) SYNC.keys[t] = k;
+    if (k && (was || P.peer === oldHost) && T.base.hp > 0 && !T.base.gone) { T.remote = true; T.waitT = time + 20; }   // hold their side for them a moment
+  }
+  SYNC.keys.p = mine && mine.key || seatKey();
+  if (TEAMS.p.player) Object.assign(TEAMS.p.player, { peer: conn.myId, host: true });
+  BRAINS = aiTeams().filter(t => !TEAMS[t].remote && TEAMS[t].base.hp > 0 && !TEAMS[t].base.gone).map(t => { const B = makeBrain(t); B.setRaid(time + 120); return B; });
+  for (const a of asteroids) for (const t of aiTeams()) if (a.seen) a['k_' + t] = true;
+  conn.onMsg(hostHeard); conn.onPeers(syncPeers); conn.onPeers(lobbySync); syncBg();
+  const row = (MP.roster || []).find(x => x.me); if (row) row.id = conn.myId;
+  myCard(); syncGather();
+  rjSave({ code: MP.code, key: SYNC.keys.p, gen, name: playerName(), at: Date.now() });
+  toast('The host left · you are hosting the match now');
+  if (!menuEl.hidden) renderRoster();
+}
+async function followHost(gen) {                       // someone else is taking over: find them and take your seat back
+  const o = rjLoad(); if (!o) { goSolo(); return; }
+  for (let i = 0; i < 7; i++) {
+    let conn = null;
+    try { conn = await Net.join(genCode(MP.code, gen), false); } catch (e) {}
+    const r = conn && conn.live ? await askRejoin(conn, o.key, 4000) : null;
+    if (SYNC.role !== 'client') { if (conn) conn.leave(); return; }
+    if (r && r.ok) {
+      try { MP.conn.leave(); } catch (e) {}
+      MP.conn = SYNC.conn = conn;
+      Object.assign(SYNC, { hostPeer: conn.hostId, gen, solo: false, succ: null, hk: null, seenSent: new Set() });
+      conn.onMsg(d => applySnap(d)); conn.onPeers(syncPeers); conn.onPeers(lobbySync);
+      const seats = Array.isArray(r.roster) ? r.roster.filter(x => x && typeof x.name === 'string' && PALETTE[x.color] && FACTIONS[x.faction]).slice(0, 4) : null;
+      if (seats && seats.length) MP.roster = seats;
+      myCard();
+      toast('The host left · reconnected to the new host');
+      if (!menuEl.hidden) renderRoster();
+      return;
+    }
+    if (conn) conn.leave();
+    if (r) break;                                      // the new host said no: your side is out
+    await new Promise(res => setTimeout(res, 2000));
+  }
+  goSolo();
+}
 function syncPeers() {
   if (!SYNC.role || !MP.conn) return;
   const live = new Set(MP.conn.peers().map(p => p.id));
@@ -6905,11 +7012,10 @@ function syncPeers() {
     clearTimeout(SYNC.soloT);
     SYNC.soloT = setTimeout(() => {
       if (MP.conn && MP.conn.peers().some(p => p.id === SYNC.hostPeer)) { SYNC.solo = false; return; }
-      SYNC.role = null; rjSave(null);
-      BRAINS = aiTeams().filter(t => TEAMS[t].base.hp > 0).map(t => { const B = makeBrain(t); B.setRaid(time + 180); return B; });
-      for (const a of asteroids) for (const t of aiTeams()) if (a.seen) a['k_' + t] = true;
-      toast('The host left · the computer flies the other sides now');
-    }, 4000);
+      if (SYNC.succ && MP.conn && SYNC.succ === MP.conn.myId) { toast('Lost the host · taking over the match…'); promote(); }
+      else if (SYNC.succ) { toast('Lost the host · reconnecting…'); followHost((SYNC.gen || 0) + 1); }
+      else goSolo();
+    }, 3000);
   }
 }
 window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen };
