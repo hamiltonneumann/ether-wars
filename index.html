@@ -696,7 +696,7 @@ function drawFacets(c, R, pts, pk, inner, rot, flecks) {
   c.beginPath(); c.moveTo(Q[bi][0], Q[bi][1]); c.lineTo(Q[bj][0], Q[bj][1]); c.stroke();
   if (flecks) { c.fillStyle = R.fleck; for (const [x, y, z] of flecks) c.fillRect(x, y, z, z); }
 }
-const resources = { metal: 0, water: 0, crystal: 0 };
+let resources = { metal: 0, water: 0, crystal: 0 };
 (function resIcons() {                                 // (v75) tiny faceted rocks for the HUD and cost labels
   const shapes = { metal: [[-14, -9], [-3, -15], [10, -12], [16, -1], [11, 12], [-2, 15], [-13, 10], [-16, 0]], water: [[-12, -12], [2, -16], [14, -8], [15, 5], [6, 15], [-8, 14], [-16, 3]], crystal: [[-10, -14], [6, -15], [16, -4], [12, 11], [-1, 16], [-14, 8], [-15, -4]] };
   for (const k of Object.keys(shapes)) { try {
@@ -709,7 +709,7 @@ const ROCK_AMOUNT = 100;   // resource held by each asteroid
 /* visual size shrinks with what's left; never below 30% so the last bites stay clickable */
 const rockScale = a => 0.3 + 0.7 * Math.sqrt(Math.max(0, a.amt) / a.max);
 const er = a => a.r * rockScale(a);
-const base = { hp: 1000, maxHp: 1000, x: 0, y: 0 };
+let base = { hp: 1000, maxHp: 1000, x: 0, y: 0 };
 /* the computer players' stations (up to 3): far across the map and away from each other. The first is the farthest from you. */
 const AI_IDS = ['ai', 'ai2', 'ai3'];
 const AI_BASES = (() => {
@@ -886,8 +886,8 @@ const SPEED_TIERS = [
   { mult: 1.5,  color: '#ffd23f', cost: { metal: 45, water: 50, crystal: 70 } },
   { mult: 2,    color: '#ff4040', cost: { metal: 80, water: 90, crystal: 130 } },
 ];
-const upgrades = { speedTier: 0, radar: false, scoutRadar: false, fGun: 1, fHull: 1, vRng: 0, vDmg: 0, bDmg: 0, bSpd: 0, autoRepair: true, cargo: 0, crew: 0, disc: 0, sHull: 0 };   // radar = harvester Automation, scoutRadar = Radar research
-const research = { tier: 1, mined: { metal: 0, water: 0, crystal: 0 } };   // mined totals (kept for stats)
+let upgrades = { speedTier: 0, radar: false, scoutRadar: false, fGun: 1, fHull: 1, vRng: 0, vDmg: 0, bDmg: 0, bSpd: 0, autoRepair: true, cargo: 0, crew: 0, disc: 0, sHull: 0 };   // radar = harvester Automation, scoutRadar = Radar research
+let research = { tier: 1, mined: { metal: 0, water: 0, crystal: 0 } };   // mined totals (kept for stats)
 function checkResearch() {}                         // research is a skill tree now: no mining gates
 /* the skill tree: three branches, each bought in order from the top */
 const CATS = { economy: { name: 'Economy', c: '#ffd23f' }, combat: { name: 'Combat', c: '#ff5a6a' } };
@@ -971,7 +971,7 @@ const PALETTE = {
 const AI_COLOR_ORDER = ['red', 'green', 'gold', 'purple', 'pink', 'teal', 'white', 'blue'];
 const aiStartUpgrades = () => ({ speedTier: 0, radar: false, scoutRadar: false, fGun: 1, fHull: 1, vRng: 0, vDmg: 0, bDmg: 0, bSpd: 0, autoRepair: true, cargo: 0, crew: 0, disc: 0, sHull: 0 });
 const aiTeam = (id, B, col) => ({ id, base: B, upgrades: aiStartUpgrades(), research: { tier: 1, mined: { metal: 0, water: 0, crystal: 0 } },
-  resources: { metal: 0, water: 0, crystal: 0 }, modules: [null, null, null, null], color: col, ...PALETTE[col] });
+  resources: { metal: 0, water: 0, crystal: 0 }, modules: [null, null, null, null], inv: { repair: 0, overcharge: 0, scan: 0, blackhole: 0, bounty: 0 }, overUntil: -1, color: col, ...PALETTE[col] });
 /* the sides sharing the map: 'p' is you, 'ai', 'ai2' and 'ai3' are computer players (everyone fights everyone) */
 const TEAMS = {
   p:  { id: 'p', base, upgrades: null, research: null, resources, modules: null, accent: '#2f86ff', mini: '#9fd4ff',
@@ -984,6 +984,9 @@ const aiTeams = () => Object.keys(TEAMS).filter(t => t !== 'p');
 const PIRATES = { id: 'px', upgrades: { speedTier: 0, radar: false, scoutRadar: true, fGun: 1, fHull: 1, autoRepair: true, cargo: 0, crew: 0, disc: 0 }, accent: '#ff9f1a', mini: '#ffb347' };
 const TM = u => TEAMS[u.team || 'p'] || PIRATES;
 const hostile = u => !!u && (u.team || 'p') !== 'p';
+const humanSide = t => t === 'p' || !!(TEAMS[t] && TEAMS[t].remote);   // (v81) you, or a live player's side on the host
+/* (v81) live match state; the machinery is near the end of the script. role: null (solo), 'host' or 'client' */
+const SYNC = { role: null, capture: null, applying: false, ev: [], started: false };
 const visibleTo = (team, u) => u.kind !== 'scout' || (u.team || 'p') === team || (TEAMS[team] || PIRATES).upgrades.scoutRadar;
 const seenByYou = (u, pad = 60) => (u.team || 'p') === 'p' || (visibleTo('p', u) && inSight(u.x, u.y, pad));
 const own = (arr, team = 'p') => arr.filter(u => (u.team || 'p') === team);
@@ -1052,7 +1055,7 @@ const ITEMS = {
   bounty: { name: 'Pirate Bounty', short: 'Bounty', key: '5', aim: true, cost: { metal: 90, water: 60, crystal: 80 }, note: 'Post a bounty on a spot: six pirates jump in and attack anything there, yours too',
     svg: '<svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0v3l-2 1v3H8v-3l-2-1z"/><circle cx="9.5" cy="10.5" r="1.4"/><circle cx="14.5" cy="10.5" r="1.4"/><path d="M11 17v-2M13 17v-2M4 20l16-3M4 17l16 3"/></svg>' },
 };
-const inv = { repair: 0, overcharge: 0, scan: 0, blackhole: 0, bounty: 0 };
+let inv = { repair: 0, overcharge: 0, scan: 0, blackhole: 0, bounty: 0 };
 /* items you aim: pick the item, then tap where it goes (Esc cancels) */
 let aiming = null;
 function setAim(id) {
@@ -1156,7 +1159,7 @@ function updateHired() {
     if (!f.target && f.state === 'idle' && Math.random() < 0.02) { f.state = 'raid'; f.dest = { x: H.x + rand(-450, 450), y: H.y + rand(-450, 450) }; }   // prowl around the spot
   }
 }
-let overUntil = -1;
+TEAMS.p.overUntil = -1;                              // (v81) per side, so remote players' Overcharge is their own
 function buyItem(id) {
   const I = ITEMS[id]; if (!I || inv[id] >= INV_MAX || !canAfford(I.cost)) return false;
   pay(I.cost); inv[id]++; toast(`${I.name} added to your inventory`); return true;
@@ -1164,7 +1167,7 @@ function buyItem(id) {
 function useItem(id) {
   const I = ITEMS[id]; if (!I) return false;
   if (!inv[id]) { toast(`No ${I.name} left · buy more in the Store`); return false; }
-  if (id === 'overcharge' && overUntil > time) { toast('Overcharge is already running'); return false; }
+  if (id === 'overcharge' && TEAMS.p.overUntil > time) { toast('Overcharge is already running'); return false; }
   if (I.aim) { setAim(aiming === id ? null : id); return false; }     // aimed items are spent when you pick the spot
   inv[id]--; SFX.play('build');
   if (id === 'repair') {
@@ -1172,7 +1175,7 @@ function useItem(id) {
     for (const u of allShips()) if ((u.team || 'p') === 'p' && u.hp < u.maxHp) { u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.5); n++; if (seenByYou(u, 40)) for (let k = 0; k < 6; k++) repairSpark(u.x + rand(-18, 18), u.y + rand(-18, 18)); }
     toast(n ? `Repair Kit used · ${n} ship${n === 1 ? '' : 's'} patched up` : 'Repair Kit used · everything was already whole');
   }
-  if (id === 'overcharge') { overUntil = time + OVERCHARGE.t; toast(`Overcharge · ${OVERCHARGE.t}s of harder hits`); }
+  if (id === 'overcharge') { TEAMS.p.overUntil = time + OVERCHARGE.t; toast(`Overcharge · ${OVERCHARGE.t}s of harder hits`); }
   if (id === 'scan') {
     const cx = cam.x, cy = cam.y; let nf = 0, nw = 0;
     for (const c of clusters) { if (!c.list.length || Math.hypot(c.x - cx, c.y - cy) > SCAN_R) continue; if (!c.list.some(a => a.seen)) nf++; for (const a of c.list) a.seen = true; }
@@ -1245,8 +1248,8 @@ for (const id of AI_IDS) {
   makeScout(B.x - 240, B.y + 220, 2.5, id).state = 'home';
 }
 
-const modules = [null, null, null, null];          // 'module' while it stands, null once destroyed
-TEAMS.p.modules = modules; TEAMS.p.upgrades = upgrades; TEAMS.p.research = research;
+let modules = [null, null, null, null];          // 'module' while it stands, null once destroyed
+TEAMS.p.modules = modules; TEAMS.p.upgrades = upgrades; TEAMS.p.research = research; TEAMS.p.inv = inv;   // (v81) each side keeps its own; a live match swaps these globals to a player's side
 const modPos = i => ({ x: Math.cos(i * Math.PI / 2) * MOD_DIST, y: Math.sin(i * Math.PI / 2) * MOD_DIST });
 let selModule = -1, selBase = false;
 /* every base is a target: the generator, and each built module in its slot */
@@ -1307,6 +1310,7 @@ const MAX_LVL = 1 + SP_TOTAL;                         // one SP per level: the l
 const xpNeed = L => 50 + 3 * (L - 1);                  // XP from level L to L+1: 5,220 XP buys the whole tree (v69: was 50 + 4)
 const XPS = Object.fromEntries(['p', ...AI_IDS].map(t => [t, { xp: 0, lvl: 1, sp: 0, earned: 0, pend: 0 }]));
 function addXP(team, n, x, y) {
+  if (SYNC.role === 'client') return;                  // (v81) XP is the host's to give; level ups arrive with its updates
   const X = XPS[team]; if (!X || !TEAMS[team] || !(n > 0) || gameOver) return;
   X.earned += n;
   if (team === 'p' && x != null && n >= 3) floaters.push({ x, y: y - 72, t: 0, text: `+${Math.round(n)} XP`, c: '#c9a6ff', small: true });
@@ -1320,7 +1324,8 @@ function addXP(team, n, x, y) {
 }
 let lvlPop = 0, luT = 0;
 let doomQ = [], doomT = 0;
-function doomFx(text, color) {                         // (v80) one at a time: a second loss waits for the first plate to finish
+function doomFx(text, color) {
+  if (SYNC.capture) return;                         // (v80) one at a time: a second loss waits for the first plate to finish
   doomQ.push({ text, color }); if (doomQ.length === 1) doomNext();
 }
 function doomNext() {
@@ -1332,7 +1337,8 @@ function doomNext() {
   el.hidden = true; void el.offsetWidth; el.hidden = false;
   clearTimeout(doomT); doomT = setTimeout(() => { el.hidden = true; doomQ.shift(); doomNext(); }, 4300);
 }
-function levelUpFx(n) {                                // (v77) hex badge under the top bar: rolls from the old level to the new one
+function levelUpFx(n) {
+  if (SYNC.capture) return;                                // (v77) hex badge under the top bar: rolls from the old level to the new one
   const el = document.getElementById('lvlUp'); if (!el) return;
   document.getElementById('luOld').textContent = n - 1;
   document.getElementById('luN').textContent = n;
@@ -3318,6 +3324,8 @@ function drawAnomalies(t) {
 
 let toastTimer = 0;
 function toast(text) {
+  if (SYNC.capture) return;                            // (v81) a remote player's order running on the host: not your news
+  if (SYNC.role === 'client') { const k = text + '|', now = performance.now(); if (SYNC.lastToast === k && now - SYNC.lastToastT < 3000) return; SYNC.lastToast = k; SYNC.lastToastT = now; }   // the host's update can replay a moment you already saw
   const el = $('toast'); el.textContent = text; el.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
 }
@@ -3464,7 +3472,7 @@ const knows = (team, a) => team === 'p' ? a.seen : a['k_' + team];   // each com
 const AUTO_RES = ['metal', 'water', 'crystal'];
 const autoResOf = g => g.autoRes || (g.task ? g.task.type : 'metal');
 function radarPick(h) {
-  const g = h.home, ox = g.x, oy = g.y, only = (g.team || 'p') === 'p' ? autoResOf(g) : null;
+  const g = h.home, ox = g.x, oy = g.y, only = humanSide(g.team || 'p') ? autoResOf(g) : null;
   let best = null, bd = RADAR_RANGE;
   for (const a of asteroids) { if (a.grow < 1 || !knows(h.team, a) || holdFull(g, a.type) || (only && a.type !== only)) continue; const d = Math.hypot(a.x - ox, a.y - oy); if (d < bd) { bd = d; best = a; } }
   return best;
@@ -3583,7 +3591,7 @@ function tryDeposit(h, g) {           // true once the harvester's bay is empty
     TM(g).research.mined[type] += put; checkResearch(TM(g));
     if ((g.team || 'p') === 'p') { floaters.push({ x: g.x + rand(-20, 20), y: g.y - 50, t: 0, text: `+${put}`, c: '#ffffff', small: true }); bump(type); SFX.play('deposit', g.x, g.y); }
   }
-  if (h.load >= 0.5 && (g.team || 'p') === 'p') {                  // no room: jettison what's left so the harvester can dock
+  if (h.load >= 0.5 && humanSide(g.team || 'p')) {                  // no room: jettison what's left so the harvester can dock
     floaters.push({ x: g.x, y: g.y - 80, t: 0, text: `${RES[type].name} storage full`, c: '#ffb86b', small: true });
   }
   h.cargo = null; h.load = 0; return true;
@@ -3737,16 +3745,16 @@ function fireTurret(f, tgt) {
 const DEFEND = { r: 1500, drop: 450 };              // r: how far an idle ship will go to help; drop: how far it lets an attacker get from the victim
 function defendCall(f) {
   let best = null, bd = DEFEND.r;
-  const B = TEAMS.p;
-  const vs = [...own(gatherers), ...own(harvesters), ...own(drones), ...own(scouts), ...own(fighters)];
-  if (B.hitBy && time - (B.hitAt ?? -99) < RECENT) vs.push({ x: base.x, y: base.y, hitAt: B.hitAt, hitBy: B.hitBy, isBase: true });
+  const T = f.team || 'p', B = TEAMS[T];               // (v81) any human side, not just yours
+  const vs = [...own(gatherers, T), ...own(harvesters, T), ...own(drones, T), ...own(scouts, T), ...own(fighters, T)];
+  if (B.hitBy && time - (B.hitAt ?? -99) < RECENT) vs.push({ x: B.base.x, y: B.base.y, hitAt: B.hitAt, hitBy: B.hitBy, isBase: true, team: T });
   for (const v of vs) {
-    if (v === f || !v.hitBy || time - (v.hitAt ?? -99) >= RECENT || !hostile(v.hitBy) || !fair('p', v.hitBy)) continue;
+    if (v === f || !v.hitBy || time - (v.hitAt ?? -99) >= RECENT || (v.hitBy.team || 'p') === T || !fair(T, v.hitBy)) continue;
     const d = dist(f, v); if (d < bd) { bd = d; best = v; }
   }
   return best;
 }
-const underFire = v => v && (v.isBase ? time - (TEAMS.p.hitAt ?? -99) < RECENT : (v.hp ?? 1) > 0 && time - (v.hitAt ?? -99) < RECENT);
+const underFire = v => v && (v.isBase ? time - ((TEAMS[v.team] || TEAMS.p).hitAt ?? -99) < RECENT : (v.hp ?? 1) > 0 && time - (v.hitAt ?? -99) < RECENT);
 function updateDefend(f) {                          // runs on the 0.25s scan
   if (f.state === 'idle' && !f.target) {
     const v = defendCall(f); if (!v) return;
@@ -3755,7 +3763,7 @@ function updateDefend(f) {                          // runs on the 0.25s scan
   if (f.state !== 'defend') { f.defend = null; return; }
   const D = f.defend, v = D.v, live = v.isBase || [gatherers, harvesters, drones, scouts, fighters].some(L => L.includes(v));
   const hot = live && (underFire(v) || time - (f.hitAt ?? -99) < RECENT);
-  if (hot && v.hitBy && fair('p', v.hitBy) && (!f.target || f.target === v.hitBy || dist(f.target, v) > DEFEND.drop)) f.target = v.hitBy;
+  if (hot && v.hitBy && fair(f.team || 'p', v.hitBy) && (!f.target || f.target === v.hitBy || dist(f.target, v) > DEFEND.drop)) f.target = v.hitBy;
   if (f.target && !f.target.struct && dist(f.target, v) > DEFEND.drop && dist(f, f.target) > CL(f).range) f.target = null;   // never chase a runner
   if (!hot) { f.target = null; f.defend = null; f.state = 'move'; f.dest = D.home; }
 }
@@ -3763,7 +3771,7 @@ function updateFighter(f, dt) {
   const T = f.team || 'p', C = CL(f);
   if (f.cls === 'bomber') {
     f.boostT = Math.max(0, (f.boostT || 0) - dt); f.boostCd = Math.max(0, (f.boostCd || 0) - dt);
-    if (T !== 'p' && !f.boostCd && f.target && (f.hp < f.maxHp * 0.35 || (f.target.struct && dist(f, f.target) > C.range * 1.3))) boostBomber(f);
+    if (!humanSide(T) && !f.boostCd && f.target && (f.hp < f.maxHp * 0.35 || (f.target.struct && dist(f, f.target) > C.range * 1.3))) boostBomber(f);
   }
   const BO = f.boostT > 0, SP = C.speed * (BO ? BOOST.mult : 1), AC = C.acc * (BO ? 2.5 : 1);
   if (f.guard && !gatherers.includes(f.guard)) { f.guard = null; if (f.state === 'escort') { f.state = 'idle'; f.post = { x: f.x, y: f.y }; } }
@@ -3787,7 +3795,7 @@ function updateFighter(f, dt) {
   }
   if (f.scanT <= 0) {
     f.scanT = 0.25;
-    if (T === 'p' && f.cls === 'fighter') updateDefend(f);   // (v80) Fighters only
+    if (humanSide(T) && f.cls === 'fighter') updateDefend(f);   // (v80) Fighters only
     const r = fighterTarget(f); f.aim = r.aim;
     if (!f.target && (f.state !== 'move' || (f.hitBy && time - f.hitAt < RECENT && r.best === f.hitBy)) && !(f.leashT > time && r.best && dist(f, r.best) > C.range)) f.target = r.best;
     else if (f.target && !f.forced && r.best && r.best !== f.target && (T !== 'px' || dist(f, r.best) < CL(f).range + 140) && tierOf(f, r.best) < tierOf(f, f.target)) f.target = r.best;   // a higher-priority enemy came into range: switch
@@ -3961,6 +3969,7 @@ function fireGuns(d) {
   }
 }
 function damage(u, amt, from) {
+  if (SYNC.role === 'client') { clientHit(u, from); return; }   // (v81) only the host's shots count
   if (u.kind === 'generator' && shielded(TEAMS[u.team])) {          // shots splash off the shield
     u.shieldT = time;
     if (u.team !== 'p' && from && (from.team || 'p') === 'p' && time - (u.shieldWarn || -99) > 15) { u.shieldWarn = time; toast('Generator shielded · destroy every module first'); }
@@ -3968,7 +3977,7 @@ function damage(u, amt, from) {
   }
   if (u.kind === 'gatherer' && u.shieldT > 0) { u.hitBy = from; u.hitAt = time; u.shieldHit = time; return; }   // the bubble stops everything
   if (from && from.pirate) amt *= pirK().dmg * (PIRATE_CLS_K[from.cls] || PIRATE_CLS_K.fighter).dmg;                                       // rusty pirate guns
-  if (from && (from.team || 'p') === 'p' && !from.pirate && overUntil > time) amt *= OVERCHARGE.mult;   // Overcharge item
+  if (from && !from.pirate && TEAMS[from.team || 'p'] && (TEAMS[from.team || 'p'].overUntil ?? -1) > time) amt *= OVERCHARGE.mult;   // Overcharge item
   u.hp -= amt; u.hitBy = from; u.hitAt = time;
   if ((u.team || 'p') === 'p' && (u.kind === 'gatherer' || u.struct) && hostile(from)) SFX.alert();
   if (u.kind === 'harvester' && u.hp > 0 && u.state !== 'docked' && u.state !== 'dock') { u.state = 'dock'; u.fled = true; }   // shot at: run home and dock
@@ -4009,7 +4018,8 @@ function destroyStruct(u) {
   if (gameOver || u.hp <= 0 && u.dead) return;
   u.hp = 0; u.dead = true;
   const last = !mine && foeTeams('p').length === 0;          // the last computer player standing just fell
-  if (mine || last) gameOver = mine ? 'lose' : 'win';
+  if (mine && SYNC.role === 'host' && foeTeams('p').length >= 2 && foeTeams('p').some(t => TEAMS[t].remote)) SYNC.hostOut = true;   // (v81) you're out, but you host a match others are still playing: it runs on
+  else if (mine || last) gameOver = mine ? 'lose' : 'win';
   else if (T.player && T.player.human && Object.keys(TEAMS).filter(k => k !== 'px').length > 2) doomFx(`${T.player.name.toUpperCase()} DEFEATED`, T.accent);   // (v80) an online player falls in a 3-4 player match
   else toast(`${T.player ? esc(T.player.name) : T.name + ' enemy'} eliminated · ${foeTeams('p').length} left`);
   boom(u.x, u.y, 700, 220, ['#ffd23f', '#ff8a3d', '#ffffff', '#ff5a4a', T.accent, T.gen[1]]);
@@ -4049,7 +4059,7 @@ function updateDeaths(dt) {
       D.dissolved = true;
       for (let i = 0; i < 4; i++) if (T.modules[i]) T.modules[i] = null;
       T.base.gone = true;
-      if (!mine && gameOver !== 'win') {               // an eliminated computer player: its fleet goes with its station
+      if ((!mine || SYNC.hostOut) && gameOver !== 'win') {   // an eliminated computer player: its fleet goes with its station
         for (const u of [...own(fighters, T.id)]) destroyFighter(u);
         for (const u of [...own(drones, T.id)]) destroyDrone(u);
         for (const u of [...own(scouts, T.id)]) destroyScout(u);
@@ -4067,7 +4077,7 @@ function updateDeaths(dt) {
     if (!D.shown && D.t >= 9) {
       D.shown = true;
       $('endTitle').textContent = mine ? 'Defeat' : 'Victory';
-      $('endText').textContent = (mine ? 'Your generator was destroyed.' : aiTeams().length > 1 ? 'Every enemy generator is destroyed. Ether is yours.' : 'The enemy generator is destroyed. Ether is yours.') + ' Game time ' + clockText(time) + '.';
+      $('endText').textContent = (mine ? 'Your generator was destroyed.' + (SYNC.hostOut ? ' You are hosting: keep this tab open until the match ends.' : '') : aiTeams().length > 1 ? 'Every enemy generator is destroyed. Ether is yours.' : 'The enemy generator is destroyed. Ether is yours.') + ' Game time ' + clockText(time) + '.';
       const rs = t => Object.values(NODE).filter(N => N.has(TEAMS[t].upgrades)).length;
       const rows = [['Resources gathered', 'mined'], ['Ships built', 'built'], ['Ships destroyed', 'kills'], ['Ships lost', 'lost'], ['Modules destroyed', 'mods']];
       const cols = ['p', ...aiTeams()], head = t => t === 'p' ? esc(playerName()) : TEAMS[t].player ? esc(TEAMS[t].player.name) : aiTeams().length > 1 ? TEAMS[t].name : 'Computer';
@@ -4526,7 +4536,7 @@ function updateScoutRespawn(dt) {
     T.scoutT = (T.scoutT ?? SCOUT_RESPAWN) - dt;
     if (T.scoutT > 0) continue;
     const B = T.base, sc = makeScout(B.x + 240, B.y - 220, -0.6, T.id);
-    if (T.id === 'p') cmdMove(sc, B.x + 420, B.y - 380); else { sc.state = 'track'; sc.obj = { base: B }; }
+    if (humanSide(T.id)) cmdMove(sc, B.x + 420, B.y - 380); else { sc.state = 'track'; sc.obj = { base: B }; }
     T.scoutT = SCOUT_RESPAWN;
     if (T.id === 'p') toast('Scout launched');
   }
@@ -4534,7 +4544,7 @@ function updateScoutRespawn(dt) {
 function updateScout(sc, dt) {
   if (sc.findCd > 0) sc.findCd = Math.max(0, sc.findCd - dt);
   if (sc.jumpCd > 0) sc.jumpCd = Math.max(0, sc.jumpCd - dt);
-  if ((sc.team || 'p') !== 'p' && !sc.jumpCd && time - (sc.hitAt ?? -99) < 0.3 && sc.hp > 0) jumpHome(sc);   // the computer's scout bails out when shot
+  if (!humanSide(sc.team || 'p') && !sc.jumpCd && time - (sc.hitAt ?? -99) < 0.3 && sc.hp > 0) jumpHome(sc);   // the computer's scout bails out when shot
   if (sc.state === 'salvage' && (!sc.wreck || sc.wreck.salvaged || (sc.wreck.state && !sos.includes(sc.wreck)))) { sc.state = 'idle'; sc.wreck = null; }
   if (sc.state === 'salvage') {                       // circle the wreck; 30s close by strips it
     const w = sc.wreck, R = 210, phi = Math.atan2(sc.y - w.y, sc.x - w.x), dd = Math.hypot(sc.x - w.x, sc.y - w.y);
@@ -4606,7 +4616,7 @@ function fieldOf(g, k) {
   return best;
 }
 function autoGather(g, dt) {
-  if ((g.team || 'p') !== 'p' || !upgrades.radar) return;
+  if (!humanSide(g.team || 'p') || !TM(g).upgrades.radar) return;
   g.autoT = (g.autoT ?? 2) - dt;
   if (g.autoT > 0) return;
   g.autoT = 2;
@@ -4667,7 +4677,7 @@ function drawShields(t) {
 function updateGatherer(g, dt) {
   if (g.shieldT > 0) g.shieldT = Math.max(0, g.shieldT - dt);
   if (g.shieldCd > 0) g.shieldCd = Math.max(0, g.shieldCd - dt);
-  if ((g.team || 'p') !== 'p' && !g.shieldCd && time - (g.hitAt ?? -99) < 0.5 && g.hp < g.maxHp * 0.7) raiseShield(g);
+  if (!humanSide(g.team || 'p') && !g.shieldCd && time - (g.hitAt ?? -99) < 0.5 && g.hp < g.maxHp * 0.7) raiseShield(g);
   autoGather(g, dt);
   if (g.task && !g.task.list.length) {                 // field used up: stop and call the crew home
     if ((g.team || 'p') === 'p') floaters.push({ x: g.x, y: g.y - 90, t: 0, text: `${RES[g.task.type].name} field depleted`, c: '#ffd0a0' });
@@ -5079,6 +5089,12 @@ function onPanelClick(e) {
   const act = b.dataset.act;
   if (guide.step && !(guide.step === 'harv' && act === 'build-harv')) return;
   SFX.play('click');
+  if (SYNC.role === 'client' && SYNC_ACT.test(act)) syncSend('panel', [act]);   // (v81) the host runs it as your side too
+  panelAct(act);
+  panelKey = ''; renderPanel();
+}
+const SYNC_ACT = /^(automode|build-(harv|drone|gath|fighter|bomber|viper)|buy-[a-z]+|bq-\d+|rs-[a-zA-Z0-9]+|gun-(cannon|laser|bomb)|armor[23])$/;
+function panelAct(act) {                               // what a menu button does (split out so the host can run a player's press)
   if (act === 'toggle-up') panelView = panelView === 'upgrades' ? 'info' : 'upgrades';
   if (act === 'deselect') { clearSel(); closeFtog(); }
   if (act === 'automode') {
@@ -5114,7 +5130,6 @@ function onPanelClick(e) {
   }
   if (act === 'build-drone' && qOk('drone')) qAdd('drone');
   if (act === 'build-gath' && qOk('gatherer')) qAdd('gatherer');
-  panelKey = ''; renderPanel();
 }
 panelEl.addEventListener('click', onPanelClick);
 treeEl.addEventListener('click', onPanelClick);
@@ -5215,7 +5230,7 @@ function drawOffscreen() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   alertHits.length = 0;
   const marks = [];
-  marks.push({ x: 0, y: 0, c: TEAMS.p.mini, label: 'Base' });
+  marks.push({ x: base.x, y: base.y, c: TEAMS.p.mini, label: 'Base' });
   own(gatherers).forEach(g => marks.push({ x: g.x, y: g.y, c: TEAMS.p.mini, label: 'Gatherer' }));
   for (const t of aiTeams()) { const B = TEAMS[t].base; if (B.seen && !B.gone) marks.push({ x: B.x, y: B.y, c: TEAMS[t].mini, label: 'Enemy base' }); }
   for (const sc of own(scouts)) if (sc.state === 'track' && sc.obj && sc.obj.unit && hostile(sc.obj.unit))
@@ -5224,7 +5239,7 @@ function drawOffscreen() {
   sos.forEach(o => { if (o.state === 'beacon' || o.state === 'stranded') marks.push({ x: o.x, y: o.y, c: '#ffd23f', label: 'SOS' }); });
   // under attack: a red "!" that points at the base or Gatherer being hit
   const alerts = [];
-  if (time - (TEAMS.p.hitAt ?? -99) < 4 && hostile(TEAMS.p.hitBy)) alerts.push({ x: 0, y: 0, label: 'Base', r: 190 });
+  if (time - (TEAMS.p.hitAt ?? -99) < 4 && hostile(TEAMS.p.hitBy)) alerts.push({ x: base.x, y: base.y, label: 'Base', r: 190 });
   for (const g of own(gatherers)) if (time - (g.hitAt ?? -99) < 4 && hostile(g.hitBy)) alerts.push({ x: g.x, y: g.y, label: 'Gatherer', r: 90 });
   for (let i = marks.length - 1; i >= 0; i--) if (alerts.some(a => a.x === marks[i].x && a.y === marks[i].y)) marks.splice(i, 1);   // the "!" replaces the plain arrow
   const placed = [];
@@ -5267,7 +5282,7 @@ const fogCv = document.createElement('canvas'), fctx = fogCv.getContext('2d');
 const FOG_SCALE = 0.5;                               // fog is soft, so half resolution is plenty
 let sights = [];
 function sightSources() {
-  const out = [{ x: 0, y: 0, r: SIGHT.base }];
+  const out = base.hp > 0 || !base.gone ? [{ x: base.x, y: base.y, r: SIGHT.base }] : [];
   for (const g of own(gatherers)) out.push({ x: g.x, y: g.y, r: SIGHT.gatherer });
   for (const d of own(drones)) out.push({ x: d.x, y: d.y, r: SIGHT.drone });
   for (const f of own(fighters)) out.push({ x: f.x, y: f.y, r: CL(f).sight });
@@ -5498,7 +5513,7 @@ function aiSpend() {
   }
 }
 
-return { update: updateAI, get explored() { return aiExplored; }, setRaid: t => { aiNextRaid = t; } };
+return { team: AI, update: updateAI, get explored() { return aiExplored; }, setRaid: t => { aiNextRaid = t; } };
 }
 let BRAINS = AI_IDS.map(makeBrain);
 const updateAI = dt => { for (const B of BRAINS) B.update(dt); };
@@ -5521,7 +5536,7 @@ function drawMini() {
   }
   const dot = (x, y, c, sz) => { mctx.fillStyle = c; mctx.fillRect(Math.round(mx(x) - sz / 2), Math.round(my(y) - sz / 2), sz, sz); };
   const PC = TEAMS.p.mini;
-  dot(0, 0, PC, 6);
+  dot(base.x, base.y, PC, 6);
   for (const g of own(gatherers)) dot(g.x, g.y, g.sel ? '#7dffb2' : PC, 5);
   for (const d of own(drones)) dot(d.x, d.y, d.sel ? '#7dffb2' : PC, 3);
   for (const sc of own(scouts)) dot(sc.x, sc.y, sc.sel ? '#7dffb2' : MINI_DOT.scout, 3);
@@ -5580,7 +5595,7 @@ function unitAt(wx, wy) {
   return null;
 }
 function moduleAt(wx, wy) {
-  for (let i = 0; i < 4; i++) { const p = modPos(i); if (Math.hypot(p.x - wx, p.y - wy) < 66) return i; }
+  for (let i = 0; i < 4; i++) { const p = modPos(i); if (Math.hypot(base.x + p.x - wx, base.y + p.y - wy) < 66) return i; }
   return -1;
 }
 const anySel = () => gatherers.some(u => u.sel) || drones.some(u => u.sel) || scouts.some(u => u.sel) || fighters.some(u => u.sel);
@@ -5641,7 +5656,7 @@ cv.addEventListener('pointermove', e => {
   }
   const w = toWorld(e.clientX, e.clientY);
   hoverAst = pickAsteroid(w.x, w.y);
-  cv.style.cursor = alertAt(e.clientX, e.clientY) || unitAt(w.x, w.y) || moduleAt(w.x, w.y) >= 0 || Math.hypot(w.x, w.y) < 125 ? 'pointer' : (gatherers.some(u => u.sel) && hoverAst ? 'crosshair' : 'default');
+  cv.style.cursor = alertAt(e.clientX, e.clientY) || unitAt(w.x, w.y) || moduleAt(w.x, w.y) >= 0 || Math.hypot(w.x - base.x, w.y - base.y) < 125 ? 'pointer' : (gatherers.some(u => u.sel) && hoverAst ? 'crosshair' : 'default');
 });
 cv.addEventListener('pointerleave', () => { pointer.inside = false; });
 function endTouch(e) {
@@ -5667,7 +5682,7 @@ cv.addEventListener('pointerup', e => {
     if (aiming) { dropItem(aiming, w.x, w.y); return; }
     if (guide.step && !guideTap(w)) return;
     const u = unitAt(w.x, w.y), touch = e.pointerType === 'touch';
-    const mi0 = u ? -1 : moduleAt(w.x, w.y), onBase = !u && mi0 < 0 && Math.hypot(w.x, w.y) < 125;
+    const mi0 = u ? -1 : moduleAt(w.x, w.y), onBase = !u && mi0 < 0 && Math.hypot(w.x - base.x, w.y - base.y) < 125;
     const fa = !u && mi0 < 0 && !onBase ? pickAsteroid(w.x, w.y) : null;
     const fc = fa ? clusterOf(fa) : !u && mi0 < 0 && !onBase ? clusters.find(c => c.list.some(a => a.seen) && Math.hypot(c.x - w.x, c.y - w.y) < orbitRadius(c) - 40) : null;
     const key = u ? 'u' + u.id : mi0 >= 0 ? 'm' + mi0 : onBase ? 'base' : fc ? 'c' + clusters.indexOf(fc) : null, now = performance.now();
@@ -5686,7 +5701,7 @@ cv.addEventListener('pointerup', e => {
     if (u) { const v = u.sel ? panelView : 'info'; clearSel(); u.sel = true; panelView = v; if (u.kind !== 'harvester') followUnit(u); return; }
     const mi = moduleAt(w.x, w.y);                      // your base or a module: drop any selection and open its menu
     if (mi >= 0) { clearSel(); selModule = mi; panelView = 'upgrades'; return; }      // one tap opens its turret menu
-    if (Math.hypot(w.x, w.y) < 125) { clearSel(); selBase = true; panelView = 'upgrades'; baseTab = 'mining'; return; }   // one tap opens the menu on Mining
+    if (Math.hypot(w.x - base.x, w.y - base.y) < 125) { clearSel(); selBase = true; panelView = 'upgrades'; baseTab = 'mining'; return; }   // one tap opens the menu on Mining
     if (anySel()) { const gsel = own(gatherers).filter(g => g.sel); commandAt(w.x, w.y); if (fc) gsel.forEach(g => { if (g.task === fc) g.sentAt = now; }); } else clearSel();
     return;
   }
@@ -5867,7 +5882,7 @@ function applySetup(mp) {                           // mp: the lobby's seats [{n
   const keys = Object.keys(FACTIONS);
   for (const id of aiTeams()) {
     const o = others && others[AI_IDS.indexOf(id)];
-    if (o) { TEAMS[id].faction = o.faction; TEAMS[id].player = { name: o.name, color: o.color, faction: o.faction, human: true }; }   // a lobby player's seat (flown by the computer until live sync)
+    if (o) { TEAMS[id].faction = o.faction; TEAMS[id].player = { name: o.name, color: o.color, faction: o.faction, human: true, peer: o.id, host: !!o.host }; }   // a lobby player's seat (flown by the computer until live sync)
     else TEAMS[id].faction = keys[Math.floor(Math.random() * keys.length)];   // the computers pick for themselves
   }
   for (const t of Object.keys(TEAMS)) {
@@ -5894,9 +5909,9 @@ titleEl.addEventListener('click', e => {
 function startGame(mp) {
   setup.name = playerName().slice(0, 16); $('tName').value = setup.name;
   applySetup(mp);
-  DIFF = testDiff || 'medium'; titleEl.hidden = true; setTimeout(guideStart, 600);
+  DIFF = testDiff || 'medium'; titleEl.hidden = true; if (!mp) setTimeout(guideStart, 600);   // (v81) no guided opening in multiplayer
   if (DIFF !== 'easy') BRAINS.forEach((B, i) => B.setRaid((DIFF === 'hard' ? 240 : 300) + i * 60));            // aggressive rivals come sooner
-  if (mp) { MP.on = true; MP.roster = mp; }
+  if (mp) { MP.on = true; MP.roster = mp; syncStart(mp); }
   toast(mp ? `Multiplayer · ${mp.length} players · good luck, ${esc(playerName())}` : `${FACTIONS[setup.faction].name} · ${setup.foes} ${setup.foes > 1 ? 'enemies' : 'enemy'} · good luck, ${esc(playerName())}`);
   cv.focus();
 }
@@ -5905,8 +5920,8 @@ function startGame(mp) {
    set(patch), peers() -> [{id, me, ...card}], onPeers(fn), leave(). Each player publishes their own seat card;
    the host also publishes the seat order and the countdown. (v73) On claude.ai it rides the artifact "room";
    anywhere else (GitHub Pages) it uses direct WebRTC connections through PeerJS, with the host's browser as the hub.
-   Live in-game sync is not built yet: after the countdown, each player's rivals are flown by the computer
-   under the other players' names, colors and factions. */
+   (v81) Off claude.ai the match itself is live (see "Live match sync" near the end). On claude.ai the room is too
+   small for that, so each player's rivals are flown by the computer under the other players' names, colors and factions. */
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ON_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');   // on claude.ai the artifact room carries the lobby; anywhere else (GitHub Pages) players connect directly
 const PEER_PREFIX = 'etherwars-v1-', PEER_OPTS = window.EW_PEER || {};             // EW_PEER: optional PeerServer / TURN settings ({host, port, path, config: {iceServers}})
@@ -5930,7 +5945,8 @@ async function peerJoin(code, host) {
     pr.on('open', () => { clearTimeout(to); res(pr); });
     pr.on('error', e => { clearTimeout(to); pr.destroy(); rej({ code: e && e.type === 'unavailable-id' ? 'taken' : 'unreachable' }); });
   });
-  const myId = peer.id, cards = new Map(), fns = new Set(), conns = new Map();
+  const myId = peer.id, cards = new Map(), fns = new Set(), conns = new Map(), msgFns = new Set();
+  const heard = (d, from) => msgFns.forEach(f => { try { f(d, from); } catch (e) { console.warn(e); } });   // (v81) match traffic
   let mine = {}, list = [], queued = false, hostConn = null, closed = false;
   cards.set(myId, mine);
   const changed = () => { list = [...cards].map(([id, pr]) => ({ ...pr, id, me: id === myId })); if (!queued) { queued = true; queueMicrotask(() => { queued = false; fns.forEach(f => f()); }); } };
@@ -5941,7 +5957,7 @@ async function peerJoin(code, host) {
     const broadcast = () => { const m = { t: 'all', all: all() }; for (const c of conns.values()) if (c.open) c.send(m); };
     peer.on('connection', c => {
       c.on('open', () => { if (conns.size >= 7) { c.close(); return; } conns.set(c.peer, c); c.send({ t: 'all', all: all() }); });
-      c.on('data', m => { if (m && m.t === 'p' && card(m.pr)) { cards.set(c.peer, m.pr); changed(); broadcast(); } });
+      c.on('data', m => { if (m && m.t === 'p' && card(m.pr)) { cards.set(c.peer, m.pr); changed(); broadcast(); } else if (m && m.t === 'g') heard(m.d, c.peer); });
       const gone = () => { conns.delete(c.peer); if (cards.delete(c.peer)) { changed(); broadcast(); } };
       c.on('close', gone); c.on('error', gone);
     });
@@ -5952,6 +5968,7 @@ async function peerJoin(code, host) {
     const lost = () => { cards.clear(); cards.set(myId, mine); changed(); };
     hostConn.on('open', () => hostConn.send({ t: 'p', pr: mine }));
     hostConn.on('data', m => {
+      if (m && m.t === 'g') { heard(m.d, hostId); return; }
       if (!m || m.t !== 'all' || !Array.isArray(m.all)) return;
       cards.clear(); for (const e of m.all) if (Array.isArray(e) && typeof e[0] === 'string' && card(e[1])) cards.set(e[0], e[1]);
       cards.set(myId, mine); changed();
@@ -5966,6 +5983,13 @@ async function peerJoin(code, host) {
     peers: () => list,
     onPeers: fn => { fns.add(fn); queueMicrotask(fn); return () => fns.delete(fn); },
     leave: () => { closed = true; try { peer.destroy(); } catch (e) {} return Promise.resolve(); },
+    live: true,                                       // (v81) can carry a live match
+    hostId,
+    send: (d, to) => {                                // host: to one player (or everyone); player: to the host
+      if (host) { for (const [id, c] of conns) if (c.open && (!to || id === to)) c.send({ t: 'g', d }); }
+      else if (hostConn && hostConn.open) hostConn.send({ t: 'g', d });
+    },
+    onMsg: fn => { msgFns.add(fn); return () => msgFns.delete(fn); },
   };
 }
 const Net = {                                        // the only network layer: same shape for both transports
@@ -5979,6 +6003,7 @@ const Net = {                                        // the only network layer: 
       peers: () => r.peers().filter(p => p.kind !== 'agent').map(p => ({ ...p.presence, id: p.peer, me: p.sameTab })),
       onPeers: fn => r.onPeers(() => fn(), () => fn()),
       leave: () => r.leave().catch(() => {}),
+      live: false, send: () => {}, onMsg: () => () => {},   // the room is too small for a live match: players' rivals stay computer-flown here
     };
   },
 };
@@ -6062,7 +6087,7 @@ function mpLaunch() {
   const rows = seatRows(lobbyPeers());
   if (rows.length < 2 || !rows.some(p => p.me)) { MP.cdTok = 0; renderLobby(); return; }
   const used = new Set(), order = [...AI_COLOR_ORDER, ...Object.keys(PALETTE)];
-  const seats = rows.map(p => { let c = p.color; if (used.has(c)) c = order.find(k => !used.has(k)); used.add(c); return { id: p.id, me: p.me, name: p.name, faction: p.faction, color: c }; });   // two picked the same color: the later seat gets the next free one
+  const seats = rows.map(p => { let c = p.color; if (used.has(c)) c = order.find(k => !used.has(k)); used.add(c); return { id: p.id, me: p.me, host: p.host, name: p.name, faction: p.faction, color: c }; });   // two picked the same color: the later seat gets the next free one
   MP.inGame = true; MP.cdTok = 0; myCard();
   startGame(seats);
 }
@@ -6262,10 +6287,10 @@ function guideTap(w) {
   const onField = !!pickAsteroid(w.x, w.y) || clusters.some(c => c.list.some(a => a.seen) && Math.hypot(c.x - w.x, c.y - w.y) < orbitRadius(c) - 40);
   let ok = false;
   if (guide.step === 'scout') ok = !!u && u === sc;
-  else if (guide.step === 'move') ok = !!sc && sc.sel && !u && moduleAt(w.x, w.y) < 0 && Math.hypot(w.x, w.y) > 125;
+  else if (guide.step === 'move') ok = !!sc && sc.sel && !u && moduleAt(w.x, w.y) < 0 && Math.hypot(w.x - base.x, w.y - base.y) > 125;
   else if (guide.step === 'gsel') ok = !!u && u.kind === 'gatherer';
   else if (guide.step === 'gfield') ok = onField && !u;
-  else if (guide.step === 'base') ok = !u && Math.hypot(w.x, w.y) < 125;
+  else if (guide.step === 'base') ok = !u && Math.hypot(w.x - base.x, w.y - base.y) < 125;
   if (ok && guide.step === 'move') { guide.moved = true; guide.t = 0; }
   if (!ok) { const el = $('guide'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'gIn .3s ease-out'; }
   return ok;
@@ -6360,7 +6385,7 @@ let invKey = '';
 function toggleInv(v = $('inv').hidden) { if (v && !Object.values(inv).some(Boolean)) { toast('No items yet · buy them in the Store'); return; } $('inv').hidden = !v; invKey = ''; if (v) renderInv(); SFX.play('click'); }
 function renderInv() {
   const el = $('inv'); if (el.hidden) return;
-  const live = overUntil > time ? Math.ceil(overUntil - time) : 0, k = Object.values(inv).join(',') + ':' + live;
+  const live = TEAMS.p.overUntil > time ? Math.ceil(TEAMS.p.overUntil - time) : 0, k = Object.values(inv).join(',') + ':' + live;
   if (k === invKey) return; invKey = k;
   if (!Object.values(inv).some(Boolean)) { el.hidden = true; return; }
   el.innerHTML = Object.entries(ITEMS).filter(([id]) => inv[id] > 0 || (id === 'overcharge' && live)).map(([id, I]) => { const on = id === 'overcharge' && live;
@@ -6419,7 +6444,8 @@ function frame(now) {
   const realDt = Math.min(0.05, (now - last) / 1000); last = now;
   updateCamera(realDt);
   const dt = isPaused() ? 0 : realDt; time += dt;
-  if (dt > 0) simulate(dt);
+  if (dt > 0) { if (SYNC.role === 'client') clientSimulate(dt); else simulate(dt); }
+  if (SYNC.role === 'host') syncTick(realDt);
 
   drawBackground(time);
   const sx0 = cam.x, sy0 = cam.y;
@@ -6502,7 +6528,343 @@ requestAnimationFrame(frame);
   const td = tryDeposit; tryDeposit = (h, g) => { const t = g.team || 'p', b = tot(t), r = td(h, g); const got = Math.max(0, tot(t) - b); if (STATS[t]) STATS[t].mined += got; if (got) addXP(t, got / 10 * XP.per10 * (facOf(t) === 'guild' ? XP.guildMine : 1)); return r; };
   const gs = grantSalvage; grantSalvage = (team, w, rescue) => { const b = tot(team); gs(team, w, rescue); STATS[team].mined += Math.max(0, tot(team) - b); };
 }
-window.__ew = { doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen };
+/* ---------- (v81) Live match sync (GitHub build, direct connections) ----------
+   The host's browser runs the one real match. Ten times a second it sends each player the world as that player
+   sees it (their side is 'p' for them), only what changed since the last send. Players keep running the game
+   between updates so ships fly smoothly, but nothing they simulate counts: every update puts the host's state back.
+   Their orders (taps, menu buttons, items, abilities) run on their own screen at once, and on the host as their side.
+   Deaths travel as events, so each screen plays its own explosions, toasts and "Gatherer lost" from its own seat.
+   If a player drops, the computer flies their side; if the host drops, each player's game carries on solo. */
+const UID = new WeakMap(); let uidN = 0;
+const uidOf = o => { let i = UID.get(o); if (!i) { i = ++uidN; UID.set(o, i); } return i; };
+const SYNC_ARRS = { gatherers, harvesters, drones, scouts, fighters, asteroids, clusters, pickups, drifters, wrecks, anomalies, sos, holes };
+const SLOW_ARRS = new Set(['asteroids', 'clusters', 'wrecks']);       // these barely change: checked every 5th send
+const UNIT_ARRS = [gatherers, harvesters, drones, scouts, fighters];
+const SYNC_FNS = ['commandAt', 'panel', 'useItem', 'dropItem', 'abilitySelected', 'jumpSelected', 'found', 'seen'];
+Object.assign(SYNC, { peerTeam: {}, out: new Map(), byId: new Map(), mirror: new Map(), arrIds: {}, tk: null, n: 0, acc: 0, seenSent: new Set(), seenT: 0, gx: {} });
+
+/* the world through another side's eyes: that side becomes 'p' (run it again to swap back) */
+function persp(S) {
+  if (!S || S === 'p' || !TEAMS[S]) return;
+  const A = TEAMS.p, B = TEAMS[S], has = Object.prototype.hasOwnProperty;
+  for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
+    if (k === 'id') continue;
+    const ha = has.call(A, k), hb = has.call(B, k), va = A[k], vb = B[k];
+    if (hb) A[k] = vb; else delete A[k];
+    if (ha) B[k] = va; else delete B[k];
+  }
+  base = A.base; resources = A.resources; upgrades = A.upgrades; research = A.research; modules = A.modules; inv = A.inv;
+  const flip = u => { const t = u.team || 'p'; if (t === 'p') u.team = S; else if (t === S) u.team = 'p'; };
+  for (const arr of UNIT_ARRS) for (const u of arr) flip(u);
+  for (const h of holes) if (h.team) flip(h);
+  for (const T of Object.values(TEAMS)) { flip(T.base); T.slots.forEach(flip); T.guns.forEach(flip); }
+  const K = 'k_' + S, sw = o => { const a = !!o.seen; o.seen = !!o[K]; o[K] = a; };
+  for (const a of asteroids) sw(a);
+  for (const w of wrecks) sw(w);
+  for (const T of Object.values(TEAMS)) sw(T.base);
+  const swapKey = o => { if (!o) return; const a = o.p, b = o[S]; if (b === undefined) delete o.p; else o.p = b; if (a === undefined) delete o[S]; else o[S] = a; };
+  swapKey(XPS); swapKey(STATS);
+  for (const o of sos) swapKey(o.help);
+}
+
+/* ---- encoding: plain data, with other entities as {$e: id} ---- */
+function encV(v, d) {
+  if (v === null || v === undefined) return null;
+  const t = typeof v;
+  if (t === 'number') return isFinite(v) ? (Math.abs(v) >= 100 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100) : v > 0 ? 1e300 : v < 0 ? -1e300 : 0;
+  if (t === 'string' || t === 'boolean') return v;
+  if (t !== 'object') return undefined;
+  if (d > 0 && SYNC.ents.has(v)) return { $e: uidOf(v) };
+  if (d > 0 && UID.has(v)) return null;                // a ship that's gone
+  if (d > 5) return undefined;
+  if (Array.isArray(v)) return v.map(x => { const e = encV(x, d + 1); return e === undefined ? null : e; });
+  if (Object.getPrototypeOf(v) !== Object.prototype) return undefined;   // canvases, sets: not data
+  const o = {};
+  for (const k in v) { const e = encV(v[k], d + 1); if (e !== undefined) o[k] = e; }
+  return o;
+}
+const decV = v => v === null || typeof v !== 'object' ? (typeof v === 'number' && Math.abs(v) >= 1e299 ? Math.sign(v) * Infinity : v)
+  : Array.isArray(v) ? v.map(decV) : v.$e ? syncObj(v.$e) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, decV(x)]));
+function syncObj(id) {                                 // the local object for an id, made on first sight
+  let o = SYNC.byId.get(id);
+  if (!o) { o = {}; SYNC.byId.set(id, o); UID.set(o, id); }
+  return o;
+}
+
+/* ---------- host ---------- */
+function syncGather() {
+  const ents = new Set(), groups = {}, structs = [];
+  for (const [n, arr] of Object.entries(SYNC_ARRS)) { groups[n] = arr; for (const o of arr) ents.add(o); }
+  for (const T of Object.values(TEAMS)) { ents.add(T); for (const o of [T.base, ...T.slots, ...T.guns]) { structs.push(o); ents.add(o); } }
+  groups.structs = structs;
+  SYNC.ents = ents; SYNC.groups = groups;
+  SYNC.byId = new Map(); for (const o of ents) SYNC.byId.set(uidOf(o), o);
+}
+function snapFor(S, st, slow) {
+  persp(S);
+  try {
+    const m = { t: 's', time: Math.round(time * 1000) / 1000, e: {} };
+    const tk = {}; for (const t of Object.keys(TEAMS)) tk[t] = uidOf(TEAMS[t]);
+    const tks = JSON.stringify(tk); if (tks !== st.tk) { st.tk = tks; m.tk = tk; m.mc = [MC.x, MC.y]; }
+    for (const [n, arr] of Object.entries(SYNC.groups)) {
+      const ids = arr.map(uidOf), s = ids.join(); if (s !== st.arrs[n]) { st.arrs[n] = s; (m.a ||= {})[n] = ids; }
+    }
+    const diff = o => {
+      const id = uidOf(o); let mem = st.props.get(id); if (!mem) st.props.set(id, mem = new Map());
+      let out = null;
+      for (const k in o) {
+        if (k === 'sel' || k[0] === '_' || k.startsWith('k_')) continue;
+        const e = encV(o[k], 1); if (e === undefined) continue;
+        const js = JSON.stringify(e);
+        if (mem.get(k) !== js) { (out ||= {})[k] = e; mem.set(k, js); }
+      }
+      for (const k of mem.keys()) if (!(k in o)) { (out ||= {})[k] = { $d: 1 }; mem.delete(k); }
+      if (out) m.e[id] = out;
+    };
+    for (const [n, arr] of Object.entries(SYNC.groups)) if (slow || !SLOW_ARRS.has(n)) arr.forEach(diff);
+    for (const T of Object.values(TEAMS)) diff(T);
+    const gx = { xps: XPS, stats: STATS };
+    for (const [k, v] of Object.entries(gx)) { const js = JSON.stringify(encV(v, 1)); if (js !== st.gx[k]) { st.gx[k] = js; (m.x ||= {})[k] = JSON.parse(js); } }
+    return m;
+  } finally { persp(S); }
+}
+function syncTick(dt) {
+  SYNC.acc += dt; if (SYNC.acc < 0.1) return;
+  SYNC.acc = 0; SYNC.n++;
+  syncGather();
+  const slow = SYNC.n % 5 === 1, ev = SYNC.ev; SYNC.ev = [];
+  for (const [peer, S] of Object.entries(SYNC.peerTeam)) {
+    if (!TEAMS[S] || !TEAMS[S].remote) continue;
+    let st = SYNC.out.get(peer); if (!st) SYNC.out.set(peer, st = { props: new Map(), arrs: {}, gx: {}, tk: '' });
+    const m = snapFor(S, st, slow || !st.n); st.n = (st.n || 0) + 1;
+    if (ev.length) m.ev = ev;
+    SYNC.conn.send(m, peer);
+    if (SYNC.n % 100 === 0) for (const id of st.props.keys()) if (!SYNC.byId.has(id)) st.props.delete(id);   // forget the dead
+  }
+}
+function syncEvent(k, u) { if (SYNC.role === 'host' && u) SYNC.ev.push({ k, id: uidOf(u) }); }
+/* a player's order, run on the host as that player's side */
+const SEL_ARRS = [gatherers, harvesters, drones, scouts, fighters];
+function runAs(S, sel, fn) {
+  const keep = { sel: [], selBase, selModule, panelView, baseTab, upgSub, aiming, guide: guide.step, pings: pings.length, floaters: floaters.length };
+  for (const arr of SEL_ARRS) for (const u of arr) if (u.sel) { keep.sel.push(u); u.sel = false; }
+  persp(S); SYNC.capture = [];
+  try { for (const u of sel.u) if (u && (u.team || 'p') === 'p') u.sel = true; selBase = !!sel.b; selModule = sel.m; aiming = null; guide.step = null; fn(); }
+  catch (e) { console.warn('remote order failed', e); }
+  finally {
+    SYNC.capture = null;
+    for (const arr of SEL_ARRS) for (const u of arr) u.sel = false;
+    persp(S);
+    for (const u of keep.sel) u.sel = true;
+    ({ selBase, selModule, panelView, baseTab, upgSub, aiming } = keep); guide.step = keep.guide;
+    pings.length = Math.min(pings.length, keep.pings); floaters.length = Math.min(floaters.length, keep.floaters);
+  }
+}
+const argOk = a => a === null || typeof a === 'string' && a.length < 40 || typeof a === 'number' && isFinite(a);
+function hostHeard(d, peer) {
+  const S = SYNC.peerTeam[peer]; if (!S || !TEAMS[S] || !d || typeof d !== 'object' || !SYNC_FNS.includes(d.fn)) return;
+  if (SYNC.byId.size === 0) syncGather();
+  const obj = id => typeof id === 'number' ? SYNC.byId.get(id) || null : null;
+  const args = Array.isArray(d.a) ? d.a.slice(0, 4).map(x => x && typeof x === 'object' ? obj(x.$e) : argOk(x) ? x : null) : [];
+  if (d.fn === 'seen') { if (Array.isArray(d.a)) for (const id of d.a.slice(0, 400)) { const o = obj(id); if (o) o['k_' + S] = true; } return; }
+  const s = d.sel && typeof d.sel === 'object' ? d.sel : {};
+  const sel = { u: (Array.isArray(s.u) ? s.u.slice(0, 80) : []).map(obj).filter(u => u && (u.team || 'p') === S), b: s.b === true, m: [0, 1, 2, 3].includes(s.m) ? s.m : -1 };
+  runAs(S, sel, () => {
+    if (d.fn === 'commandAt') { if (typeof args[0] === 'number' && typeof args[1] === 'number') REAL.commandAt(args[0], args[1], args[2] || undefined); }
+    else if (d.fn === 'panel') { if (typeof args[0] === 'string' && SYNC_ACT.test(args[0]) && panelModel()) panelAct(args[0]); }
+    else if (d.fn === 'useItem') { if (ITEMS[args[0]]) REAL.useItem(args[0]); }
+    else if (d.fn === 'dropItem') { if (ITEMS[args[0]] && typeof args[1] === 'number' && typeof args[2] === 'number') REAL.dropItem(args[0], args[1], args[2]); }
+    else if (d.fn === 'abilitySelected') REAL.abilitySelected();
+    else if (d.fn === 'jumpSelected') REAL.jumpSelected();
+    else if (d.fn === 'found') { const c = args[0], a = args[1]; if (c && a && clusters.includes(c) && c.list.includes(a)) { for (const r of c.list) r.seen = true; REAL.fieldFound(c, a); } }
+  });
+}
+
+/* ---------- player ---------- */
+function syncSend(fn, a) {
+  if (SYNC.role !== 'client' || !SYNC.conn) return;
+  const sel = { u: [], b: selBase, m: selModule };
+  for (const arr of SEL_ARRS) for (const u of arr) if (u.sel && UID.has(u)) sel.u.push(UID.get(u));
+  SYNC.conn.send({ fn, a: a.map(x => x && typeof x === 'object' ? (UID.has(x) ? { $e: UID.get(x) } : null) : x === undefined ? null : x), sel });
+}
+function applySnap(m) {
+  if (!m || m.t !== 's') return;
+  SYNC.applying = true;
+  try {
+    if (m.ev && SYNC.started) for (const e of m.ev) syncDie(e);
+    if (m.tk) syncBindTeams(m.tk, m.mc);
+    if (m.a) Object.assign(SYNC.arrIds, m.a);
+    for (const id in m.e) {
+      let mm = SYNC.mirror.get(+id); if (!mm) SYNC.mirror.set(+id, mm = {});
+      const ch = m.e[id]; for (const k in ch) { const v = ch[k]; if (v && v.$d) delete mm[k]; else mm[k] = v; }
+    }
+    if (m.x) Object.assign(SYNC.gx, m.x);
+    if (typeof m.time === 'number') time = m.time;
+    syncRebuild(m.e);
+    if (!SYNC.started) syncFirst();
+  } finally { SYNC.applying = false; }
+}
+function syncBindTeams(tk, mc) {
+  if (mc) { MC.x = mc[0]; MC.y = mc[1]; }
+  for (const t of Object.keys(TEAMS)) if (!(t in tk)) delete TEAMS[t];
+  for (const [t, id] of Object.entries(tk)) {
+    if (!TEAMS[t]) TEAMS[t] = aiTeam(t, { hp: 1000, maxHp: 1000, x: 0, y: 0, kind: 'generator', struct: true, team: t }, 'white');
+    const T = TEAMS[t];
+    if (!T.slots) { T.slots = []; T.guns = []; }
+    SYNC.byId.set(id, T); UID.set(T, id);
+  }
+  SYNC.tk = tk;
+}
+const SMOOTH = new Set(['x', 'y', 'ang', 'tAng']);
+const ALIAS = new Set(['resources', 'upgrades', 'research', 'modules', 'inv']);
+function mergeInto(dst, src) {                         // keep the object (other code holds it), take the values
+  if (Array.isArray(dst)) { dst.length = src.length; src.forEach((v, i) => { dst[i] = v; }); return; }
+  for (const k of Object.keys(dst)) if (!(k in src)) delete dst[k];
+  Object.assign(dst, src);
+}
+function syncRebuild(delta) {
+  const M = SYNC.mirror, teamIds = new Set(Object.values(SYNC.tk || {})), slowIds = new Set();
+  for (const n of SLOW_ARRS) for (const id of SYNC.arrIds[n] || []) slowIds.add(id);
+  // structures first bind to the local stations, so 'base' and the module arrays stay the same objects
+  for (const [t, id] of Object.entries(SYNC.tk || {})) {
+    const mm = M.get(id), T = TEAMS[t]; if (!mm || !T) continue;
+    const bind = (ref, obj) => { if (ref && ref.$e && !SYNC.byId.has(ref.$e) && obj) { SYNC.byId.set(ref.$e, obj); UID.set(obj, ref.$e); } };
+    bind(mm.base, T.base);
+    (mm.slots || []).forEach((r, i) => bind(r, T.slots[i]));
+    (mm.guns || []).forEach((r, i) => bind(r, T.guns[i]));
+  }
+  const unit = new Set();
+  for (const [n, ids] of Object.entries(SYNC.arrIds)) {
+    const arr = SYNC_ARRS[n]; if (!arr) continue;
+    arr.length = 0; for (const id of ids) { const o = syncObj(id); arr.push(o); if (UNIT_ARRS.includes(arr) || n === 'drifters') unit.add(o); }
+  }
+  for (const [id, mm0] of M) {
+    const mm = slowIds.has(id) && SYNC.started ? delta[id] : mm0;   // rocks spin on their own here: only take what changed
+    if (!mm) continue;
+    const o = SYNC.byId.get(id) || syncObj(id), isTeam = teamIds.has(id);
+    for (const k in mm) {
+      if (mm[k] && mm[k].$d) continue;
+      const v = decV(mm[k]);
+      if (isTeam && ALIAS.has(k) && o[k] && typeof o[k] === 'object' && v && typeof v === 'object') { mergeInto(o[k], v); continue; }
+      if (isTeam && (k === 'base' || k === 'slots' || k === 'guns') && o[k] && v) { if (k === 'base') { if (o.base !== v) o.base = v; } else v.forEach((x, i) => { o[k][i] = x; }); continue; }
+      if (k === 'seen') { o.seen = !!o.seen || !!v; continue; }
+      if (SMOOTH.has(k) && unit.has(o) && typeof o[k] === 'number' && typeof v === 'number' && SYNC.started) {
+        const dd = k === 'x' || k === 'y' ? v - o[k] : angDiff(v, o[k]);
+        o[k] = Math.abs(dd) > (k === 'x' || k === 'y' ? 140 : 1.2) ? v : o[k] + dd * 0.45; continue;
+      }
+      o[k] = v;
+    }
+  }
+  const P = TEAMS.p;
+  if (P) { base = P.base; resources = P.resources; upgrades = P.upgrades; research = P.research; modules = P.modules; if (P.inv) inv = P.inv; }
+  const X = SYNC.gx;
+  if (X.xps) for (const t in X.xps) { if (!XPS[t]) XPS[t] = {}; const was = XPS[t].lvl; mergeInto(XPS[t], X.xps[t]); if (t === 'p' && SYNC.started && was && XPS.p.lvl > was) { levelUpFx(XPS.p.lvl); SFX.play('build'); lvlPop = 1.2; } }
+  if (X.stats) for (const t in X.stats) { if (!STATS[t]) STATS[t] = {}; mergeInto(STATS[t], X.stats[t]); }
+  if (SYNC.n++ % 50 === 0) {                           // drop what's long gone
+    const live = new Set([...Object.values(SYNC.arrIds).flat(), ...Object.values(SYNC.tk || {})]);
+    for (const T of Object.values(TEAMS)) for (const o of [T.base, ...T.slots, ...T.guns]) if (UID.has(o)) live.add(UID.get(o));
+    for (const id of [...M.keys()]) if (!live.has(id)) { M.delete(id); SYNC.byId.delete(id); }
+  }
+  recalcRes(); updateCaps();
+}
+function syncFirst() {                                 // the first update: forget the local world's fog and fly the camera home
+  SYNC.started = true;
+  ectx.globalCompositeOperation = 'source-over'; ectx.fillStyle = '#000'; ectx.fillRect(0, 0, expCv.width, expCv.height);
+  for (const a of asteroids) a.seen = !!a.seen;
+  cam.x = base.x; cam.y = base.y; clampCam(); clearSel();
+  toast(`Live match · ${Object.keys(TEAMS).length} players · good luck, ${esc(playerName())}`);
+}
+function syncDie(e) {                                  // the host saw something die: play it here, from your seat
+  const o = SYNC.byId.get(e.id); if (!o) return;
+  const f = { dg: REAL.destroyGatherer, dh: REAL.destroyHarvester, dd: REAL.destroyDrone, ds: REAL.destroyScout, df: REAL.destroyFighter, dt: REAL.destroyStruct, cr: REAL.crushAsteroid }[e.k];
+  if (f) try { f(o); } catch (err) { console.warn(err); }
+}
+function clientHit(u, from) {                          // your local shots only light up alerts; the host decides the damage
+  u.hitBy = from; u.hitAt = time;
+}
+function clientSimulate(dt) {
+  if (!SYNC.started) return;                           // nothing to show until the host's first update
+  for (const a of asteroids) { a.rot += (a.spin || 0) * dt; if (a.grow < 1) a.grow = Math.min(1, a.grow + dt * 1.6); }
+  for (const g of gatherers) updateGatherer(g, dt);
+  for (const h of harvesters) updateHarvester(h, dt);
+  for (const d of drones) updateDrone(d, dt);
+  for (const sc of scouts) updateScout(sc, dt);
+  for (const f of fighters.slice()) updateFighter(f, dt);
+  updateGuns(dt); updateWrecks(dt); updateDeaths(dt); updateBullets(dt);
+  resolveCollisions(dt); updateFog();
+  for (const h of harvesters) if (h.state === 'docked' && h.home) { const q = slotPos(h); h.x = q.x; h.y = q.y; h.ang = h.home.ang; }
+  updateFx(dt);
+  if ((SYNC.seenT -= dt) <= 0) {                        // tell the host what your ships have found
+    SYNC.seenT = 0.5; const ids = [];
+    for (const o of [...asteroids, ...wrecks, ...Object.values(TEAMS).map(T => T.base)]) if (o.seen && UID.has(o) && !SYNC.seenSent.has(UID.get(o))) { SYNC.seenSent.add(UID.get(o)); ids.push(UID.get(o)); }
+    if (ids.length) SYNC.conn.send({ fn: 'seen', a: ids });
+  }
+}
+
+/* the real functions, and the versions a live match calls */
+const REAL = { commandAt, useItem, dropItem, abilitySelected, jumpSelected, fieldFound, destroyGatherer, destroyHarvester, destroyDrone, destroyScout, destroyFighter, destroyStruct, crushAsteroid };
+const sendFirst = (name, fn) => function (...a) { if (SYNC.role === 'client') syncSend(name, a); return fn.apply(this, a); };
+commandAt = sendFirst('commandAt', REAL.commandAt);
+useItem = sendFirst('useItem', REAL.useItem);
+dropItem = sendFirst('dropItem', REAL.dropItem);
+abilitySelected = sendFirst('abilitySelected', REAL.abilitySelected);
+jumpSelected = sendFirst('jumpSelected', REAL.jumpSelected);
+fieldFound = function (c, a) { if (SYNC.role === 'client') syncSend('found', [c, a]); return REAL.fieldFound(c, a); };
+const dies = (k, fn) => function (u) {                 // a player's own screen never decides a death; the host's event does
+  if (SYNC.role === 'client' && !SYNC.applying) return;
+  if (SYNC.role === 'host') syncEvent(k, u);
+  return fn.apply(this, arguments);
+};
+destroyGatherer = dies('dg', REAL.destroyGatherer); destroyHarvester = dies('dh', REAL.destroyHarvester); destroyDrone = dies('dd', REAL.destroyDrone);
+destroyScout = dies('ds', REAL.destroyScout); destroyFighter = dies('df', REAL.destroyFighter); destroyStruct = dies('dt', REAL.destroyStruct);
+crushAsteroid = dies('cr', REAL.crushAsteroid);
+{ const play = SFX.play; SFX.play = function () { if (SYNC.capture) return; return play.apply(this, arguments); }; }
+
+/* starting and ending a live match */
+function syncStart(seats) {
+  const conn = MP.conn; if (!conn || !conn.live) return;   // on claude.ai the other seats stay computer-flown
+  SYNC.conn = conn;
+  if (MP.host) {
+    SYNC.role = 'host';
+    for (const t of aiTeams()) { const P = TEAMS[t].player; if (P && P.human && P.peer) { SYNC.peerTeam[P.peer] = t; TEAMS[t].remote = true; } }
+    BRAINS = BRAINS.filter(B => !TEAMS[B.team] || !TEAMS[B.team].remote);
+    conn.onMsg(hostHeard);
+    if (!SYNC.bg) try {                                // a background tab still has to run the match for everyone
+      SYNC.bg = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'], { type: 'text/javascript' })));
+      let last = performance.now();
+      SYNC.bg.onmessage = () => { const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; if (!document.hidden || SYNC.role !== 'host') return; time += dt; simulate(dt); syncTick(dt); };
+    } catch (e) {}
+  } else {
+    SYNC.role = 'client'; BRAINS = [];
+    const hostSeat = seats.find(s => s.host); SYNC.hostPeer = hostSeat ? hostSeat.id : conn.hostId;
+    conn.onMsg(d => applySnap(d));
+  }
+  conn.onPeers(syncPeers);
+}
+function syncPeers() {
+  if (!SYNC.role || !MP.conn) return;
+  const live = new Set(MP.conn.peers().map(p => p.id));
+  if (SYNC.role === 'host') {
+    for (const [peer, t] of Object.entries(SYNC.peerTeam)) {
+      const T = TEAMS[t]; if (!T || !T.remote || live.has(peer)) continue;
+      T.remote = false;                                // they dropped: the computer flies their side from here
+      if (T.base.hp > 0) { const B = makeBrain(t); B.setRaid(time + 120); BRAINS.push(B); }
+      for (const u of [...gatherers, ...drones, ...scouts, ...fighters]) if (u.team === t) u.sel = false;
+      toast(`${T.player ? T.player.name : 'A player'} left · the computer takes over their side`);
+    }
+  } else if (SYNC.started && !live.has(SYNC.hostPeer) && !SYNC.solo) {
+    SYNC.solo = true;                                  // the host is gone: carry on here, with the computer flying everyone else
+    clearTimeout(SYNC.soloT);
+    SYNC.soloT = setTimeout(() => {
+      if (MP.conn && MP.conn.peers().some(p => p.id === SYNC.hostPeer)) { SYNC.solo = false; return; }
+      SYNC.role = null;
+      BRAINS = aiTeams().filter(t => TEAMS[t].base.hp > 0).map(t => { const B = makeBrain(t); B.setRaid(time + 180); return B; });
+      for (const a of asteroids) for (const t of aiTeams()) if (a.seen) a['k_' + t] = true;
+      toast('The host left · the computer flies the other sides now');
+    }, 4000);
+  }
+}
+window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen };
 })();
 </script>
 
