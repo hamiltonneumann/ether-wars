@@ -69,20 +69,23 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .topbar .gen{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.12em;color:var(--dim)}
 .minibar{width:56px;height:5px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}
 .minibar>span{display:block;height:100%;width:100%;background:var(--hp)}
- /* (v76) level-up moment: center screen, see-through, never blocks taps */
-#lvlUp{position:fixed;left:50%;top:42%;z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:60px 90px 54px;width:max-content;white-space:nowrap;
-  background:radial-gradient(closest-side,rgba(60,18,110,.8),rgba(26,8,52,.62) 55%,rgba(20,6,40,0) 100%);transform:translate(-50%,-50%);animation:luIn 2.8s cubic-bezier(.2,.9,.25,1) both}
+ /* (v77) level-up badge: hex under the top bar, the number rolls old -> new; see-through, never blocks taps */
+#lvlUp{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);z-index:40;pointer-events:none;display:grid;justify-items:center;gap:7px;transform:translateX(-50%);animation:luIn 3.8s cubic-bezier(.2,.8,.2,1) both}
 #lvlUp[hidden]{display:none}
-.lu-ring{position:relative;width:112px;height:112px;display:grid;place-items:center}
-.lu-ring i{position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,210,63,.55) 0 4deg,transparent 4deg 18deg);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54%,transparent 72%);mask:radial-gradient(circle,transparent 52%,#000 54%,transparent 72%);animation:luSpin 2.8s linear both}
-.lu-ring::before{content:'';position:absolute;inset:0;border-radius:50%;border:5px solid #b685ff;box-shadow:0 0 24px rgba(182,133,255,.9),inset 0 0 18px rgba(182,133,255,.55);background:rgba(30,8,60,.7)}
-.lu-ring b{position:relative;font:700 56px/1 var(--display);color:#fff2d6;text-shadow:0 0 18px rgba(255,210,120,.7)}
-.lu-t{font:700 30px/1 var(--display);letter-spacing:.22em;text-transform:uppercase;color:#fff2d6;text-shadow:0 0 16px rgba(182,133,255,.9);margin-top:6px}
-.lu-sp{font:700 14px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#1b0b00;background:#ffd23f;border-radius:999px;padding:5px 14px;box-shadow:0 0 16px rgba(255,210,63,.6)}
-@keyframes luIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-56%) scale(1.02)}}
-@keyframes luSpin{from{transform:rotate(0) scale(.7);opacity:0}15%{opacity:1}to{transform:rotate(90deg) scale(1.15);opacity:0}}
-@media (max-width:420px){#lvlUp{top:38%;padding:44px 56px 40px}.lu-ring{width:88px;height:88px}.lu-ring b{font-size:44px}.lu-t{font-size:24px}}
-@media (prefers-reduced-motion:reduce){#lvlUp,.lu-ring i{animation-duration:2.8s;animation-name:luFade}}
+.lu-hex{position:relative;width:96px;height:96px;animation:luPop 3.8s ease-out both}
+.lu-hex svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lu-hex .hx{animation:luStroke 3.8s ease-out both}
+.lu-roll{position:absolute;inset:22% 18%;overflow:hidden}
+.lu-roll span{position:absolute;inset:0;display:grid;place-items:center;font:700 44px/1 var(--display);color:#fff2d6}
+.lu-roll .old{animation:luOld 3.8s cubic-bezier(.5,0,.2,1) both}
+.lu-roll .new{transform:translateY(100%);text-shadow:0 0 12px rgba(111,211,255,.9);animation:luNew 3.8s cubic-bezier(.5,0,.2,1) both}
+.lu-plate{font:700 18px var(--display);letter-spacing:.35em;color:#e8f6ff;background:rgba(6,18,54,.8);border:1.5px solid #6fd3ff;border-radius:5px;padding:4px 12px 4px 15px;white-space:nowrap}
+@keyframes luIn{0%{opacity:0;transform:translate(-50%,-40%)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-20%)}}
+@keyframes luOld{0%,24%{transform:translateY(0);opacity:1}34%,100%{transform:translateY(-100%);opacity:0}}
+@keyframes luNew{0%,24%{transform:translateY(100%)}34%,100%{transform:translateY(0)}}
+@keyframes luPop{0%,32%{transform:scale(1)}37%{transform:scale(1.12)}44%,100%{transform:scale(1)}}
+@keyframes luStroke{0%,30%{stroke:#6fd3ff;filter:none}36%{stroke:#fff;filter:drop-shadow(0 0 6px #6fd3ff) drop-shadow(0 0 14px #6fd3ff)}60%,100%{stroke:#6fd3ff;filter:drop-shadow(0 0 4px rgba(111,211,255,.6))}}
+@media (prefers-reduced-motion:reduce){#lvlUp{animation:luFade 3.8s both}}
 @keyframes luFade{0%,100%{opacity:0}10%,80%{opacity:1}}
 #toast{position:fixed;top:calc(46px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.18em;
   color:#cfe9ff;text-transform:uppercase;pointer-events:none;text-shadow:0 0 8px rgba(120,200,255,.7)}
@@ -535,7 +538,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
   <button id="menuBtn" type="button" aria-label="Menu" title="Menu (P pauses)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </div>
 <div id="toast" hidden></div>
-<div id="lvlUp" hidden aria-live="polite"><div class="lu-ring"><i></i><b id="luN">2</b></div><div class="lu-t">Level up</div><div class="lu-sp">+1 skill point</div></div>
+<div id="lvlUp" hidden aria-live="polite" aria-label="Level up"><div class="lu-hex"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round"><path class="hx" d="M50 4 90 27v46L50 96 10 73V27z" fill="rgba(6,18,54,.85)" stroke="#6fd3ff" stroke-width="3.5"/><path d="M50 14 81 32v36L50 86 19 68V32z" stroke="#6fd3ff" stroke-opacity=".45" stroke-width="2"/></svg><div class="lu-roll"><span class="old" id="luOld">1</span><span class="new" id="luN">2</span></div></div><div class="lu-plate">LEVEL UP</div></div>
 
 <div class="hud bl" id="sel" hidden></div>
 <div class="upg" id="upg" hidden role="dialog" aria-label="Upgrades"></div>
@@ -1309,11 +1312,12 @@ function addXP(team, n, x, y) {
   if (X.lvl >= MAX_LVL) X.xp = 0;
 }
 let lvlPop = 0, luT = 0;
-function levelUpFx(n) {                                // (v76) the big center-screen moment (replaces the top toast)
+function levelUpFx(n) {                                // (v77) hex badge under the top bar: rolls from the old level to the new one
   const el = document.getElementById('lvlUp'); if (!el) return;
+  document.getElementById('luOld').textContent = n - 1;
   document.getElementById('luN').textContent = n;
   el.hidden = true; void el.offsetWidth; el.hidden = false;   // restart the animation on back-to-back level ups
-  clearTimeout(luT); luT = setTimeout(() => { el.hidden = true; }, 2900);
+  clearTimeout(luT); luT = setTimeout(() => { el.hidden = true; }, 3900);
 }
 const clockText = t => { t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0'); };
 
