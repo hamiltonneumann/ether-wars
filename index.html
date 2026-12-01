@@ -564,11 +564,25 @@ button.lb-slot.add span{color:rgba(191,230,255,.75)}
   #aimTag{bottom:calc(124px + var(--hb) + env(safe-area-inset-bottom,0px))}
   .upg#upg{left:12px;right:12px;width:auto;bottom:calc(10px + var(--hb) + env(safe-area-inset-bottom,0px));height:min(430px,56vh);max-height:none;padding-bottom:12px;border-radius:18px;border-bottom:1.5px solid var(--holo)}   /* (v93) a pop-up window, one fixed size for every tab (longer tabs scroll inside) */
 }
+/* (v96) intro: a fleet transit log typed on black, then the fleet drops out of hyperspace */
+#intro{position:fixed;inset:0;background:#000;z-index:120;display:flex;align-items:center;justify-content:center;transition:opacity 1.1s ease;cursor:pointer}
+#intro.fade{opacity:0;pointer-events:none}
+.in-box{font-family:var(--mono);color:#cfe2ff;font-size:13px;line-height:1.75;width:min(560px,88vw);letter-spacing:.02em}
+.in-l{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:0 14px;min-height:1.75em}
+.in-l .k{color:#7484a6}
+.in-l .v{color:#e8f1ff;overflow-wrap:anywhere}
+.in-l.hd{display:block;color:#ffd23f;letter-spacing:.16em;margin-bottom:10px}
+.in-l.go .v{color:#7dffb2}
+.in-cur{display:inline-block;width:.6em;height:1.05em;background:#cfe2ff;vertical-align:-2px;margin-left:2px;animation:inblink .8s steps(1) infinite}
+@keyframes inblink{50%{opacity:0}}
+#inSkip{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:#7484a6;background:none;border:1px solid #2a3350;border-radius:999px;padding:9px 18px;cursor:pointer}
+@media (max-width:520px){.in-box{font-size:12px}.in-l{grid-template-columns:minmax(0,1fr);gap:0}.in-l .k{font-size:10.5px;letter-spacing:.1em}.in-l{margin-bottom:6px}}
 </style>
 
 <canvas id="game" tabindex="0" aria-label="Ether Wars map"></canvas>
 <canvas id="mini" aria-label="Mini map: click to move the view"></canvas>
 
+<div id="intro" hidden><div class="in-box" id="inLines" aria-live="polite"></div><button id="inSkip" type="button">SKIP</button></div>
 <div class="topbar" aria-live="polite" onclick="if (event.target.closest('.res') && window.__ewTutRes) window.__ewTutRes()">
   <button id="lvl" class="lvl" type="button" aria-label="Level 1. Tap for upgrades" title="Level · XP to next · tap for upgrades"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><circle class="lv-f" cx="13" cy="13" r="11" pathLength="100"/></svg><b id="lvlN">1</b><i id="lvlSp" hidden>0</i></button>
   <span class="sep"></span>
@@ -622,7 +636,7 @@ button.lb-slot.add span{color:rgba(191,230,255,.75)}
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station. Break theirs.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v95</div></div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v96</div></div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -701,7 +715,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v95';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v96';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -6193,7 +6207,7 @@ function updateCamera(dt) {
 const menuEl = $('menu');
 let paused = false;
 const MP = { on: false, conn: null, code: '', host: false, ready: false, seats: [], bots: [], cd: 0, cdTok: 0, cdEnd: 0, roster: [], sawHost: false, inGame: false, t: 0 };   // (v70) multiplayer lobby state
-const isPaused = () => paused || (!menuEl.hidden && !MP.on) || !titleEl.hidden;     // (v70) in multiplayer the menu never pauses     // the skill tree no longer pauses: the battle plays on behind it
+const isPaused = () => paused || intro.phase === 'text' || (!menuEl.hidden && !MP.on) || !titleEl.hidden;     // (v70) in multiplayer the menu never pauses     // the skill tree no longer pauses: the battle plays on behind it
 function setMenu(open) {
   menuEl.hidden = !open; $('mConfirm').hidden = true; $('mMain').hidden = false; if (open) { upgEl.hidden = true; panelView = 'info'; panelKey = ''; }
   $('mHead').textContent = MP.on ? 'Menu' : 'Paused'; $('mResume').textContent = MP.on ? 'Back to game' : 'Resume'; renderRoster();
@@ -6308,10 +6322,11 @@ titleEl.addEventListener('click', e => {
 function startGame(mp) {
   setup.name = playerName().slice(0, 16); $('tName').value = setup.name;
   applySetup(mp);
-  DIFF = testDiff || 'medium'; titleEl.hidden = true; if (!mp) setTimeout(guideStart, 600);   // (v81) no guided opening in multiplayer
+  DIFF = testDiff || 'medium'; titleEl.hidden = true;
+  const hello = mp ? `Multiplayer · ${mp.length} players · good luck, ${esc(playerName())}` : `${FACTIONS[setup.faction].name} · ${setup.foes} ${setup.foes > 1 ? 'enemies' : 'enemy'} · good luck, ${esc(playerName())}`;
+  if (!mp && !MP.server && !window.__ewNoIntro) introStart(hello); else { if (!mp) setTimeout(guideStart, 600); toast(hello); }   // (v81) no guided opening in multiplayer; (v96) solo games open with the intro
   if (DIFF !== 'easy') BRAINS.forEach((B, i) => B.setRaid((DIFF === 'hard' ? 240 : 300) + i * 60));            // aggressive rivals come sooner
   if (mp) { MP.on = true; MP.roster = mp; syncStart(mp); }
-  toast(mp ? `Multiplayer · ${mp.length} players · good luck, ${esc(playerName())}` : `${FACTIONS[setup.faction].name} · ${setup.foes} ${setup.foes > 1 ? 'enemies' : 'enemy'} · good luck, ${esc(playerName())}`);
   cv.focus();
 }
 /* ---------- (v70) Multiplayer: Host / Join, a 4-seat lobby, Ready, a 5s countdown ----------
@@ -6679,6 +6694,96 @@ const GUIDE_TXT = { scout: 'Tap your scout', move: 'Tap anywhere to fly there', 
   gsel: 'Tap your Gatherer', gfield: 'Tap the field to start mining', travel: 'Your Gatherer is on its way', base: 'Tap your command center', harv: 'Buy another harvester', hfol: 'Your harvester is heading out', res: 'Your materials' };
 const GUIDE_ORDER = ['scout', 'move', 'scan', 'seek', 'gsel', 'gfield', 'travel', 'base', 'harv', 'hfol', 'res'];
 const myScout = () => own(scouts)[0];
+/* ---------- (v96) Intro: a fleet transit log typed on black, then the fleet drops out of hyperspace ----------
+   The world holds still while the log types. Then the black fades, the command station jumps in, the Gatherer
+   (with its docked crew) and the scout follow, and the guided opening starts. Tap or SKIP jumps to the drop. */
+const intro = { phase: null, t: 0, lines: [], ang: 0, hello: '', html: '' };
+const INTRO_CPS = 95, INTRO_GAP = 0.22, INTRO_DROP = [0.35, 0.95, 1.25], INTRO_END = 2.6;
+const SECTORS = ['Kepler Reach', 'Orion Spur', 'Vela Drift', 'Carina Deep', 'Perseus Gap', 'Lyra Shoals', 'Draco Verge', 'Cygnus Rift'];
+function introLines() {
+  const B = TEAMS.p.base, own0 = arr => own(arr).length, F = FACTIONS[setup.faction];
+  let near = 1e9; for (const c of clusters) if (c.list.length) near = Math.min(near, Math.hypot(c.x - B.x, c.y - B.y));
+  const n = v => Math.round(v).toLocaleString('en-US'), sd = 2900 + Math.floor(Math.random() * 90);
+  const fleet = [['COMMAND STATION', 1], ['GATHERER', own0(gatherers)], ['HARVESTER', own0(harvesters)], ['SCOUT', own0(scouts)]].filter(x => x[1]).map(([k, v]) => `${k} ×${v}`).join(' · ');
+  return [
+    { hd: 'ETHER WARS · FLEET TRANSIT LOG' },
+    { k: 'SECTOR', v: `${SECTORS[Math.floor(Math.random() * SECTORS.length)]} · GRID ${((B.x - MC.x) / 100).toFixed(2)} / ${((MC.y - B.y) / 100).toFixed(2)}` },
+    { k: 'STARDATE', v: `${sd}.${String(Math.floor(Math.random() * 365)).padStart(3, '0')}` },
+    { k: 'HYPERLANE', v: `STABLE · DRIFT 0.00${1 + Math.floor(Math.random() * 8)}% · SPOOL 98%` },
+    { k: 'FLEET', v: fleet },
+    { k: 'COMMAND', v: `${playerName().toUpperCase()} · ${F.name.toUpperCase()}` },
+    { k: 'OPERATING AREA', v: `${n(HALF * 2)} × ${n(HALF * 2)} u · NEAREST FIELD ~${n(Math.round(near / 50) * 50)} u` },
+    { k: 'HOSTILES', v: `${setup.foes} SIGNATURE${setup.foes > 1 ? 'S' : ''} · POSITION UNKNOWN` },
+    { k: 'RESOURCES', v: `${['metal', 'water', 'crystal'].map(r => RES[r].name.toUpperCase()).join(' · ')} DETECTED` },
+    { k: 'DROPPING OUT IN', v: '3 · 2 · 1', count: true },
+  ];
+}
+function introStart(hello) {
+  intro.lines = introLines(); intro.hello = hello; intro.t = 0; intro.phase = 'text'; intro.ang = rand(0, TAU); intro.html = '';
+  let at = 0.35;                                       // when each line starts typing
+  for (const L of intro.lines) { L.at = at; const len = (L.hd || L.v).length; at += (L.count ? 2.4 : len / INTRO_CPS) + INTRO_GAP; L.end = at; }
+  intro.textEnd = at + 0.15;
+  const B = TEAMS.p.base; B.warpAt = INTRO_DROP[0]; B.warped = false;
+  for (const g of own(gatherers)) { g.warpAt = INTRO_DROP[1]; g.warped = false; }
+  for (const h of own(harvesters)) { h.warpAt = INTRO_DROP[1]; h.warped = true; }
+  for (const sc of own(scouts)) { sc.warpAt = INTRO_DROP[2]; sc.warped = false; }
+  glideTo(B.x, B.y); cam.x = B.x; cam.y = B.y;
+  const el = $('intro'); el.hidden = false; el.classList.remove('fade'); $('inLines').innerHTML = '';
+}
+function introRender() {
+  let html = '';
+  for (const L of intro.lines) {
+    if (intro.t < L.at) break;
+    const typing = intro.t < L.end - INTRO_GAP;
+    if (L.hd) { html += `<div class="in-l hd">${esc(L.hd.slice(0, Math.floor((intro.t - L.at) * INTRO_CPS)))}${typing ? '<span class="in-cur"></span>' : ''}</div>`; continue; }
+    let v = L.v.slice(0, Math.floor((intro.t - L.at) * INTRO_CPS));
+    if (L.count) { const k = Math.floor((intro.t - L.at) / 0.8); v = k < 3 ? String(3 - k) : 'NOW'; }
+    html += `<div class="in-l${L.count && v === 'NOW' ? ' go' : ''}"><span class="k">${L.k}</span><span class="v">${esc(v)}${typing || L.count ? '<span class="in-cur"></span>' : ''}</span></div>`;
+  }
+  if (html !== intro.html) { intro.html = html; $('inLines').innerHTML = html; }
+}
+function introTick(dt) {
+  const was = intro.t; intro.t += dt;
+  if (intro.phase === 'text') {
+    for (const L of intro.lines) if (was < L.at && intro.t >= L.at) SFX.play('click');
+    const cl = intro.lines[intro.lines.length - 1];
+    if (cl && intro.t >= cl.at) { const k0 = Math.floor((was - cl.at) / 0.8), k1 = Math.floor((intro.t - cl.at) / 0.8); if (k1 !== k0 && k1 >= 0 && k1 <= 2) SFX.play('tick'); }
+    introRender();
+    if (intro.t >= intro.textEnd) introDrop();
+    return;
+  }
+  // the drop: units appear one after another, each with a hyperspace flash
+  for (const u of [TEAMS.p.base, ...own(gatherers), ...own(scouts)]) {
+    if (u.warpAt == null || u.warped || intro.t < u.warpAt) continue;
+    u.warped = true; const big = u === TEAMS.p.base;
+    hyperStreak(u.x, u.y, intro.ang + Math.PI, big ? '#9fd4ff' : '#c8e6ff'); if (big) hyperStreak(u.x, u.y, intro.ang + Math.PI, '#ffffff');
+    flashes.push({ x: u.x, y: u.y, t: 0, c: '#bfe6ff', r: big ? 260 : 120 });
+    SFX.play('jump', u.x, u.y); if (big) { SFX.boom(u.x, u.y, 150); shake.t = 0.3; shake.amp = 5; }
+  }
+  if (intro.t >= INTRO_END) introEnd();
+}
+function introDrop() {
+  if (intro.phase !== 'text') return;
+  intro.phase = 'drop'; intro.t = 0; $('intro').classList.add('fade');
+  setTimeout(() => { if (intro.phase !== 'text') $('intro').hidden = true; }, 1200);
+}
+function introEnd() {
+  intro.phase = null;
+  for (const u of [TEAMS.p.base, ...gatherers, ...harvesters, ...scouts]) { delete u.warpAt; delete u.warped; }
+  $('intro').hidden = true; toast(intro.hello); setTimeout(guideStart, 400);
+}
+/* a unit arriving from hyperspace: hidden until its moment, then stretched along the jump line for a blink */
+function warpDraw(u, fn) {
+  if (!intro.phase || u.warpAt == null) return fn();
+  if (intro.phase === 'text') return;
+  const k = (intro.t - u.warpAt) / 0.32; if (k < 0) return;
+  if (k >= 1) return fn();
+  const e = 1 - k, a = intro.ang;
+  ctx.save(); ctx.translate(u.x, u.y); ctx.rotate(a); ctx.scale(1 + 5 * e * e, 1 - 0.6 * e); ctx.rotate(-a); ctx.translate(-u.x, -u.y);
+  ctx.globalAlpha = Math.min(1, 0.3 + k); fn(); ctx.restore(); ctx.globalAlpha = 1;
+}
+$('intro').addEventListener('click', introDrop);
+$('inSkip').addEventListener('click', e => { e.stopPropagation(); introDrop(); });
 function guideStart() {
   if (!tut.on || guide.step || gameOver) return;
   const sc = myScout(); if (sc) glideTo(0, 0, sc);
@@ -6876,6 +6981,7 @@ function frame(now) {
   const dt = isPaused() ? 0 : realDt; time += dt;
   if (dt > 0) { if (SYNC.role === 'client') clientSimulate(dt); else simulate(dt); }
   if (SYNC.role === 'host') syncTick(realDt);
+  if (intro.phase) introTick(realDt);
   engineTick(realDt, dt > 0);
 
   drawBackground(time);
@@ -6892,18 +6998,19 @@ function frame(now) {
   drawWrecks(time);
   for (const a of asteroids) if (a.seen) drawAsteroid(a, hoverField && hoverField.list.includes(a));
   drawDrifters();
-  drawBase(time, TEAMS.p);
+  warpDraw(TEAMS.p.base, () => drawBase(time, TEAMS.p));
   for (const t of aiTeams()) if (TEAMS[t].base.seen) drawBase(time, TEAMS[t]);
   drawChunks();
   drawPickups(time);
   const ghostly = (u, fn) => {              // team color; the computer's ships only show inside your sight
     if (!seenByYou(u)) return;
     ACC = TM(u).accent;
-    if (u.ghost) { ctx.globalAlpha = 0.55; fn(); ctx.globalAlpha = 1; } else fn();
+    if (u.warpAt != null) warpDraw(u, fn);
+    else if (u.ghost) { ctx.globalAlpha = 0.55; fn(); ctx.globalAlpha = 1; } else fn();
     ACC = TEAMS.p.accent;
   };
   for (const g of gatherers) ghostly(g, () => drawGatherer(g, time));
-  for (const g of own(gatherers)) drawGathTags(g);
+  for (const g of own(gatherers)) if (g.warpAt == null) drawGathTags(g);
   drawShields(time);
   drawFx();
   for (const h of harvesters) ghostly(h, () => drawHarvester(h, time));
