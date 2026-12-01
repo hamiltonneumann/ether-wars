@@ -32,10 +32,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;height:var(--fullh,100%);di
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none;-webkit-user-select:none;
   box-shadow:0 6px 24px rgba(10,0,20,.35);box-sizing:border-box}
 /* slim resource bar across the top */
-.sbar{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#140a20;z-index:0;pointer-events:none}
-html.app .sbar{height:calc(env(safe-area-inset-top,0px) + 56px);border-bottom:1px solid rgba(255,255,255,.06)}   /* (v92) iOS blurs well below the status bar: the band runs under the top bar too */
-html.app body:has(#title:not([hidden])) .sbar{height:env(safe-area-inset-top,0px);border:0;z-index:85}
-body:has(#title:not([hidden])) .sbar{z-index:85}
 .topbar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;
   padding:5px 16px;border-radius:999px;background:rgba(14,6,26,.84);border:1px solid rgba(255,255,255,.1);
   user-select:none;-webkit-user-select:none;white-space:nowrap;
@@ -567,14 +563,12 @@ button.lb-slot.add span{color:rgba(191,230,255,.75)}
   #guide{bottom:calc(max(16vh, 112px) + var(--hb) + env(safe-area-inset-bottom,0px))}
   #aimTag{bottom:calc(124px + var(--hb) + env(safe-area-inset-bottom,0px))}
   .upg#upg{left:12px;right:12px;width:auto;bottom:calc(10px + var(--hb) + env(safe-area-inset-bottom,0px));height:min(430px,56vh);max-height:none;padding-bottom:12px;border-radius:18px;border-bottom:1.5px solid var(--holo)}   /* (v93) a pop-up window, one fixed size for every tab (longer tabs scroll inside) */
-  html.app .sbar{height:env(safe-area-inset-top,0px);border:0}
 }
 </style>
 
 <canvas id="game" tabindex="0" aria-label="Ether Wars map"></canvas>
 <canvas id="mini" aria-label="Mini map: click to move the view"></canvas>
 
-<div class="sbar" aria-hidden="true"></div>
 <div class="topbar" aria-live="polite" onclick="if (event.target.closest('.res') && window.__ewTutRes) window.__ewTutRes()">
   <button id="lvl" class="lvl" type="button" aria-label="Level 1. Tap for upgrades" title="Level · XP to next · tap for upgrades"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11"/><circle class="lv-f" cx="13" cy="13" r="11" pathLength="100"/></svg><b id="lvlN">1</b><i id="lvlSp" hidden>0</i></button>
   <span class="sep"></span>
@@ -628,7 +622,7 @@ button.lb-slot.add span{color:rgba(191,230,255,.75)}
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station. Break theirs.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v94</div></div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v95</div></div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -707,7 +701,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v94';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v95';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
