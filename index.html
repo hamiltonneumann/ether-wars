@@ -432,6 +432,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
 .t-in{font:600 16px var(--display);letter-spacing:.06em;color:#e8f6ff;background:rgba(6,18,54,.55);border:1.5px solid var(--holo-dim);border-radius:12px;padding:10px 12px;outline:none;width:100%;box-sizing:border-box;min-width:0}
 .t-in:focus{border-color:var(--holo)}
 .t-in::placeholder{color:rgba(191,230,255,.45)}
+.t-ver{font:11px var(--mono);color:var(--holo-dim);opacity:.7;margin-top:6px}
 .t-err{min-height:18px;font:12px/1.4 var(--mono);color:#ffb0a0;text-align:left}
 .lb-head{display:flex;align-items:center;justify-content:space-between}
 .lb-code{background:none;border:1.5px solid var(--holo-dim);border-radius:10px;color:var(--holo-dim);font:600 11px var(--display);letter-spacing:.2em;text-transform:uppercase;padding:6px 10px}
@@ -602,7 +603,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station. Break theirs.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v88</div></div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -680,6 +681,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v88' + (homeApp() ? ` · app ${innerHeight}/${H}` : '');
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
