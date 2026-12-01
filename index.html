@@ -33,8 +33,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;height:var(--fullh,100%);di
   box-shadow:0 6px 24px rgba(10,0,20,.35);box-sizing:border-box}
 /* slim resource bar across the top */
 .topbar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;
-  padding:5px 16px;border-radius:999px;background:rgba(14,6,26,.55);border:1px solid rgba(255,255,255,.08);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none;-webkit-user-select:none;white-space:nowrap;
+  padding:5px 16px;border-radius:999px;background:rgba(14,6,26,.84);border:1px solid rgba(255,255,255,.1);
+  user-select:none;-webkit-user-select:none;white-space:nowrap;
   max-width:calc(100vw - 24px)}
 .topbar .res{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
 .topbar .res b{font-weight:700;display:inline-block;transition:transform .15s,color .15s}
@@ -447,6 +447,10 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
 .lb-slot>div{min-width:0}
 .lb-slot small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-slot.open{border-style:dashed;border-color:rgba(111,211,255,.3);border-left-width:1.5px;grid-template-columns:1fr}
+button.lb-slot{width:100%;font:inherit;color:inherit;cursor:pointer}
+button.lb-slot.add:hover{border-color:rgba(111,211,255,.65)}
+button.lb-slot.add span{color:rgba(191,230,255,.75)}
+.lb-slot.bot .lb-st{border-style:dashed}
 .lb-slot.open span{font:12px var(--mono);color:rgba(191,230,255,.5)}
 .lb-st{font:700 11px var(--display);letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:20px;border:1.5px solid rgba(191,230,255,.35);color:rgba(191,230,255,.6)}
 .lb-st.on{border-color:#5dff9a;color:#06122f;background:#5dff9a}
@@ -604,7 +608,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station. Break theirs.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v88b</div></div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v90</div></div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -677,14 +681,13 @@ const homeApp = () => navigator.standalone === true || matchMedia('(display-mode
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1);
   W = innerWidth; H = innerHeight;
-  const ch0 = document.documentElement.clientHeight;
   if (homeApp()) {                                    // (v87) an iPhone home-screen app lays out short by the status bar: paint the whole glass anyway
     document.documentElement.classList.add('app');    // (v88b) the page itself must be that tall, or iOS clips everything at the short height
     const land = innerWidth > innerHeight, full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v88b' + (homeApp() ? ` · app ${innerHeight}/${H}/${ch0}/${document.documentElement.clientHeight}/${Math.round(visualViewport ? visualViewport.height : 0)}` : '');
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v90';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -5824,7 +5827,7 @@ function updateCamera(dt) {
 /* Menu: pause, how to play, creator options */
 const menuEl = $('menu');
 let paused = false;
-const MP = { on: false, conn: null, code: '', host: false, ready: false, seats: [], cd: 0, cdTok: 0, cdEnd: 0, roster: [], sawHost: false, inGame: false, t: 0 };   // (v70) multiplayer lobby state
+const MP = { on: false, conn: null, code: '', host: false, ready: false, seats: [], bots: [], cd: 0, cdTok: 0, cdEnd: 0, roster: [], sawHost: false, inGame: false, t: 0 };   // (v70) multiplayer lobby state
 const isPaused = () => paused || (!menuEl.hidden && !MP.on) || !titleEl.hidden;     // (v70) in multiplayer the menu never pauses     // the skill tree no longer pauses: the battle plays on behind it
 function setMenu(open) {
   menuEl.hidden = !open; $('mConfirm').hidden = true; $('mMain').hidden = false; if (open) { upgEl.hidden = true; panelView = 'info'; panelKey = ''; }
@@ -5912,7 +5915,8 @@ function applySetup(mp) {                           // mp: the lobby's seats [{n
   const keys = Object.keys(FACTIONS);
   for (const id of aiTeams()) {
     const o = others && others[AI_IDS.indexOf(id)];
-    if (o) { TEAMS[id].faction = o.faction; TEAMS[id].player = { name: o.name, color: o.color, faction: o.faction, human: true, peer: o.id, host: !!o.host }; }   // a lobby player's seat (flown by the computer until live sync)
+    if (o && o.bot) { TEAMS[id].faction = o.faction; TEAMS[id].player = { name: 'Computer', color: o.color, faction: o.faction, bot: true }; }   // (v89) a computer seat from the lobby
+    else if (o) { TEAMS[id].faction = o.faction; TEAMS[id].player = { name: o.name, color: o.color, faction: o.faction, human: true, peer: o.id, host: !!o.host }; }   // a lobby player's seat (flown by the computer until live sync)
     else TEAMS[id].faction = keys[Math.floor(Math.random() * keys.length)];   // the computers pick for themselves
   }
   for (const t of Object.keys(TEAMS)) {
@@ -6048,7 +6052,7 @@ function lobbyPeers() {                              // every seat card in the r
 }
 function myCard() {
   if (!MP.conn) return;
-  MP.conn.set({ ew: 1, ...(MP.server ? { server: true } : {}), name: playerName(), faction: setup.faction, color: setup.color, ready: MP.ready, host: MP.host, t: MP.t, started: MP.inGame, ...(MP.host ? { seats: MP.seats, cd: MP.cd } : {}) });
+  MP.conn.set({ ew: 1, ...(MP.server ? { server: true } : {}), name: playerName(), faction: setup.faction, color: setup.color, ready: MP.ready, host: MP.host, t: MP.t, started: MP.inGame, ...(MP.host ? { seats: MP.seats, cd: MP.cd, bots: MP.bots } : {}) });
 }
 const saveSetup = () => { try { localStorage.setItem('ew-setup', JSON.stringify(setup)); } catch (e) {} };
 async function mpEnter(code, host, pre) {
@@ -6069,7 +6073,7 @@ async function mpEnter(code, host, pre) {
   }
   $('tHost').disabled = false;
   if (!conn) return;
-  Object.assign(MP, { conn, code, host, ready: false, seats: [], cd: 0, cdTok: 0, sawHost: false, inGame: false, t: Date.now() });
+  Object.assign(MP, { conn, code, host, ready: false, seats: [], bots: [], cd: 0, cdTok: 0, sawHost: false, inGame: false, t: Date.now() });
   myCard(); conn.onPeers(lobbySync);
   $('lbCodeTxt').textContent = galaxyName(code); $('lbName').value = setup.name === 'Player' ? '' : setup.name; mpStep('tLobby'); renderLobby(); $('lbReady').focus();
   if (!host) MP.findT = setTimeout(() => { if (!MP.sawHost && MP.conn === conn) { mpLeave(); mpErr(`${galaxyName(code)} closed before you got in.`); } }, 7000);
@@ -6077,17 +6081,32 @@ async function mpEnter(code, host, pre) {
 function mpLeave() {
   clearTimeout(MP.findT); clearTimeout(MP.lostT); clearTimeout(MP.cdT);
   if (MP.conn) MP.conn.leave();
-  Object.assign(MP, { conn: null, host: false, ready: false, seats: [], cd: 0, cdTok: 0, sawHost: false });
+  Object.assign(MP, { conn: null, host: false, ready: false, seats: [], bots: [], cd: 0, cdTok: 0, sawHost: false });
   mpStep('tMpStep');
 }
 function hostSeats(ps) {                             // the host keeps seat order stable: itself first, then by arrival, at most 4
   const ids = new Set(ps.map(p => p.id)), me = ps.find(p => p.me);
   const s = MP.seats.filter(id => ids.has(id) && !(MP.server && me && id === me.id));
   if (me && !s.includes(me.id) && !MP.server) s.unshift(me.id);   // (v84) a server hosts without a seat
-  for (const p of ps.filter(p => !p.host).sort((a, b) => a.t - b.t)) if (!s.includes(p.id) && s.length < 4) s.push(p.id);
+  for (const p of ps.filter(p => !p.host).sort((a, b) => a.t - b.t)) if (!s.includes(p.id) && s.length < 4 - MP.bots.length) s.push(p.id);   // (v89) computer seats count
   return s;
 }
 const seatRows = ps => MP.seats.map(id => ps.find(p => p.id === id)).filter(Boolean);
+/* (v89) the host can fill open seats with computer players */
+function lobbyBots() {
+  if (MP.host) return MP.bots;
+  const h = MP.conn && MP.conn.peers().find(p => p.ew === 1 && p.host === true && !p.me);
+  return h && Array.isArray(h.bots) ? h.bots.filter(b => b && typeof b.id === 'string' && FACTIONS[b.faction] && PALETTE[b.color]).slice(0, 3).map(b => ({ id: b.id.slice(0, 16), faction: b.faction, color: b.color })) : [];
+}
+const botRow = b => ({ id: b.id, bot: true, name: 'Computer', faction: b.faction, color: b.color, ready: true });
+const lobbyRows = ps => [...seatRows(ps), ...lobbyBots().map(botRow)];
+function addBot() {
+  const rows = lobbyRows(lobbyPeers()); if (!MP.host || rows.length >= 4) return;
+  const used = new Set(rows.map(r => r.color)), free = Object.keys(PALETTE).filter(c => !used.has(c)), facs = Object.keys(FACTIONS);
+  MP.bots.push({ id: 'cpu' + Math.random().toString(36).slice(2, 9), color: free[Math.floor(Math.random() * free.length)] || 'red', faction: facs[Math.floor(Math.random() * facs.length)] });
+  myCard(); lobbySync();
+}
+function dropBot(id) { MP.bots = MP.bots.filter(b => b.id !== id); myCard(); lobbySync(); }
 function lobbySync() {
   if (!MP.conn) return;
   if (MP.inGame) { if (!menuEl.hidden) renderRoster(); return; }
@@ -6095,13 +6114,13 @@ function lobbySync() {
   const hp = MP.host ? me : ps.find(p => p.host && !p.me);
   if (MP.host) {
     const seats = hostSeats(ps), rows = seats.map(id => ps.find(p => p.id === id)).filter(Boolean);
-    const all = rows.length >= 2 && rows.every(p => p.ready);
+    const all = rows.length >= 1 && rows.length + MP.bots.length >= 2 && rows.every(p => p.ready);   // computers are always ready
     const cd = all ? (MP.cd || Date.now() % 1e9) : 0;   // a fresh token starts a countdown; 0 cancels it
     if (cd !== MP.cd || seats.join() !== MP.seats.join()) { MP.seats = seats; MP.cd = cd; myCard(); }
   } else if (hp) {
     MP.sawHost = true; clearTimeout(MP.findT); clearTimeout(MP.lostT); MP.lostT = 0;
     MP.seats = hp.seats; MP.cd = hp.cd;
-    if (me && !MP.seats.includes(me.id) && (hp.started || MP.seats.length >= 4)) { mpLeave(); mpErr(hp.started ? 'That game has already started.' : 'That lobby is full.'); return; }
+    if (me && !MP.seats.includes(me.id) && (hp.started || MP.seats.length + lobbyBots().length >= 4)) { mpLeave(); mpErr(hp.started ? 'That game has already started.' : 'That lobby is full.'); return; }
   } else if (MP.sawHost && !MP.lostT) {             // give a reconnecting host a moment before calling it
     MP.lostT = setTimeout(() => { MP.lostT = 0; if (MP.conn && !lobbyPeers().some(p => p.host && !p.me)) { mpLeave(); mpErr('The host closed the lobby.'); } }, 3000);
   }
@@ -6119,24 +6138,24 @@ function tickCd() {
   renderLobby(); MP.cdT = setTimeout(tickCd, Math.min(200, left));
 }
 function mpLaunch() {
-  const rows = seatRows(lobbyPeers());
+  const rows = lobbyRows(lobbyPeers());
   if (rows.length < 2 || !rows.some(p => p.me) && !MP.server) { MP.cdTok = 0; renderLobby(); return; }
   const used = new Set(), order = [...AI_COLOR_ORDER, ...Object.keys(PALETTE)];
-  const seats = rows.map(p => { let c = p.color; if (used.has(c)) c = order.find(k => !used.has(k)); used.add(c); return { id: p.id, me: p.me, host: p.host, name: p.name, faction: p.faction, color: c }; });   // two picked the same color: the later seat gets the next free one
+  const seats = rows.map(p => { let c = p.color; if (used.has(c)) c = order.find(k => !used.has(k)); used.add(c); return { id: p.id, me: p.me, host: p.host, name: p.name, faction: p.faction, color: c, ...(p.bot ? { bot: true } : {}) }; });   // two picked the same color: the later seat gets the next free one
   if (MP.server) seats[0].me = true;                   // (v84) the server runs the match from the first seat's side
   MP.inGame = true; MP.cdTok = 0; myCard();
   startGame(seats);
 }
 function renderLobby() {
   if ($('tLobby').hidden) return;
-  const ps = lobbyPeers(), rows = seatRows(ps), me = ps.find(p => p.me);
+  const ps = lobbyPeers(), rows = lobbyRows(ps), me = ps.find(p => p.me);
   if (!rows.length && me && !MP.server) rows.push(me);             // before the host answers, show yourself
   let h = '';
   for (let i = 0; i < 4; i++) {
     const p = rows[i];
-    if (!p) { h += `<div class="lb-slot open"><span>Open slot · waiting for a player</span></div>`; continue; }
-    const F = FACTIONS[p.faction];
-    h += `<div class="lb-slot" style="--c:${PALETTE[p.color].accent};--fc:${F.c}">${facSvg(p.faction)}<div><b>${esc(p.name)}</b><small>${F.name}${p.host ? ' · host' : ''}${p.me ? ' · you' : ''}</small></div><span class="lb-st${p.ready ? ' on' : ''}">${p.ready ? 'Ready' : 'Not ready'}</span></div>`;
+    if (!p) { h += MP.host ? `<button type="button" class="lb-slot open add" data-bot-add="1"><span>Open slot · tap to add a computer</span></button>` : `<div class="lb-slot open"><span>Open slot · waiting for a player</span></div>`; continue; }
+    const F = FACTIONS[p.faction], tag = MP.host && p.bot ? 'button type="button"' : 'div';
+    h += `<${tag} class="lb-slot${p.bot ? ' bot' : ''}"${MP.host && p.bot ? ` data-bot-rm="${esc(p.id)}" aria-label="Remove this computer player"` : ''} style="--c:${PALETTE[p.color].accent};--fc:${F.c}">${facSvg(p.faction)}<div><b>${esc(p.name)}</b><small>${F.name}${p.host ? ' · host' : ''}${p.me ? ' · you' : ''}${MP.host && p.bot ? ' · tap to remove' : ''}</small></div><span class="lb-st${p.ready ? ' on' : ''}">${p.bot ? 'CPU' : p.ready ? 'Ready' : 'Not ready'}</span></${tag.split(' ')[0]}>`;
   }
   $('lbSlots').innerHTML = h;
   $('lbFacs').innerHTML = Object.entries(FACTIONS).map(([k, F]) => `<button type="button" data-lfac="${k}" class="${setup.faction === k ? 'on' : ''}" style="--fc:${F.c}" role="radio" aria-checked="${setup.faction === k}" title="${F.name}">${facSvg(k)}<span>${F.name}</span></button>`).join('');
@@ -6153,7 +6172,7 @@ function renderLobby() {
 function renderRoster() {                            // the pause menu's player list in multiplayer
   const el = $('mRoster'); el.hidden = !MP.on; if (!MP.on) return;
   const live = MP.conn ? new Set(MP.conn.peers().map(p => p.id)) : null;
-  el.innerHTML = `<div class="t-lbl">Players · ${MP.roster.length}</div>` + MP.roster.map(x => `<div class="mr-row" style="--c:${PALETTE[x.color].accent}"><i></i><b>${esc(x.name)}</b>${x.me ? '<span>You</span>' : ''}<em>${FACTIONS[x.faction].name}${!x.me && live && !live.has(x.id) ? ' · left' : ''}</em></div>`).join('');
+  el.innerHTML = `<div class="t-lbl">Players · ${MP.roster.length}</div>` + MP.roster.map(x => `<div class="mr-row" style="--c:${PALETTE[x.color].accent}"><i></i><b>${esc(x.name)}</b>${x.me ? '<span>You</span>' : ''}<em>${FACTIONS[x.faction].name}${!x.me && !x.bot && live && !live.has(x.id) ? ' · left' : ''}</em></div>`).join('');
 }
 $('tMp').onclick = () => { mpStep('tMpStep'); mpErr(''); $('tHost').focus(); };
 $('tMpBack').onclick = () => { mpStep('tMain'); rjButton(); $('tMp').focus(); };
@@ -6166,6 +6185,8 @@ $('gxList').addEventListener('click', e => { const b = e.target.closest('[data-g
 $('lbReady').onclick = () => { MP.ready = !MP.ready; myCard(); lobbySync(); };
 $('lbLeave').onclick = () => { mpLeave(); $('tHost').focus(); };
 $('tLobby').addEventListener('click', e => {
+  if (e.target.closest('[data-bot-add]')) { addBot(); return; }
+  const rm = e.target.closest('[data-bot-rm]'); if (rm) { dropBot(rm.dataset.botRm); return; }
   const f = e.target.closest('[data-lfac]'); if (f) { setup.faction = f.dataset.lfac; saveSetup(); renderSetup(); myCard(); renderLobby(); $('lbFacs').querySelector(`[data-lfac=${setup.faction}]`).focus(); return; }
   const c = e.target.closest('[data-lcol]'); if (c && !c.disabled) { setup.color = c.dataset.lcol; saveSetup(); renderSetup(); myCard(); renderLobby(); $('lbCols').querySelector(`[data-lcol=${setup.color}]`).focus(); }
 });
@@ -6992,7 +7013,7 @@ const GX = { on: false, peer: null, conns: {}, info: {}, iv: 0, rooms: {} };
 function gxFree() { return GALAXIES.map(g => g[0]).filter(c => !GX.info[c]).concat(GALAXIES.map(g => g[0]).filter(c => GX.info[c])); }   // open ones first; a busy one may have just emptied
 function gxCard(all) {                                // the host's card in a lobby's card list
   const h = all.find(p => p && p.ew === 1 && p.host === true); if (!h) return null;
-  return { name: (typeof h.name === 'string' && h.name.trim() ? h.name.trim() : 'Player').slice(0, 16), server: h.server === true, started: h.started === true, n: Array.isArray(h.seats) ? Math.min(4, h.seats.length) : 0 };
+  return { name: (typeof h.name === 'string' && h.name.trim() ? h.name.trim() : 'Player').slice(0, 16), server: h.server === true, started: h.started === true, n: Math.min(4, (Array.isArray(h.seats) ? h.seats.length : 0) + (Array.isArray(h.bots) ? h.bots.length : 0)) };
 }
 function gxRender() {
   if ($('tMpStep').hidden) return;
