@@ -3713,6 +3713,32 @@ function fireTurret(f, tgt) {
   }
   if (vis) flashes.push({ x: f.x + c * 16, y: f.y + s * 16, t: 0, c: G.c, r: lv === 3 ? 16 : 9 });
 }
+/* (v79) idle attack ships of yours rush to a nearby friend under fire, fight only while it's being shot, then fly back */
+const DEFEND = { r: 1500, drop: 450 };              // r: how far an idle ship will go to help; drop: how far it lets an attacker get from the victim
+function defendCall(f) {
+  let best = null, bd = DEFEND.r;
+  const B = TEAMS.p;
+  const vs = [...own(gatherers), ...own(harvesters), ...own(drones), ...own(scouts), ...own(fighters)];
+  if (B.hitBy && time - (B.hitAt ?? -99) < RECENT) vs.push({ x: base.x, y: base.y, hitAt: B.hitAt, hitBy: B.hitBy, isBase: true });
+  for (const v of vs) {
+    if (v === f || !v.hitBy || time - (v.hitAt ?? -99) >= RECENT || !hostile(v.hitBy) || !fair('p', v.hitBy)) continue;
+    const d = dist(f, v); if (d < bd) { bd = d; best = v; }
+  }
+  return best;
+}
+const underFire = v => v && (v.isBase ? time - (TEAMS.p.hitAt ?? -99) < RECENT : (v.hp ?? 1) > 0 && time - (v.hitAt ?? -99) < RECENT);
+function updateDefend(f) {                          // runs on the 0.25s scan
+  if (f.state === 'idle' && !f.target) {
+    const v = defendCall(f); if (!v) return;
+    f.defend = { v, home: { ...(f.post || { x: f.x, y: f.y }) } }; f.state = 'defend'; f.target = v.hitBy; f.forced = false; return;
+  }
+  if (f.state !== 'defend') { f.defend = null; return; }
+  const D = f.defend, v = D.v, live = v.isBase || [gatherers, harvesters, drones, scouts, fighters].some(L => L.includes(v));
+  const hot = live && (underFire(v) || time - (f.hitAt ?? -99) < RECENT);
+  if (hot && v.hitBy && fair('p', v.hitBy) && (!f.target || f.target === v.hitBy || dist(f.target, v) > DEFEND.drop)) f.target = v.hitBy;
+  if (f.target && !f.target.struct && dist(f.target, v) > DEFEND.drop && dist(f, f.target) > CL(f).range) f.target = null;   // never chase a runner
+  if (!hot) { f.target = null; f.defend = null; f.state = 'move'; f.dest = D.home; }
+}
 function updateFighter(f, dt) {
   const T = f.team || 'p', C = CL(f);
   if (f.cls === 'bomber') {
@@ -3741,6 +3767,7 @@ function updateFighter(f, dt) {
   }
   if (f.scanT <= 0) {
     f.scanT = 0.25;
+    if (T === 'p') updateDefend(f);
     const r = fighterTarget(f); f.aim = r.aim;
     if (!f.target && (f.state !== 'move' || (f.hitBy && time - f.hitAt < RECENT && r.best === f.hitBy)) && !(f.leashT > time && r.best && dist(f, r.best) > C.range)) f.target = r.best;
     else if (f.target && !f.forced && r.best && r.best !== f.target && (T !== 'px' || dist(f, r.best) < CL(f).range + 140) && tierOf(f, r.best) < tierOf(f, f.target)) f.target = r.best;   // a higher-priority enemy came into range: switch
@@ -3759,6 +3786,7 @@ function updateFighter(f, dt) {
     const a = phi + (dd < C.escortR + 60 ? 0.45 : 0.1);
     steer(f, g.x + Math.cos(a) * C.escortR, g.y + Math.sin(a) * C.escortR, dt, 0, SP * 0.6, C.turn, AC);
   } else if (f.state === 'move') { if (steer(f, f.dest.x, f.dest.y, dt, 10, SP, C.turn, AC)) { f.state = 'idle'; f.post = { x: f.x, y: f.y }; } }
+  else if (f.state === 'defend' && f.defend) steer(f, f.defend.v.x, f.defend.v.y, dt, 120, SP, C.turn, AC);
   else {                                             // patrol: a slow loop around where it stopped
     const P = f.post, phi = Math.atan2(f.y - P.y, f.x - P.x) + 0.5;
     steer(f, P.x + Math.cos(phi) * (f.cls === 'bomber' ? 170 : 110), P.y + Math.sin(phi) * (f.cls === 'bomber' ? 170 : 110), dt, 0, SP * 0.4, C.turn, AC);
@@ -4784,7 +4812,7 @@ function renderPanel() {
   if (m.kind === 'fighters' && st) {
     const f = m.fs[0];
     st.textContent = (m.fs.length > 1 ? '' : f.cls === 'viper' ? (f.beamT > 0 ? 'Laser firing · ' : f.charge > 0 ? 'Laser charging · ' : '') : '') + (f.target ? `${f.target.struct ? 'Attacking' : 'Dogfighting'} ${(f.target.team || 'p') !== 'p' && f.target.team !== 'px' ? 'enemy ' : ''}${targetName(f.target)}` : f.state === 'escort' ? 'Escorting a Gatherer'
-      : f.state === 'move' ? 'Moving' : 'On patrol · engages anything in sight') + ` · hull ${Math.ceil(f.hp)}/${f.maxHp}`;
+      : f.state === 'defend' ? 'Defending' : f.state === 'move' ? 'Moving' : 'On patrol · engages anything in sight') + ` · hull ${Math.ceil(f.hp)}/${f.maxHp}`;
   }
   if (m.kind === 'drones' && st) {
     const d = m.ds[0];
