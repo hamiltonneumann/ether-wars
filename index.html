@@ -26,7 +26,7 @@
   color-scheme:dark;
 }
 html,body{height:100%;margin:0;overflow:hidden;background:#24082f;color:var(--ink);font-family:var(--display)}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;height:var(--fullh,100%);display:block;touch-action:none;outline:none}
 .hud{position:fixed;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none;-webkit-user-select:none;
   box-shadow:0 6px 24px rgba(10,0,20,.35);box-sizing:border-box}
@@ -382,9 +382,9 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
   border:1.5px solid var(--holo);border-radius:8px;padding:9px 12px;cursor:pointer}
 .m-btn:hover{background:rgba(111,211,255,.16)}
 .m-btn.primary{background:var(--holo);color:#06122f}
-.title{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#24082f;padding:16px;box-sizing:border-box;overflow-y:auto}
+.title{position:fixed;inset:0;bottom:auto;height:100%;height:var(--fullh,100%);z-index:80;display:grid;place-items:center;background:#24082f;padding:16px;box-sizing:border-box;overflow-y:auto}
 .title[hidden]{display:none}
-#titleSky{position:fixed;inset:0;width:100%;height:100%}
+#titleSky{position:fixed;inset:0;width:100%;height:100%;height:var(--fullh,100%)}
 .t-box{position:relative;width:min(420px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
 .t-name{margin:0;white-space:nowrap;font:700 clamp(30px,10vw,64px)/1 var(--display);letter-spacing:.14em;color:#fff2d6;text-shadow:0 0 28px rgba(255,180,90,.35)}
 .t-tag{margin:6px 0 26px;font:12px var(--mono);letter-spacing:.08em;color:rgba(255,226,200,.7)}
@@ -671,9 +671,15 @@ const mod = (n, m) => ((n % m) + m) % m;
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
+const homeApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1);
   W = innerWidth; H = innerHeight;
+  if (homeApp()) {                                    // (v87) an iPhone home-screen app lays out short by the status bar: paint the whole glass anyway
+    const land = innerWidth > innerHeight, full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    if (full > H && full - H < 120) H = full;
+  }
+  document.documentElement.style.setProperty('--fullh', H + 'px');
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
