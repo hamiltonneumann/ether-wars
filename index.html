@@ -25,6 +25,7 @@
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   color-scheme:dark;
 }
+html.app,html.app body{height:var(--fullh,100vh);min-height:calc(100% + env(safe-area-inset-top,0px))}
 html,body{height:100%;margin:0;overflow:hidden;background:#24082f;color:var(--ink);font-family:var(--display)}
 canvas{position:fixed;inset:0;width:100%;height:100%;height:var(--fullh,100%);display:block;touch-action:none;outline:none}
 .hud{position:fixed;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;
@@ -603,7 +604,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station. Break theirs.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v88</div></div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v88b</div></div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -676,12 +677,14 @@ const homeApp = () => navigator.standalone === true || matchMedia('(display-mode
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1);
   W = innerWidth; H = innerHeight;
+  const ch0 = document.documentElement.clientHeight;
   if (homeApp()) {                                    // (v87) an iPhone home-screen app lays out short by the status bar: paint the whole glass anyway
+    document.documentElement.classList.add('app');    // (v88b) the page itself must be that tall, or iOS clips everything at the short height
     const land = innerWidth > innerHeight, full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v88' + (homeApp() ? ` · app ${innerHeight}/${H}` : '');
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v88b' + (homeApp() ? ` · app ${innerHeight}/${H}/${ch0}/${document.documentElement.clientHeight}/${Math.round(visualViewport ? visualViewport.height : 0)}` : '');
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
