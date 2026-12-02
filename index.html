@@ -565,7 +565,7 @@ button.lb-slot.add span{color:rgba(191,230,255,.75)}
   .upg#upg{left:12px;right:12px;width:auto;bottom:calc(10px + var(--hb) + env(safe-area-inset-bottom,0px));height:min(430px,56vh);max-height:none;padding-bottom:12px;border-radius:18px;border-bottom:1.5px solid var(--holo)}   /* (v93) a pop-up window, one fixed size for every tab (longer tabs scroll inside) */
 }
 /* (v96) intro: a fleet transit log typed on black, then the fleet drops out of hyperspace */
-#intro{position:fixed;inset:0;background:#000;z-index:120;display:flex;align-items:center;justify-content:center;transition:opacity 1.1s ease;cursor:pointer}
+#intro{position:fixed;inset:0;background:#000;z-index:120;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(max(48px, 9vh) + env(safe-area-inset-top,0px));box-sizing:border-box;transition:opacity 1.1s ease;cursor:pointer}
 #intro.fade{opacity:0;pointer-events:none}
 #intro[hidden]{display:none}
 .in-box{font-family:var(--mono);color:#cfe2ff;font-size:13px;line-height:1.75;width:min(560px,88vw);letter-spacing:.02em}
@@ -637,7 +637,7 @@ button.lb-slot.add span{color:rgba(191,230,255,.75)}
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station. Break theirs.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v97</div></div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v98</div></div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -716,7 +716,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v97';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v98';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
