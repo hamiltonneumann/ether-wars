@@ -661,7 +661,7 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div><div class="t-ver" id="tVer">v1.02</div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div><div class="t-ver" id="tVer">v1.03</div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -747,7 +747,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.02';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.03';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -7120,6 +7120,10 @@ const uidOf = o => { let i = UID.get(o); if (!i) { i = ++uidN; UID.set(o, i); } 
 const SYNC_ARRS = { gatherers, harvesters, drones, scouts, fighters, asteroids, clusters, pickups, drifters, wrecks, anomalies, sos, holes };
 const SLOW_ARRS = new Set(['asteroids', 'clusters', 'wrecks']);       // these barely change: checked every 5th send
 const UNIT_ARRS = [gatherers, harvesters, drones, scouts, fighters];
+/* (v1.03) smaller updates: a wreck's spinning fragments and a rock's spin are sent once (each screen turns them itself);
+   countdown timers each screen also runs itself are only corrected on every 5th send */
+const SYNC_ONCE = new Set(['frags', 'pieces']);
+const SYNC_LAZY = new Set(['scanT', 'autoT', 'idleT', 'age', 'cool', 'breakT']);
 const SYNC_FNS = ['commandAt', 'panel', 'useItem', 'dropItem', 'abilitySelected', 'jumpSelected', 'found', 'seen'];
 Object.assign(SYNC, { keys: {}, peerTeam: {}, out: new Map(), byId: new Map(), mirror: new Map(), arrIds: {}, tk: null, n: 0, acc: 0, seenSent: new Set(), seenT: 0, gx: {} });
 
@@ -7151,7 +7155,7 @@ function persp(S) {
 function encV(v, d) {
   if (v === null || v === undefined) return null;
   const t = typeof v;
-  if (t === 'number') return isFinite(v) ? (Math.abs(v) >= 100 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100) : v > 0 ? 1e300 : v < 0 ? -1e300 : 0;
+  if (t === 'number') return isFinite(v) ? (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 100) / 100) : v > 0 ? 1e300 : v < 0 ? -1e300 : 0;   // (v1.03) whole units past 100: positions don't need tenths
   if (t === 'string' || t === 'boolean') return v;
   if (t !== 'object') return undefined;
   if (d > 0 && SYNC.ents.has(v)) return { $e: uidOf(v) };
@@ -7189,11 +7193,12 @@ function snapFor(S, st, slow) {
     for (const [n, arr] of Object.entries(SYNC.groups)) {
       const ids = arr.map(uidOf), s = ids.join(); if (s !== st.arrs[n]) { st.arrs[n] = s; (m.a ||= {})[n] = ids; }
     }
-    const diff = o => {
+    const diff = (o, n) => {
       const id = uidOf(o); let mem = st.props.get(id); if (!mem) st.props.set(id, mem = new Map());
       let out = null;
       for (const k in o) {
         if (k === 'sel' || k[0] === '_' || k.startsWith('k_')) continue;
+        if (mem.has(k) && (SYNC_ONCE.has(k) || (SLOW_ARRS.has(n) && k === 'rot') || (!slow && SYNC_LAZY.has(k)))) continue;   // (v1.03) see SYNC_ONCE
         const e = encV(o[k], 1); if (e === undefined) continue;
         const js = JSON.stringify(e);
         if (mem.get(k) !== js) { (out ||= {})[k] = e; mem.set(k, js); }
@@ -7201,7 +7206,7 @@ function snapFor(S, st, slow) {
       for (const k of mem.keys()) if (!(k in o)) { (out ||= {})[k] = { $d: 1 }; mem.delete(k); }
       if (out) m.e[id] = out;
     };
-    for (const [n, arr] of Object.entries(SYNC.groups)) if (slow || !SLOW_ARRS.has(n)) arr.forEach(diff);
+    for (const [n, arr] of Object.entries(SYNC.groups)) if (slow || !SLOW_ARRS.has(n)) arr.forEach(o => diff(o, n));
     for (const T of Object.values(TEAMS)) diff(T);
     const gx = { xps: XPS, stats: STATS };
     for (const [k, v] of Object.entries(gx)) { const js = JSON.stringify(encV(v, 1)); if (js !== st.gx[k]) { st.gx[k] = js; (m.x ||= {})[k] = JSON.parse(js); } }
