@@ -39,7 +39,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;height:var(--fullh,100%);di
 .topbar .res{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
 .topbar .res b{font-weight:700;display:inline-block;transition:transform .15s,color .15s}
 .topbar .res b.bump{transform:scale(1.3);color:#fff}
-.topbar .res b.full{color:#ffb86b}
+.topbar .res b.full{color:#ff4d4d;text-shadow:0 0 8px rgba(255,60,60,.45)}
 .topbar .res small{color:var(--dim);font-size:11px}
 .lvl{position:relative;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:#efe2ff;margin:-3px 0}
 .lvl svg{position:absolute;inset:0;width:26px;height:26px;transform:rotate(-90deg)}
@@ -144,6 +144,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;height:var(--fullh,100%);di
 .autobtn b{font-weight:600}
 .autobtn:focus-visible{outline:2px solid #ffc98a;outline-offset:2px}
 .autobtn.static{cursor:default}
+.c-free{color:#7dffb2;font-weight:700;letter-spacing:.12em}
 /* v52: build queue strip, store note, attack-ship toggles, inventory */
 .bq{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:8px 10px;border:1px dashed var(--holo-dim);border-radius:10px}
 .bq-lbl{font:12px var(--mono);color:var(--holo-dim);white-space:nowrap}
@@ -660,7 +661,7 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div><div class="t-ver" id="tVer">v1.01</div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div><div class="t-ver" id="tVer">v1.02</div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -746,7 +747,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.01';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.02';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -909,7 +910,6 @@ const GHP = [null,
   { name: 'Armor I',   hp: 250, down: 45 },
   { name: 'Armor II',  hp: 400, down: 55, cost: { metal: 60, water: 40, crystal: 30 } },      // heavier armor takes longer to come back online
   { name: 'Armor III', hp: 600, down: 65, cost: { metal: 110, water: 70, crystal: 70 } }];
-const GSHIELD = { t: 5, cd: 30 };                    // Gatherer ability: a 5s bubble that stops every shot, then 30s to recharge
 const JUMP_CD = 30;                                  // scout ability: hyper jump home, then 30s to recharge
 const HARV_REPAIR = 4;                               // hp per second a docked harvester mends
 const CALM = 8;
@@ -1253,6 +1253,7 @@ function updateHired() {
 }
 TEAMS.p.overUntil = -1;                              // (v81) per side, so remote players' Overcharge is their own
 function buyItem(id) {
+  if (id === 'freegath') return launchFreeGath('p');
   const I = ITEMS[id]; if (!I || inv[id] >= INV_MAX || !canAfford(I.cost)) return false;
   pay(I.cost); inv[id]++; toast(`${I.name} added to your inventory`); return true;
 }
@@ -1397,7 +1398,7 @@ const STATS = Object.fromEntries(['p', ...AI_IDS].map(t => [t, { mined: 0, built
 /* experience: every side earns XP by mining, fighting, discovering and doing missions; each level gives skill points (SP) for upgrades */
 const XP = { guildMine: 1.5, per10: 1, field: 15, salvage: 40, rescue: 60, pirate: 12, module: 50, turret: 12, generator: 120,
   kill: { harvester: 3, scout: 8, drone: 8, fighter: 10, viper: 12, bomber: 15, gatherer: 40 } };
-const SP_TOTAL = 45;                                  // every upgrade rank together
+const SP_TOTAL = 44;                                  // every upgrade rank together
 const MAX_LVL = 1 + SP_TOTAL;                         // one SP per level: the last level buys the last rank
 const xpNeed = L => 50 + 3 * (L - 1);                  // XP from level L to L+1: 5,220 XP buys the whole tree (v69: was 50 + 4)
 const XPS = Object.fromEntries(['p', ...AI_IDS].map(t => [t, { xp: 0, lvl: 1, sp: 0, earned: 0, pend: 0 }]));
@@ -2951,8 +2952,10 @@ function drawDrifters() {
 }
 /* shipwreck sites: broken hulls from older wars, a cloud of fragments, a flickering light, sometimes salvage */
 const wrecks = [], junk = [];
-const SALVAGE_TIME = 30;
-/* a scout that circles a wreck for 30s strips it: one big haul of a random resource, plus some of another */
+const SALVAGE_TIME = 15;                              // (v1.02) was 30
+/* (v1.02) each module you've lost adds x0.5 to salvage and freighter rewards: a comeback boost */
+const LOST_MOD_BONUS = 0.5, rewardMult = team => 1 + LOST_MOD_BONUS * lostMods(TEAMS[team]);
+/* a scout that circles a wreck for 15s strips it: one big haul of a random resource, plus some of another */
 function grantSalvage(team, w, rescue = false) {
   w.salvaged = true; addXP(team, rescue ? XP.rescue : XP.salvage, w.x, w.y); if (team === 'p') SFX.play('pickup');
   if (wrecks.includes(w)) {                             // stripped bare: it breaks up and clears away
@@ -2962,6 +2965,8 @@ function grantSalvage(team, w, rescue = false) {
   const kinds = ['metal', 'water', 'crystal'].sort(() => Math.random() - 0.5);
   const haul = rescue ? { [kinds[0]]: Math.round(rand(150, 220)), [kinds[1]]: Math.round(rand(100, 160)), [kinds[2]]: Math.round(rand(50, 100)) }
     : { [kinds[0]]: Math.round(rand(120, 200)), [kinds[1]]: Math.round(rand(40, 90)) };
+  const mult = rewardMult(team);
+  if (mult > 1) for (const k of Object.keys(haul)) haul[k] = Math.round(haul[k] * mult);
   const gs = own(gatherers, team);
   for (const [k, v0] of Object.entries(haul)) {
     let v = v0;
@@ -2971,8 +2976,9 @@ function grantSalvage(team, w, rescue = false) {
   recalcRes();
   if (team === 'p') {
     Object.keys(haul).forEach(bump);
-    const txt = Object.entries(haul).map(([k, v]) => `+${v} ${k}`).join(' · ');
-    toast(rescue ? `Freighter rescued: ${txt}` : `Salvage: ${txt}`);
+    const txt = Object.entries(haul).map(([k, v]) => `+${v} ${RES[k].name}`).join(' · ');
+    const bonus = mult > 1 ? ` · x${mult} for ${lostMods(TEAMS.p)} lost module${lostMods(TEAMS.p) === 1 ? '' : 's'}` : '';
+    toast(rescue ? `Freighter rescued: ${txt}${bonus}` : `Salvage: ${txt}${bonus}`);
     floaters.push({ x: w.x, y: w.y - 90, t: 0, text: txt, c: '#ffe2b0' });
     if (inSight(w.x, w.y, 200)) boom(w.x, w.y, 160, 60, ['#ffe2b0', '#ffd23f', '#ffffff', RES[kinds[0]].ui]);
   }
@@ -3366,9 +3372,25 @@ function updateFreshFields(dt) {
 }
 /* a side that loses every Gatherer and can't afford a new one gets one free rescue Gatherer, once, after a short wait */
 const RESCUE_WAIT = 45;
+/* (v1.02) a player with no Gatherer left (none queued) gets a free one on demand from the Store, every time */
+const freeGathOk = (t = 'p') => { const T = TEAMS[t]; return !!T && T.base.hp > 0 && !T.base.gone && !own(gatherers, t).length && !queued(t, 'gatherer'); };
+function launchFreeGath(t = 'p') {
+  if (!freeGathOk(t)) return false;
+  const T = TEAMS[t], { mp, ang } = launchPoint(T), g = makeGatherer(mp.x, mp.y, ang, t);
+  makeHarvester(g.x, g.y, ang, g);
+  cmdMove(g, mp.x + Math.cos(ang) * 260, mp.y + Math.sin(ang) * 260);
+  T.freeNoted = false;
+  if (t === 'p') { toast('Free Gatherer launched'); SFX.play('build'); }
+  return true;
+}
 function updateRescue(dt) {
   for (const t of Object.keys(TEAMS)) {
-    const T = TEAMS[t]; if (T.rescued || T.base.hp <= 0 || T.base.gone) continue;
+    const T = TEAMS[t];
+    if (humanSide(t)) {                                   // people take theirs from the Store when they want it
+      if (t === 'p' && freeGathOk('p') && !T.freeNoted) { T.freeNoted = true; setTimeout(() => { if (freeGathOk('p')) toast('All Gatherers lost · a free one is waiting in the command center'); }, 4500); }
+      continue;
+    }
+    if (T.rescued || T.base.hp <= 0 || T.base.gone) continue;
     if (own(gatherers, t).length || queued(t, 'gatherer') || canAfford(price('gatherer', t), t)) { T.noGathT = 0; continue; }
     T.noGathT = (T.noGathT || 0) + dt;
     if (T.noGathT < RESCUE_WAIT) continue;
@@ -3564,7 +3586,7 @@ function orbitRadius(c) {
 const knows = (team, a) => team === 'p' ? a.seen : a['k_' + team];   // each computer player only knows what its own ships have seen
 /* Automation: each Gatherer has its own target resource (metal / water / crystal), switched by its circle toggle */
 const AUTO_RES = ['metal', 'water', 'crystal'];
-const autoResOf = g => g.autoRes || (g.task ? g.task.type : 'metal');
+const autoResOf = g => g.autoRes || (g.task ? g.task.type : null);   // (v1.02) no target until you toggle, order or double-tap one
 function radarPick(h) {
   const g = h.home, ox = g.x, oy = g.y, only = humanSide(g.team || 'p') ? autoResOf(g) : null;
   let best = null, bd = RADAR_RANGE;
@@ -3585,7 +3607,7 @@ function harvWork(h) {
     }
     return best;
   }
-  if (TM(h).upgrades.radar && g.state === 'idle') return radarPick(h);
+  if ((humanSide(g.team || 'p') ? g.autoRes : true) && g.state === 'idle') return radarPick(h);
   return null;
 }
 function orderSound(gs, ds, ss, fs) {             // (v94) each kind answers an order in its own voice
@@ -3996,7 +4018,7 @@ function jumpSelected() {
 function abilitySelected() {
   if (own(fighters).some(f => f.sel && f.cls === 'bomber')) return boostSelected();
   const sc = own(scouts).find(s => s.sel);
-  if (!sc) { const gs = own(gatherers).filter(g => g.sel); if (gs.length && !gs.filter(raiseShield).length) toast('Shield recharging'); return; }
+  if (!sc) return;
   if (!findResource(sc) && sc.findCd > 0) toast('Scan recharging');
 }
 function boostSelected() {
@@ -4080,7 +4102,6 @@ function damage(u, amt, from) {
     if (u.team !== 'p' && from && (from.team || 'p') === 'p' && time - (u.shieldWarn || -99) > 15) { u.shieldWarn = time; toast('Generator shielded · destroy every module first'); }
     return;
   }
-  if (u.kind === 'gatherer' && u.shieldT > 0) { u.hitBy = from; u.hitAt = time; u.shieldHit = time; return; }   // the bubble stops everything
   if (from && from.pirate) amt *= pirK().dmg * (PIRATE_CLS_K[from.cls] || PIRATE_CLS_K.fighter).dmg;                                       // rusty pirate guns
   if (from && !from.pirate && TEAMS[from.team || 'p'] && (TEAMS[from.team || 'p'].overUntil ?? -1) > time) amt *= OVERCHARGE.mult;   // Overcharge item
   u.hp -= amt; u.hitBy = from; u.hitAt = time;
@@ -4988,7 +5009,7 @@ function updateScout(sc, dt) {
   if (sc.jumpCd > 0) sc.jumpCd = Math.max(0, sc.jumpCd - dt);
   if (!humanSide(sc.team || 'p') && !sc.jumpCd && time - (sc.hitAt ?? -99) < 0.3 && sc.hp > 0) jumpHome(sc);   // the computer's scout bails out when shot
   if (sc.state === 'salvage' && (!sc.wreck || sc.wreck.salvaged || (sc.wreck.state && !sos.includes(sc.wreck)))) { sc.state = 'idle'; sc.wreck = null; }
-  if (sc.state === 'salvage') {                       // circle the wreck; 30s close by strips it
+  if (sc.state === 'salvage') {                       // circle the wreck; 15s close by strips it
     const w = sc.wreck, R = 210, phi = Math.atan2(sc.y - w.y, sc.x - w.x), dd = Math.hypot(sc.x - w.x, sc.y - w.y);
     const a = phi + (dd < R + 80 ? 0.35 : 0.08);
     steer(sc, w.x + Math.cos(a) * R, w.y + Math.sin(a) * R, dt, 0, SCOUT.speed * (dd > R + 200 ? 1 : 0.5), TURN, 220);
@@ -5058,11 +5079,14 @@ function fieldOf(g, k) {
   return best;
 }
 function autoGather(g, dt) {
-  if (!humanSide(g.team || 'p') || !TM(g).upgrades.radar) return;
+  if (!humanSide(g.team || 'p')) return;               // (v1.02) the resource toggle is built in: no Automation upgrade
   g.autoT = (g.autoT ?? 2) - dt;
   if (g.autoT > 0) return;
   g.autoT = 2;
-  const k = g.autoRes = autoResOf(g), idle = !g.task && g.state === 'idle';
+  const k = autoResOf(g), idle = !g.task && g.state === 'idle';
+  if (!k) return;                                       // no target picked yet: it waits for you
+  g.autoRes = k;
+  if (!g.task && (g.state === 'move' || (g.idleFor || 0) < 0)) { if (g.state !== 'move') g.idleFor += 2; return; }   // you moved it: it holds there 30s before going back to work
   g.idleFor = idle ? (g.idleFor || 0) + 2 : 0;
   if (g.task && g.task.type === k && g.task.list.length) { g.noField = null; return; }   // already on a field of its resource
   if (g.task && g.task.type !== k && !g.auto && !g.switched) return;                       // a field you picked by hand: leave it
@@ -5074,7 +5098,7 @@ function autoGather(g, dt) {
   if (c !== g.task) {
     g.task = c; g.state = 'toField'; g.auto = true; g.idleFor = 0; g.noField = null;
     for (const h of harvesters) if (h.home === g) h.idleT = 1;
-    floaters.push({ x: g.x, y: g.y - 90, t: 0, text: `Auto: mining ${RES[k].name.toLowerCase()}`, c: RES[k].ui, small: true });
+    floaters.push({ x: g.x, y: g.y - 90, t: 0, text: `Heading to ${RES[k].name.toLowerCase()} field`, c: RES[k].ui, small: true });
   }
   g.switched = false;
 }
@@ -5094,33 +5118,8 @@ function detour(g, tx, ty) {
   return { x: B.x + Math.cos(a) * R, y: B.y + Math.sin(a) * R, d: true };
 }
 const nearEnemyBase = (team, x, y) => knownFoeBases(team).some(B => Math.hypot(x - B.x, y - B.y) < DANGER_R);
-function raiseShield(g) {
-  if (g.shieldCd > 0) return false;
-  g.shieldT = GSHIELD.t; g.shieldCd = GSHIELD.cd;
-  if (seenByYou(g, 120)) SFX.play('shield', g.x, g.y);
-  if (seenByYou(g, 120)) { flashes.push({ x: g.x, y: g.y, t: 0, c: '#8fe4ff', r: 110 });
-    for (let k = 0; k < 40; k++) { const a = k / 40 * TAU, v = rand(140, 260);
-      addP({ kind: 'streak', x: g.x + Math.cos(a) * 60, y: g.y + Math.sin(a) * 40, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.88, life: rand(0.3, 0.55), max: 0.55, c: ['#ffffff', '#8fe4ff', '#6fd3ff'][k % 3], s: 2 }); } }
-  if ((g.team || 'p') === 'p') toast('Gatherer shield up');
-  return true;
-}
-function drawShields(t) {
-  for (const g of gatherers) {
-    if (!(g.shieldT > 0) || !seenByYou(g)) continue;
-    const fade = Math.min(1, g.shieldT / 0.6, (GSHIELD.t - g.shieldT) / 0.2 + 0.2), hit = Math.max(0, 1 - (time - (g.shieldHit ?? -99)) / 0.25);
-    ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.ang); ctx.globalCompositeOperation = 'lighter';
-    ctx.beginPath(); ctx.ellipse(0, 0, 132, 74, 0, 0, TAU);
-    ctx.fillStyle = `rgba(110,210,255,${(0.07 + 0.12 * hit) * fade})`; ctx.fill();
-    ctx.strokeStyle = `rgba(160,235,255,${(0.55 + 0.4 * hit) * fade})`; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = `rgba(230,250,255,${0.8 * fade})`;
-    for (let k = 0; k < 22; k++) { const a = k / 22 * TAU + t * 0.6; ctx.fillRect(Math.cos(a) * 132 - 1.5, Math.sin(a) * 74 - 1.5, 3, 3); }
-    ctx.restore();
-  }
-}
+/* (v1.02, hamilton) the Gatherer shield ability was removed */
 function updateGatherer(g, dt) {
-  if (g.shieldT > 0) g.shieldT = Math.max(0, g.shieldT - dt);
-  if (g.shieldCd > 0) g.shieldCd = Math.max(0, g.shieldCd - dt);
-  if (!humanSide(g.team || 'p') && !g.shieldCd && time - (g.hitAt ?? -99) < 0.5 && g.hp < g.maxHp * 0.7) raiseShield(g);
   autoGather(g, dt);
   if (g.task && !g.task.list.length) {                 // field used up: stop and call the crew home
     if ((g.team || 'p') === 'p') floaters.push({ x: g.x, y: g.y - 90, t: 0, text: `${RES[g.task.type].name} field depleted`, c: '#ffd0a0' });
@@ -5144,9 +5143,14 @@ function bump(type) {
   const el = resEls[type]; setRes(type);
   el.classList.add('bump'); setTimeout(() => el.classList.remove('bump'), 180);
 }
+const capWarned = {};
 function setRes(type) {
+  const cap = storageCap(), full = resources[type] >= cap;
   resEls[type].textContent = resources[type];
-  resEls[type].classList.toggle('full', resources[type] >= storageCap());
+  resEls[type].classList.toggle('full', full);
+  // (v1.02) a capped resource turns red, and the top text says so once until it drops back down
+  if (full && !capWarned[type] && document.getElementById('title').hidden) { capWarned[type] = true; toast(`${RES[type].name} storage full (${cap}) · spend it or build a Gatherer for more room`); }
+  else if (resources[type] < cap - 20) capWarned[type] = false;
 }
 const canAfford = (c, team = 'p') => Object.entries(c).every(([k, v]) => TEAMS[team].resources[k] >= v);
 function recalcRes() {
@@ -5201,7 +5205,7 @@ let treeSel = 'engines';
 function harvStatus(h) {
   const tn = h.target ? RES[h.target.type].name.toLowerCase() : '';
   return {
-    idle: upgrades.radar ? 'Idle · automation looking for asteroids' : 'Idle. Click an asteroid to harvest or anywhere to move.',
+    idle: 'Idle. Click an asteroid to harvest or anywhere to move.',
     move: 'Moving',
     toAst: `Flying to ${tn} asteroid`,
     mine: `Crushing ${tn} · rock ${Math.ceil(h.target ? h.target.amt : 0)}/${ROCK_AMOUNT}`,
@@ -5257,7 +5261,7 @@ function renderPanel() {
     if (st) st.textContent =
       g.task ? (g.state === 'orbit' ? `Orbiting ${field}` : `Flying to ${field} · ${Math.round(Math.hypot(g.task.x - g.x, g.task.y - g.y))}m`)
       : g.state === 'move' ? `Moving · ${Math.round(Math.hypot(g.dest.x - g.x, g.dest.y - g.y))}m to go`
-      : upgrades.radar ? 'Holding · automation mining nearby' : 'Holding position';
+      : autoResOf(g) ? `Holding · looking for ${RES[autoResOf(g)].name.toLowerCase()}` : 'Holding · tap the toggle or a field to mine';
     const crewEl = panelEl.querySelector('[data-live=crew]');
     if (crewEl) crewEl.textContent = `Hull ${Math.ceil(g.hp)}/${g.maxHp} · harvesters ${crew.length}/${harvPer()}, ${docked} docked`;
     if (cg) cg.textContent = `Cargo ${g.cargo.metal} ember · ${g.cargo.water} frost · ${g.cargo.crystal} ether (max ${STORE_PER_GATHERER} each)`;
@@ -5295,8 +5299,8 @@ function renderPanel() {
   }
 }
 
-const autoBtn = g => { const k = autoResOf(g), R = RES[k];
-  return `<button class="autobtn" data-act="automode" type="button" style="--rc:${R.ui}" aria-label="Automation target: ${R.name}. Tap to switch" title="Auto-mines ${R.name.toLowerCase()} (tap to switch)"><i></i><b>${R.name}</b></button>`; };
+const autoBtn = g => { const k = autoResOf(g), R = k ? RES[k] : { name: 'Pick', ui: '#9aa3b5' };
+  return `<button class="autobtn" data-act="automode" type="button" style="--rc:${R.ui}" aria-label="Mining target: ${R.name}. Tap to switch" title="${k ? 'Mines ' + R.name.toLowerCase() + ' (tap to switch)' : 'Tap to pick the resource this Gatherer mines'}"><i></i><b>${R.name}</b></button>`; };
 const tgtPill = g => { if (!g.task) return ''; const R = RES[g.task.type];   // before Automation: the same pill, just showing what it's mining
   return `<span class="autobtn static" style="--rc:${R.ui}" title="Mining ${R.name.toLowerCase()}"><i></i><b>${R.name}</b></span>`; };
 function infoHtml(m) {
@@ -5329,11 +5333,11 @@ function infoHtml(m) {
       <div class="p-meta">Fast · long sight · cloaked unless the enemy has Radar · hull ${SHULL[0]}</div>`;
   if (m.kind === 'mixed') return head(`${m.n} SHIPS`) + `<div class="p-sub">${[[m.gs.length, 'Gatherer'], [m.fs.length, 'Attack ship'], [m.ds.length, 'Security Drone'], [m.ss.length, 'Scout']]
     .filter(([n]) => n).map(([n, w]) => `${n} ${w}${n === 1 ? '' : 's'}`).join(' · ')}</div>`;
-  if (m.kind === 'gatherer') return head(m.n > 1 ? m.n + ' GATHERERS' : 'GATHERER', upgrades.radar ? autoBtn(m.g) : tgtPill(m.g)) + `
+  if (m.kind === 'gatherer') return head(m.n > 1 ? m.n + ' GATHERERS' : 'GATHERER', autoBtn(m.g)) + `
       <div class="p-sub" data-live="status"></div>
       <div class="p-meta" data-live="crew"></div>
       <div class="p-meta" data-live="cargo"></div>
-      <div class="p-meta">Engines ${tierDots()}${upgrades.radar ? ' · Auto: ' + RES[autoResOf(m.g)].name.toLowerCase() : ''} · Shield (B)</div>`;
+      <div class="p-meta">Engines ${tierDots()}${autoResOf(m.g) ? ' · Target: ' + RES[autoResOf(m.g)].name.toLowerCase() : ''}</div>`;
   return '';
 }
 
@@ -5397,7 +5401,6 @@ const TALENTS = {
     { id: 'engines', name: 'Engines', items: ['eng1', 'eng2', 'eng3'], art: 'speed', r: 0, c: 0 },
     { id: 'cargo', name: 'Cargo Pods', items: ['cargo1', 'cargo2'], art: 'harvester', r: 0, c: 1 },
     { id: 'crew', name: 'Crew Quarters', items: ['crew1', 'crew2'], art: 'crew', r: 0, c: 2 },
-    { id: 'auto', name: 'Automation', items: ['radar'], art: 'auto', r: 1, c: 1 },
   ],
   combat: [
     { id: 'fgun', name: 'Fighter Guns', items: ['fgun2', 'fgun3'], art: 'fgun', r: 0, c: 0 },
@@ -5494,7 +5497,9 @@ function hangarTiles(tab) {
   {
     const full = queued('p') >= MAX_QUEUE, QF = `Queue full · ${MAX_QUEUE} at most`;
     const sh = shortBy(price('gatherer'));
-    tiles += tile({ act: 'build-gath', name: 'Gatherer' + qIcon('gath'), art: ART.gatherer, cost: costHtml(price('gatherer')),
+    if (freeGathOk('p')) tiles += tile({ act: 'buy-freegath', name: 'Gatherer' + qIcon('gath'), art: ART.gatherer, cost: '<span class="c-free">FREE</span>',
+      note: 'All yours were lost · launches now', ok: true });
+    else tiles += tile({ act: 'build-gath', name: 'Gatherer' + qIcon('gath'), art: ART.gatherer, cost: costHtml(price('gatherer')),
       note: kindCapped('gatherer') ? `${MAX_GATH} Gatherers at most` : full ? QF : !unitRoom('gatherer') ? `At unit cap · waits in the queue` : `${BUILD_TIME.gatherer}s · comes with 1 harvester · +${STORE_PER_GATHERER} storage`, ok: !sh && !full && !kindCapped('gatherer') });
     { const sh = shortBy(price('harvester')), g = harvRoom('p');
       tiles += tile({ act: 'build-harv', name: 'Harvester', art: ART.harvester, cost: costHtml(price('harvester')),
@@ -5541,9 +5546,9 @@ function panelAct(act) {                               // what a menu button doe
   if (act === 'toggle-up') panelView = panelView === 'upgrades' ? 'info' : 'upgrades';
   if (act === 'deselect') { clearSel(); closeFtog(); }
   if (act === 'automode') {
-    const gs = own(gatherers).filter(g => g.sel), nx = AUTO_RES[(AUTO_RES.indexOf(gs[0] ? autoResOf(gs[0]) : 'metal') + 1) % 3];
-    for (const g of gs) { g.autoRes = nx; g.switched = true; g.autoT = 0; g.noField = null; }
-    toast(`Auto-mining ${RES[nx].name.toLowerCase()}`);
+    const gs = own(gatherers).filter(g => g.sel), cur = gs[0] ? autoResOf(gs[0]) : null, nx = AUTO_RES[(AUTO_RES.indexOf(cur) + 1) % 3];   // none -> metal -> water -> crystal -> metal
+    for (const g of gs) { g.autoRes = nx; g.switched = true; g.autoT = 0; g.noField = null; g.idleFor = 0; }
+    toast(`Mining ${RES[nx].name.toLowerCase()}`);
   }
   const qOk = cls => selBase && queued('p') < MAX_QUEUE && !kindCapped(cls) && canAfford(price(cls));
   const qAdd = cls => { pay(price(cls)); enqueue('p', cls); toast(unitsUsed() > unitCap() ? `${qName(cls)} queued · waits for room under the unit cap` : `${qName(cls)} queued · ${queueOf('p').reduce((n, o) => n + o.total - o.t, 0).toFixed(0)}s until it launches`); };
@@ -5614,8 +5619,7 @@ function updateHud() {
   document.body.classList.toggle('sheet', !upgEl.hidden && !panelEl.hidden);
   const bsel = own(fighters).filter(f => f.sel && f.cls === 'bomber'), abil = $('abil');
   const ssel = bsel.length ? null : own(scouts).find(s => s.sel);
-  const gsel = bsel.length || ssel ? [] : own(gatherers).filter(g => g.sel);
-  abil.hidden = (!bsel.length && !ssel && !gsel.length) || !menuEl.hidden;
+  abil.hidden = (!bsel.length && !ssel) || !menuEl.hidden;
   const abil2 = $('abil2'); abil2.hidden = !ssel || !menuEl.hidden;
   document.body.classList.toggle('abon', !abil.hidden || !abil2.hidden);
   syncFtog(); renderInv();
@@ -5638,12 +5642,7 @@ function updateHud() {
     $('abFill').style.transform = `scaleX(${cd ? clamp(1 - cd / FIND_CD, 0, 1) : 1})`;
     if (abil.dataset.k !== 'find') { abil.dataset.k = 'find'; $('abIco').innerHTML = '<circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10 10 15.3 4.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'; abil.setAttribute('aria-label', 'Scout: find an undiscovered field'); abil.title = 'Find a new field (B)'; }
 
-  } else if (gsel.length) {
-    const on = gsel.some(g => g.shieldT > 0), ready = gsel.some(g => !g.shieldCd), cd = Math.min(...gsel.map(g => g.shieldCd || 0));
-    abil.classList.toggle('on', on); abil.setAttribute('aria-disabled', on || ready ? 'false' : 'true');
-    $('abLbl').textContent = on ? 'SHIELD UP' : ready ? 'SHIELD' : `SHIELD ${Math.ceil(cd)}s`;
-    $('abFill').style.transform = `scaleX(${ready ? 1 : clamp(1 - cd / GSHIELD.cd, 0, 1)})`;
-    if (abil.dataset.k !== 'shield') { abil.dataset.k = 'shield'; $('abIco').innerHTML = '<path d="M10 2.5 16 5v5c0 4-2.7 6.4-6 7.5C6.7 16.4 4 14 4 10V5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 10.5l2 2 4-4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'; abil.setAttribute('aria-label', 'Gatherer shield'); abil.title = 'Shield (B)'; }
+
   }
   const nf = own(fighters).length;
   $('qn-f').textContent = nf; $('qn-f').hidden = !nf;
@@ -5938,7 +5937,6 @@ function aiSpend() {
     if (nf >= 3 && research('combat')) return;
   }
   if (gs.length + queued(AI, 'gatherer') < 3 && room('gatherer') && ca(price('gatherer', AI)) && econ('gatherer')) return;
-  if (buyNode(AI, 'radar')) return;
   { const nd = own(drones, AI).length + queued(AI, 'drone');
     if (nd < gs.length * MAX_GUARDS && nd < gs.length + 1 && room('drone') && ca(price('drone', AI)) && econ('drone')) return; }
   if (nf && research('combat')) return;
@@ -7056,7 +7054,6 @@ function frame(now) {
   };
   for (const g of gatherers) ghostly(g, () => drawGatherer(g, time));
   for (const g of own(gatherers)) if (g.warpAt == null) drawGathTags(g);
-  drawShields(time);
   drawFx();
   for (const h of harvesters) ghostly(h, () => drawHarvester(h, time));
   for (const d of drones) ghostly(d, () => drawDrone(d, time));
@@ -7667,7 +7664,7 @@ function syncPeers() {
     }, 3000);
   }
 }
-window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen, SFX, raiseShield, findResource, guideGo, openBigMap };
+window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen, SFX, findResource, guideGo, openBigMap, destroyGatherer, grantSalvage: (...a) => grantSalvage(...a), rewardMult, freeGathOk, panelAct, autoResOf };
 })();
 </script>
 
