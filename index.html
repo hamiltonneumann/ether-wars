@@ -433,7 +433,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
 .t-in{font:600 16px var(--display);letter-spacing:.06em;color:#e8f6ff;background:rgba(6,18,54,.55);border:1.5px solid var(--holo-dim);border-radius:12px;padding:10px 12px;outline:none;width:100%;box-sizing:border-box;min-width:0}
 .t-in:focus{border-color:var(--holo)}
 .t-in::placeholder{color:rgba(191,230,255,.45)}
-.t-ver{font:11px var(--mono);color:var(--holo-dim);opacity:.7;margin-top:6px}
+.t-ver{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font:12px var(--mono);color:var(--holo-dim);opacity:.8;letter-spacing:.06em;pointer-events:none}
 .t-err{min-height:18px;font:12px/1.4 var(--mono);color:#ffb0a0;text-align:left}
 .lb-head{display:flex;align-items:center;justify-content:space-between}
 .lb-code{background:none;border:1.5px solid var(--holo-dim);border-radius:10px;color:var(--holo-dim);font:600 11px var(--display);letter-spacing:.2em;text-transform:uppercase;padding:6px 10px}
@@ -581,10 +581,30 @@ button.lb-slot.add span{color:rgba(191,230,255,.75)}
 /* (v99) a game, not a page: no double-tap zoom, no word selection or callouts on iOS (text fields still work) */
 html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* (v1.01) while the station menu is open, the tutorial prompt moves out of its way: in the gap under the centered menu on wide screens, just above the pop-up on phones */
+body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+@media (max-width:640px), (pointer:coarse) and (max-height:640px), (pointer:coarse) and (max-width:900px){
+  body:has(#upg:not([hidden])) #guide{top:auto;bottom:calc(20px + var(--hb) + env(safe-area-inset-bottom,0px) + min(430px,56vh))}
+}
+/* (v1.01) the large map view */
+#bigMap{position:fixed;inset:0;z-index:70;background:rgba(6,2,14,.62);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#bigMap[hidden]{display:none}
+.bm-box{background:rgba(16,8,32,.9);border:1.5px solid var(--holo);border-radius:16px;padding:12px;box-shadow:0 0 22px rgba(111,211,255,.25);width:min(92vw, calc(100vh - 150px), 720px)}
+.bm-head{display:flex;align-items:center;justify-content:space-between;font-family:var(--display);letter-spacing:.14em;font-size:13px;color:var(--holo);margin:0 2px 8px}
+.bm-x{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--holo);background:none;color:var(--holo);font-size:20px;line-height:1;cursor:pointer}
+.bm-cv{position:relative;width:100%;aspect-ratio:1/1;border-radius:10px;background:rgba(48,18,70,.72);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+#bigMapCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bm-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 0;font-size:11.5px;color:var(--dim)}
+.bm-key i{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:0}
+.bm-key i.r{background:linear-gradient(90deg,#ff9f4a 33%,#cfe8ff 33% 66%,#a27bff 66%)}
+.bm-key i.v{border:1px solid rgba(255,255,255,.7);background:none;width:10px}
 </style>
 
 <canvas id="game" tabindex="0" aria-label="Ether Wars map"></canvas>
-<canvas id="mini" aria-label="Mini map: click to move the view"></canvas>
+<canvas id="mini" aria-label="Mini map: tap to open the large map"></canvas>
+<div id="bigMap" hidden role="dialog" aria-label="Map"><div class="bm-box"><div class="bm-head"><span>Map</span><button type="button" class="bm-x" aria-label="Close map">×</button></div>
+  <div class="bm-cv"><canvas id="bigMapCv"></canvas></div>
+  <div class="bm-key"><span><i style="background:var(--bm-you)"></i>Your fleet</span><span><i style="background:#ff6a5a"></i>Rivals</span><span><i style="background:#ffe2b0"></i>Scout</span><span><i class="r"></i>Fields</span><span><i style="background:#8a8f99"></i>Wrecks</span></div></div></div>
 
 <div id="intro" hidden><div class="in-box" id="inLines" aria-live="polite"></div><button id="inSkip" type="button">SKIP</button></div>
 <div class="topbar" aria-live="polite" onclick="if (event.target.closest('.res') && window.__ewTutRes) window.__ewTutRes()">
@@ -640,7 +660,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v100</div></div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div><div class="t-ver" id="tVer">v1.01</div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -726,7 +746,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v100';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.01';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -5946,18 +5966,23 @@ const updateAI = dt => { for (const B of BRAINS) B.update(dt); };
    unexplored space dark, and a frame for what the main view shows. */
 const mini = $('mini'), mctx = mini.getContext('2d');
 const MINI_DOT = { base: '#8fe4ff', gatherer: '#9fd4ff', drone: '#5aa8ff', scout: '#ffe2b0', fighter: '#c6e6ff' };
-function drawMini() {
-  const S = mini.clientWidth; if (!S) return;
+function drawMini() { drawMapOn(mini, mctx, 1); if (!bigMap.hidden) drawMapOn(bigCv, bigCtx, Math.max(1.6, bigCv.clientWidth / 150)); }
+function drawMapOn(cvs, mctx, z) {                     // (v1.01) the same map, drawn small in the corner or large in the map view
+  const S = cvs.clientWidth; if (!S) return;
   const px = Math.round(S * DPR);
-  if (mini.width !== px) { mini.width = mini.height = px; }
+  if (cvs.width !== px) { cvs.width = cvs.height = px; }
   mctx.setTransform(DPR, 0, 0, DPR, 0, 0); mctx.clearRect(0, 0, S, S);
   const k = S / (HALF * 2), mx = x => (x - MC.x + HALF) * k, my = y => (y - MC.y + HALF) * k;
-  mctx.globalAlpha = 0.5; mctx.imageSmoothingEnabled = true; mctx.drawImage(expCv, 0, 0, S, S); mctx.globalAlpha = 1;
+  mctx.globalAlpha = z > 1 ? 0.85 : 0.5; mctx.imageSmoothingEnabled = true; mctx.drawImage(expCv, 0, 0, S, S); mctx.globalAlpha = 1;
+  if (z > 1) {                                         // the large map: a faint 1,000-unit grid
+    mctx.strokeStyle = 'rgba(255,255,255,.06)'; mctx.lineWidth = 1;
+    for (let g = 1; g < 8; g++) { const q = Math.round(g * S / 8) + 0.5; mctx.beginPath(); mctx.moveTo(q, 0); mctx.lineTo(q, S); mctx.moveTo(0, q); mctx.lineTo(S, q); mctx.stroke(); }
+  }
   for (const a of asteroids) {
     if (!a.seen) continue;
-    mctx.fillStyle = RES[a.type].ui; mctx.fillRect(Math.round(mx(a.x)) - 1, Math.round(my(a.y)) - 1, 2, 2);
+    const q = Math.round(2 * Math.min(z, 2)); mctx.fillStyle = RES[a.type].ui; mctx.fillRect(Math.round(mx(a.x) - q / 2), Math.round(my(a.y) - q / 2), q, q);
   }
-  const dot = (x, y, c, sz) => { mctx.fillStyle = c; mctx.fillRect(Math.round(mx(x) - sz / 2), Math.round(my(y) - sz / 2), sz, sz); };
+  const dot = (x, y, c, sz) => { sz = Math.round(sz * Math.min(z, 2.2)); mctx.fillStyle = c; mctx.fillRect(Math.round(mx(x) - sz / 2), Math.round(my(y) - sz / 2), sz, sz); };
   const PC = TEAMS.p.mini;
   dot(base.x, base.y, PC, 6);
   for (const g of own(gatherers)) dot(g.x, g.y, g.sel ? '#7dffb2' : PC, 5);
@@ -5973,22 +5998,31 @@ function drawMini() {
   for (const an of anomalies) if (Math.sin(time * 6) > 0) dot(an.x, an.y, '#d8ccff', 3);
   for (const fp of freshPings) {                       // a new field: an expanding ring for a few seconds
     const ph = (fp.t % 2) / 2; mctx.strokeStyle = fp.c; mctx.globalAlpha = (1 - ph) * Math.min(1, (20 - fp.t) / 4); mctx.lineWidth = 1;
-    mctx.beginPath(); mctx.arc(mx(fp.x), my(fp.y), 3 + ph * 10, 0, TAU); mctx.stroke(); mctx.globalAlpha = 1; }
+    mctx.beginPath(); mctx.arc(mx(fp.x), my(fp.y), (3 + ph * 10) * Math.min(z, 2), 0, TAU); mctx.stroke(); mctx.globalAlpha = 1; }
   for (const o of sos) if (o.state !== 'gone' && Math.sin(time * 5) > 0) dot(o.x, o.y, '#ffd23f', 4);
+  if (z > 1) {                                         // name your station and any rival station you have found
+    mctx.font = `600 ${Math.round(10 + z)}px ${getComputedStyle(document.body).getPropertyValue('--display') || 'sans-serif'}`; mctx.textAlign = 'center';
+    const tag = (x, y, t, c) => { mctx.fillStyle = 'rgba(10,4,20,.7)'; const w = mctx.measureText(t).width + 8; mctx.fillRect(mx(x) - w / 2, my(y) - 26 - z * 2, w, 14 + z); mctx.fillStyle = c; mctx.fillText(t, mx(x), my(y) - 15 - z * 2 + z / 2); };
+    if (!base.gone) tag(base.x, base.y, 'YOU', PC);
+    for (const t of aiTeams()) { const T = TEAMS[t]; if (T.base.seen && !T.base.gone) tag(T.base.x, T.base.y, (T.player && T.player.name || 'RIVAL').toUpperCase(), T.mini); }
+  }
   const vw = W / cam.z * k, vh = H / cam.z * k;
   mctx.strokeStyle = 'rgba(255,255,255,.55)'; mctx.lineWidth = 1;
   mctx.strokeRect(Math.round(mx(cam.x) - vw / 2) + 0.5, Math.round(my(cam.y) - vh / 2) + 0.5, vw, vh);
 }
-let miniDrag = null;
-function miniJump(e) {
-  camFollow = null; stopCam();
-  const r = mini.getBoundingClientRect();
-  cam.x = MC.x + ((e.clientX - r.left) / r.width) * HALF * 2 - HALF; cam.y = MC.y + ((e.clientY - r.top) / r.height) * HALF * 2 - HALF; clampCam();
-}
-mini.addEventListener('pointerdown', e => { e.preventDefault(); miniDrag = e.pointerId; mini.setPointerCapture(e.pointerId); miniJump(e); });
-mini.addEventListener('pointermove', e => { if (miniDrag === e.pointerId) miniJump(e); });
-mini.addEventListener('pointerup', () => { miniDrag = null; });
-mini.addEventListener('pointercancel', () => { miniDrag = null; });
+/* (v1.01, hamilton) tapping the mini map no longer moves the camera: it opens a large map to look at. Tap anywhere or X closes it. */
+const bigMap = $('bigMap'), bigCv = $('bigMapCv'), bigCtx = bigCv.getContext('2d');
+function openBigMap(v = bigMap.hidden) { bigMap.hidden = !v; bigMap.style.setProperty('--bm-you', TEAMS.p.mini); if (v) drawMini(); SFX.play('click'); }
+mini.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+mini.addEventListener('click', e => { e.stopPropagation(); openBigMap(true); });
+// v1.01: any tap on the big map or around it closes it, on pointerup so iOS always gets it.
+let bmDown = false;
+bigMap.addEventListener('pointerdown', e => { e.stopPropagation(); bmDown = true; });
+bigMap.addEventListener('pointerup', e => { e.stopPropagation(); if (bmDown && !bigMap.hidden) openBigMap(false); bmDown = false; });
+bigMap.addEventListener('pointercancel', () => { bmDown = false; });
+bigMap.addEventListener('click', e => e.stopPropagation());
+addEventListener('keydown', () => { if (!bigMap.hidden) openBigMap(false); }, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden && !bigMap.hidden) bigMap.hidden = true; });
 
 /* ---------- Input ---------- */
 const keys = new Set();
@@ -7633,7 +7667,7 @@ function syncPeers() {
     }, 3000);
   }
 }
-window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen, SFX, raiseShield, findResource };
+window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen, SFX, raiseShield, findResource, guideGo, openBigMap };
 })();
 </script>
 
