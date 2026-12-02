@@ -1,7 +1,7 @@
 {
   "name": "Ether Wars",
   "short_name": "Ether Wars",
-  "description": "Mine the void. Hold the station. Break theirs.",
+  "description": "Mine the void. Hold the station.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

@@ -639,8 +639,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   <canvas id="titleSky" aria-hidden="true"></canvas>
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
-    <p class="t-tag">Mine the void. Hold the station. Break theirs.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v99</div></div>
+    <p class="t-tag">Mine the void. Hold the station.</p>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button><div class="t-ver" id="tVer">v100</div></div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -726,7 +726,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v99';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v100';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
