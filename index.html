@@ -824,6 +824,24 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
 body:has(#tut:not([hidden])) #guide{visibility:hidden}   /* (v1.13) a card's own button moves the walkthrough on */
 #guide #gTxt{min-width:0}#guide .g-n,#guide button{flex:none}
 @media (max-width:640px){#guide{white-space:normal}#guide #gTxt{flex:1;line-height:1.2}}   /* (v1.13) long steps wrap, so Skip stays on screen */
+/* (v1.14) cloud save box in the profile */
+.cm-out{justify-self:end;padding:0 14px}
+.ac-box{border:1.5px solid rgba(111,211,255,.45);border-radius:12px;padding:10px 12px;background:rgba(6,18,54,.55);display:flex;flex-direction:column;gap:8px}
+.ac-box.on{border-color:rgba(125,255,176,.55)}
+.ac-row{display:flex;align-items:center;gap:10px}
+.ac-cloud{width:30px;height:30px;flex:none;display:grid;place-items:center;color:var(--holo)}.ac-box.on .ac-cloud{color:#7dffb0}
+.ac-cloud svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.ac-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.ac-txt b{font:700 14px var(--display);color:#fff2d6;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-txt span{font:11px var(--mono);color:var(--holo-dim)}
+.ac-form{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ac-form input{min-width:0;box-sizing:border-box;height:40px;padding:0 10px;border-radius:9px;border:1.5px solid var(--holo-dim);background:rgba(3,8,26,.8);color:#fff;font:16px var(--display)}
+.ac-form input:focus{outline:none;border-color:var(--holo)}
+.ac-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ac-btn{height:36px;padding:0 14px;border-radius:9px;border:1.5px solid var(--holo);background:var(--holo);color:#06122f;font:700 12px var(--display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.ac-btn.ghost{background:none;color:var(--holo)}.ac-btn:disabled{opacity:.5;cursor:default}
+.ac-btn:focus-visible{outline:2px solid #ffc98a;outline-offset:2px}
+.ac-msg{margin:0;font:12px var(--mono);color:#7dffb0;min-height:0}.ac-msg:empty{display:none}.ac-msg.err{color:#ff8a8a}
+.ac-fine{margin:0;font:10.5px/1.4 var(--display);color:rgba(207,232,255,.55)}
 html.autogo body::after{content:'';position:fixed;inset:0;background:#000;z-index:119;pointer-events:none}   /* (v1.13) a Launch that reloads into the other map size stays black until the intro starts */
 </style>
 <script>try { if (sessionStorage.getItem('ew-go')) document.documentElement.classList.add('autogo'); } catch (e) {}</script>
@@ -916,7 +934,7 @@ html.autogo body::after{content:'';position:fixed;inset:0;background:#000;z-inde
       <button class="t-btn primary" id="lbReady" type="button" aria-pressed="false">Ready</button>
       <button class="t-back" id="lbLeave" type="button">Leave lobby</button>
     </div>
-    <div class="t-step" id="tCmd" hidden><div class="cm-top"><button class="cm-back" id="tCmdBack" type="button" aria-label="Back to main menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Back</button><span>Profile</span></div><div class="cm-body" id="tCmdBody"></div></div>
+    <div class="t-step" id="tCmd" hidden><div class="cm-top"><button class="cm-back" id="tCmdBack" type="button" aria-label="Back to main menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Back</button><span>Profile</span><button class="cm-back cm-out" id="tCmdOut" type="button" hidden>Sign out</button></div><div class="cm-body" id="tCmdBody"></div></div>
     <div class="t-step" id="tSetup" hidden>
       <div class="t-lbl">Faction</div>
       <div class="t-facs" id="tFacs" role="radiogroup" aria-label="Faction"></div>
@@ -988,7 +1006,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.13';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.14';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -6748,7 +6766,7 @@ const profDefault = () => ({ v: 1, xp: 0, games: 0, wins: 0, losses: 0, best: {}
 let prof = profDefault();
 try { const v = JSON.parse(localStorage.getItem(PROF_KEY) || 'null');
   if (v && v.v === 1) prof = Object.assign(profDefault(), v, { best: v.best || {}, medals: v.medals || {}, eq: Object.assign({ trail: 'team', boom: 'classic' }, v.eq || {}), facWins: v.facWins || {} }); } catch (e) {}
-const profSave = () => { try { localStorage.setItem(PROF_KEY, JSON.stringify(prof)); } catch (e) {} };
+const profSave = () => { if (typeof cloudDirty === 'function') cloudDirty(); try { localStorage.setItem(PROF_KEY, JSON.stringify(prof)); } catch (e) {} };
 const profRank = () => rankOf(prof.xp);
 /* the next thing a rank unlocks, for the title screen */
 function nextUnlock(r = profRank()) {
@@ -6771,7 +6789,7 @@ function award(id) {
 }
 function medalEvent(type, d) {
   if (!M.on || M.done || SYNC.capture) return;
-  if (type === 'item') { M.items.add(d); if (M.items.size >= Object.keys(ITEMS).length) award('items5'); }
+  if (type === 'item') { M.itemsN = (M.itemsN || 0) + 1; M.items.add(d); if (M.items.size >= Object.keys(ITEMS).length) award('items5'); }
   else if (type === 'geode') { if (d === 'p') award('geode'); }
   else if (type === 'salvage') { if (d.team === 'p' && d.tier === 2) award('legendary'); }
   else if (type === 'rescue') { if (d === 'p' && ++M.rescues >= 3) award('rescue3'); }
@@ -6899,7 +6917,9 @@ function matchEnd(win) {
   for (const T of Object.values(TRAILS)) if (T.rank > R.oldRank && T.rank <= R.newRank) R.unlocks.push(`${T.name} trail`);
   for (const Bm of Object.values(BOOMS)) if (Bm.rank > R.oldRank && Bm.rank <= R.newRank) R.unlocks.push(`${Bm.name} explosions`);
   R.medals = M.medals.slice(); R.mvp = M.mvp; R.hist = M.hist.slice(); R.cols = M.cols;
+  prof.life = prof.life || { kills: 0, mined: 0 }; prof.life.kills += Math.round(st.kills || 0); prof.life.mined += Math.round(st.mined || 0); prof.last = Date.now();
   profSave();
+  try { cloudMatch(win, R, st, tIdx, fac); if (acct && acct.token) { clearTimeout(cloud.t); cloudPush(); } } catch (e) {}       // (v1.14) one row on the stats sheet, and the profile right away
   return R;
 }
 /* ---------- the victory / defeat screen ---------- */
@@ -7093,6 +7113,7 @@ function renderCmd() {
   $('tCmdBody').innerHTML = `
     <div class="np np-big">${plateHtml(true)}</div>
     <div class="cm-stats"><div><b>${prof.games}</b><span>Games</span></div><div><b>${prof.wins}</b><span>Wins</span></div><div><b>${B.fast ? clockText(B.fast) : '–'}</b><span>Best time</span></div><div><b>${B.kills ?? '–'}</b><span>Most kills</span></div><div><b>${got}</b><span>Medals</span></div></div>
+    ${cloudBox()}
     <div class="cm-tabs" role="tablist">${[['trail', 'Trail'], ['boom', 'Explosions'], ['banner', 'Banners']].map(([k, n]) => `<button type="button" role="tab" class="cm-tab${cmdTab === k ? ' on' : ''}" data-tab="${k}" aria-selected="${cmdTab === k}">${n}${tabNew(k) && cmdTab !== k ? '<i class="nw-dot"></i>' : ''}</button>`).join('')}</div>
     <div class="cm-pane">${body}</div>`;
 }
@@ -7118,6 +7139,107 @@ $('tCmdBody').addEventListener('click', e => {
   const nx = $('tCmdBody').querySelector('.nw'); if (nx) nx.classList.add('pulse');
 });
 setTimeout(cmdLine, 0);
+
+/* ---------- (v1.14) Cloud save: accounts and match stats in hamilton's Google Sheet (Apps Script web app) ----------
+   Signed in, the profile lives in the sheet (Players tab) and this device keeps a copy for offline play.
+   On open we load it: if the sheet changed since our last sync (another device, or a hand edit), the sheet wins;
+   otherwise unsaved local progress goes up. Every finished match adds a row to the Matches tab, guests included. */
+const CLOUD_URL = (() => { try { const q = new URLSearchParams(location.search).get('cloud'); if (q) return q; } catch (e) {} return 'https://script.google.com/macros/s/AKfycbxVwHXEyrfy_3nol7gsT-j_JIAGhOoTG647GdJTS_v7sYUzp2bI3MLCpAD4CwzmC6X0/exec'; })();
+const ACCT_KEY = 'ew-acct';
+let acct = (() => { try { return JSON.parse(localStorage.getItem(ACCT_KEY) || 'null'); } catch (e) { return null; } })();
+const acctSave = () => { try { if (acct) localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); else localStorage.removeItem(ACCT_KEY); } catch (e) {} };
+const cloud = { busy: false, msg: '', err: false, t: null, last: 0 };
+async function cloudCall(q) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(() => ctl && ctl.abort(), 15000);
+  try { const r = await fetch(CLOUD_URL, { method: 'POST', body: JSON.stringify(q), signal: ctl && ctl.signal, redirect: 'follow' }); return await r.json(); }
+  catch (e) { return { ok: false, err: 'Could not reach the cloud save', net: true }; }
+  finally { clearTimeout(to); }
+}
+function profFrom(v) {                                      // a profile that came back from the sheet, filled out like a local one
+  const p = Object.assign(profDefault(), v || {}, { best: (v && v.best) || {}, medals: (v && v.medals) || {}, facWins: (v && v.facWins) || {} });
+  p.eq = Object.assign({ trail: 'team', boom: 'classic', banner: 'standard' }, (v && v.eq) || {});
+  if (!BANNER_BY[p.eq.banner]) p.eq.banner = 'standard'; if (!TRAILS[p.eq.trail]) p.eq.trail = 'team'; if (!BOOMS[p.eq.boom]) p.eq.boom = 'classic';
+  p.seen = (v && v.seen) || {}; delete p.dirty; return p;
+}
+const cloudOut = () => { const o = Object.assign({}, prof); delete o.dirty; return o; };
+function cloudDirty() {
+  if (!CLOUD_URL || !acct || !acct.token) return;
+  prof.dirty = true; clearTimeout(cloud.t); cloud.t = setTimeout(cloudPush, 4000);
+}
+async function cloudPush() {
+  if (!CLOUD_URL || !acct || !acct.token || cloud.busy) return;
+  cloud.busy = true; const r = await cloudCall({ op: 'save', user: acct.user, token: acct.token, prof: cloudOut() }); cloud.busy = false;
+  if (r.ok) { acct.sync = r.updated; acctSave(); prof.dirty = false; try { localStorage.setItem(PROF_KEY, JSON.stringify(prof)); } catch (e) {} cloud.last = Date.now(); }
+  else if (r.auth) cloudSignedOut(r.err);
+  cloudPaint();
+}
+async function cloudPull() {                                // on open: whichever side changed last wins
+  if (!CLOUD_URL || !acct || !acct.token) return;
+  const r = await cloudCall({ op: 'load', user: acct.user, token: acct.token });
+  if (r.auth) return cloudSignedOut(r.err);
+  if (!r.ok) { cloud.msg = 'Offline · progress saves here and syncs later'; cloud.err = false; return cloudPaint(); }
+  if (r.updated > (acct.sync || 0) || !prof.dirty) { prof = profFrom(r.prof); try { localStorage.setItem(PROF_KEY, JSON.stringify(prof)); } catch (e) {} acct.sync = r.updated; acctSave(); cloud.last = Date.now(); }
+  else await cloudPush();
+  cmdLine(); cloudPaint();
+}
+function cloudSignedOut(why) { acct = null; acctSave(); cloud.msg = why || 'Signed out'; cloud.err = true; cloudPaint(); }
+async function cloudAuth(op) {
+  const u = ($('acUser') || {}).value || '', pw = ($('acPass') || {}).value || '';
+  if (!u.trim() || !pw) { cloud.msg = 'Enter a username and password'; cloud.err = true; return cloudPaint(); }
+  cloud.busy = true; cloud.msg = op === 'signup' ? 'Creating your account…' : 'Signing in…'; cloud.err = false; cloudPaint();
+  const r = await cloudCall({ op, user: u.trim(), pass: pw, prof: op === 'signup' ? cloudOut() : undefined });
+  cloud.busy = false;
+  if (!r.ok) { cloud.msg = r.err || 'Something went wrong'; cloud.err = true; return cloudPaint(); }
+  acct = { user: r.user, token: r.token, sync: r.updated || 0 }; acctSave();
+  if (op === 'login' && r.prof) { prof = profFrom(r.prof); try { localStorage.setItem(PROF_KEY, JSON.stringify(prof)); } catch (e) {} }
+  else { prof.dirty = false; try { localStorage.setItem(PROF_KEY, JSON.stringify(prof)); } catch (e) {} }
+  if (!setup.name || setup.name === 'Player') { setup.name = r.user; const n = $('tName'); if (n) n.value = r.user; saveSetup(); }
+  cloud.last = Date.now(); cloud.msg = ''; cloud.err = false; toast(op === 'signup' ? `Account created · signed in as ${r.user}` : `Signed in as ${r.user} · progress loaded`);
+  const y = titleEl.scrollTop; renderCmd(); titleEl.scrollTop = y; cmdLine();
+}
+function cloudBox() {
+  { const o = $('tCmdOut'); if (o) o.hidden = !(CLOUD_URL && acct && acct.token); }
+  if (!CLOUD_URL) return '';
+  const st = cloud.msg ? `<p class="ac-msg${cloud.err ? ' err' : ''}" id="acMsg" role="status">${esc(cloud.msg)}</p>` : '<p class="ac-msg" id="acMsg" role="status"></p>';
+  if (acct && acct.token) return '';                    // (v1.14, hamilton) signed in: just Sign out in the top corner
+  return `<div class="ac-box"><div class="ac-row"><span class="ac-cloud" aria-hidden="true">${CLOUD_SVG}</span><div class="ac-txt"><b>Cloud save</b><span>Keep your rank and unlocks on any device</span></div></div>
+    <div class="ac-form"><input id="acUser" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="Username" aria-label="Username">
+    <input id="acPass" type="password" autocomplete="current-password" maxlength="64" placeholder="Password" aria-label="Password"></div>
+    <div class="ac-acts"><button type="button" class="ac-btn" data-acct="login"${cloud.busy ? ' disabled' : ''}>Sign in</button><button type="button" class="ac-btn ghost" data-acct="signup"${cloud.busy ? ' disabled' : ''}>Create account</button></div>
+    ${st}<p class="ac-fine">Signing in loads that account's progress here. Use a password just for this game · there is no reset yet.</p></div>`;
+}
+const CLOUD_SVG = '<svg viewBox="0 0 24 24"><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.4 4.4 0 0 0 7 18z"/></svg>';
+function cloudWhen() { if (prof.dirty) return 'Saving…'; if (!cloud.last) return 'Progress backed up to the cloud'; const m = Math.round((Date.now() - cloud.last) / 60000); return `Saved ${m < 1 ? 'just now' : m + ' min ago'}`; }
+function cloudPaint() {
+  const box = document.querySelector('#tCmdBody .ac-box'), signedIn = !!(acct && acct.token);
+  if (!box) { if (!signedIn && !$('tCmd').hidden) { const y = titleEl.scrollTop; renderCmd(); titleEl.scrollTop = y; } else { const o = $('tCmdOut'); if (o) o.hidden = !signedIn; } return; }
+  if (signedIn) { const y = titleEl.scrollTop; renderCmd(); titleEl.scrollTop = y; return; }
+  const m = $('acMsg'); if (m) { m.textContent = cloud.msg; m.classList.toggle('err', cloud.err); }
+  const sy = $('acSync'); if (sy) sy.textContent = cloudWhen();
+  box.querySelectorAll('[data-acct]').forEach(b => { b.disabled = cloud.busy; });
+}
+$('tCmdBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-acct]'); if (!b || cloud.busy) return;
+  const op = b.dataset.acct;
+  if (op === 'logout') { cloudCall({ op: 'logout', user: acct.user, token: acct.token }); acct = null; acctSave(); cloud.msg = 'Signed out · this device keeps its copy'; cloud.err = false; const y = titleEl.scrollTop; renderCmd(); titleEl.scrollTop = y; return; }
+  cloudAuth(op);
+});
+$('tCmdOut').onclick = () => { if (!acct) return; cloudCall({ op: 'logout', user: acct.user, token: acct.token }); acct = null; acctSave(); cloud.msg = 'Signed out · this device keeps its copy'; cloud.err = false; const y = titleEl.scrollTop; renderCmd(); titleEl.scrollTop = y; };
+$('tCmdBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#acUser,#acPass')) { e.preventDefault(); cloudAuth('login'); } });
+function cloudMatch(win, R, st, tIdx, fac) {              // one row per finished match on the Matches tab
+  if (!CLOUD_URL || MP.server || SYNC.capture) return;
+  const research = Object.values(NODE).filter(N => N.has(upgrades)).map(N => N.name);
+  const turrets = (TEAMS.p.guns || []).reduce((n, G) => n + (G ? Object.keys(G.owned || {}).filter(k => k !== 'cannon').length + Math.max(0, (G.hpLv || 1) - 1) : 0), 0);
+  const g = st.res || {};
+  const match = { mode: SKIRMISH ? 'Skirmish' : 'Standard', threat: THREATS[tIdx].name, faction: (FACTIONS[fac] || {}).name || fac, foes: M.foes, mp: M.mp, win, secs: Math.round(time),
+    built: st.built || 0, lost: st.lost || 0, kills: Math.round(st.kills || 0), gathLost: M.lostGath || 0, mods: st.mods || 0, pirates: M.pirateKills || 0,
+    research, turrets, items: M.itemsN || 0, gathered: { metal: Math.round(g.metal || 0), water: Math.round(g.water || 0), crystal: Math.round(g.crystal || 0) }, mined: Math.round(st.mined || 0),
+    level: (XPS.p || {}).lvl || 1, xp: R.gain, medals: R.medals.map(id => (MEDAL_BY[id] || {}).name || id), rank: RANK_NAMES[R.newRank], ver: (($('tVer') || {}).textContent || '') };
+  cloudCall(Object.assign({ op: 'match', match }, acct && acct.token ? { user: acct.user, token: acct.token } : {}));
+}
+if (CLOUD_URL) setTimeout(cloudPull, 300);
+document.addEventListener('visibilitychange', () => { if (document.hidden && prof.dirty && acct && acct.token) { clearTimeout(cloud.t); cloudPush(); } });
+setInterval(() => { const sy = $('acSync'); if (sy) sy.textContent = cloudWhen(); }, 30000);
 setTimeout(() => titleEl.addEventListener('click', () => setTimeout(cmdLine, 0)), 0);
 
 /* ---------- Title screen: drifting pixel stars over the space gradient ---------- */
@@ -8088,6 +8210,8 @@ function frame(now) {
 requestAnimationFrame(frame);
 { // counters for the end screen
   const tot = team => { const R = TEAMS[team].resources; return R.metal + R.water + R.crystal; };
+  const res3 = team => { const R = TEAMS[team].resources; return [R.metal, R.water, R.crystal]; };   // (v1.14) gathered per material, for the stats sheet
+  const addRes3 = (team, b3) => { const S = STATS[team]; if (!S) return; const g = S.res || (S.res = { metal: 0, water: 0, crystal: 0 }), a = res3(team); ['metal', 'water', 'crystal'].forEach((k, i) => { g[k] += Math.max(0, a[i] - b3[i]); }); };
   const S = u => STATS[u.team || 'p'];
   for (const [name, arr] of [['makeGatherer'], ['makeFighter'], ['makeDrone'], ['makeHarvester']]) {
     const orig = { makeGatherer, makeFighter, makeDrone, makeHarvester }[name];
@@ -8111,8 +8235,8 @@ requestAnimationFrame(frame);
   destroyFighter = lost(destroyFighter, () => fighters);
   destroyDrone = lost(destroyDrone, () => drones); destroyHarvester = lost(destroyHarvester, () => harvesters); destroyScout = lost(destroyScout, () => scouts);
   const ds = destroyStruct; destroyStruct = u => { const was = !u.ruined, up = u.kind === 'gun' ? !(u.downT > 0) : !u.dead; ds(u); { const by = u.hitBy && (u.hitBy.team || 'p'); if (by && by !== u.team && XPS[by] && (u.kind === 'module' ? was : up)) addXP(by, u.kind === 'module' ? XP.module : u.kind === 'gun' ? XP.turret : XP.generator, u.x, u.y); } const by = (u.hitBy && u.hitBy.team) || 'p'; if (u.kind === 'module' && was && by !== u.team && STATS[by]) STATS[by].mods++; if (by === 'p' && u.team !== 'p' && (u.kind === 'module' ? was : false)) medalEvent('struct', u); };
-  const td = tryDeposit; tryDeposit = (h, g) => { const t = g.team || 'p', b = tot(t), r = td(h, g); const got = Math.max(0, tot(t) - b); if (STATS[t]) STATS[t].mined += got; if (got) addXP(t, got / 10 * XP.per10 * (facOf(t) === 'guild' ? XP.guildMine : 1)); return r; };
-  const gs = grantSalvage; grantSalvage = (team, w, rescue) => { const b = tot(team); gs(team, w, rescue); STATS[team].mined += Math.max(0, tot(team) - b); };
+  const td = tryDeposit; tryDeposit = (h, g) => { const t = g.team || 'p', b = tot(t), b3 = res3(t), r = td(h, g); const got = Math.max(0, tot(t) - b); if (STATS[t]) { STATS[t].mined += got; addRes3(t, b3); } if (got) addXP(t, got / 10 * XP.per10 * (facOf(t) === 'guild' ? XP.guildMine : 1)); return r; };
+  const gs = grantSalvage; grantSalvage = (team, w, rescue) => { const b = tot(team), b3 = res3(team); gs(team, w, rescue); STATS[team].mined += Math.max(0, tot(team) - b); addRes3(team, b3); };
 }
 /* ---------- (v81) Live match sync (GitHub build, direct connections) ----------
    The host's browser runs the one real match. Ten times a second it sends each player the world as that player
