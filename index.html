@@ -1006,7 +1006,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.15';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.16';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -6826,6 +6826,7 @@ function matchStart() {
   M = { on: true, medals: [], medalXp: 0, kills: 0, killTimes: [], gathKills: 0, modKills: 0, pirateKills: 0, rescues: 0, items: new Set(), lostGath: 0, maxLostMods: 0,
     hist: [], histT: 0, tickT: 1, foes: aiTeams().length, threat: DIFF, mp: !!MP.on, done: false, mvp: null, cols: {} };
   for (const t of Object.keys(TEAMS)) M.cols[t] = TEAMS[t].accent;
+  try { cloudMatchStart(); } catch (e) {}                 // (v1.16) the Matches row starts now
   TEAMS.p.cos = { trail: TRAILS[prof.eq.trail] && TRAILS[prof.eq.trail].rank <= profRank() ? prof.eq.trail : 'team', boom: BOOMS[prof.eq.boom] && BOOMS[prof.eq.boom].rank <= profRank() ? prof.eq.boom : 'classic' };
 }
 function award(id) {
@@ -7198,7 +7199,7 @@ const acctSave = () => { try { if (acct) localStorage.setItem(ACCT_KEY, JSON.str
 const cloud = { busy: false, msg: '', err: false, t: null, last: 0 };
 async function cloudCall(q) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(() => ctl && ctl.abort(), 15000);
-  try { const r = await fetch(CLOUD_URL, { method: 'POST', body: JSON.stringify(q), signal: ctl && ctl.signal, redirect: 'follow' }); return await r.json(); }
+  try { const r = await fetch(CLOUD_URL, { method: 'POST', body: JSON.stringify(q), signal: ctl && ctl.signal, redirect: 'follow', keepalive: q.op === 'match' }); return await r.json(); }
   catch (e) { return { ok: false, err: 'Could not reach the cloud save', net: true }; }
   finally { clearTimeout(to); }
 }
@@ -7273,17 +7274,46 @@ $('tCmdBody').addEventListener('click', e => {
 });
 $('tCmdOut').onclick = () => { if (!acct) return; cloudCall({ op: 'logout', user: acct.user, token: acct.token }); acct = null; acctSave(); cloud.msg = 'Signed out · this device keeps its copy'; cloud.err = false; const y = titleEl.scrollTop; renderCmd(); titleEl.scrollTop = y; };
 $('tCmdBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#acUser,#acPass')) { e.preventDefault(); cloudAuth('login'); } });
-function cloudMatch(win, R, st, tIdx, fac) {              // one row per finished match on the Matches tab
-  if (!CLOUD_URL || MP.server || SYNC.capture) return;
-  const research = Object.values(NODE).filter(N => N.has(upgrades)).map(N => N.name);
-  const turrets = (TEAMS.p.guns || []).reduce((n, G) => n + (G ? Object.keys(G.owned || {}).filter(k => k !== 'cannon').length + Math.max(0, (G.hpLv || 1) - 1) : 0), 0);
-  const g = st.res || {};
-  const match = { mode: SKIRMISH ? 'Skirmish' : 'Standard', threat: THREATS[tIdx].name, faction: (FACTIONS[fac] || {}).name || fac, foes: M.foes, mp: M.mp, win, secs: Math.round(time),
+/* (v1.16) Every match gets a row when it starts (Result "Playing"). The end of the match fills the same row in (Win / Loss);
+   leaving early (Main menu, closing the tab, reloading) marks it "Abandoned" with the minutes played. A light update goes up
+   every 5 minutes and whenever the page is hidden, and the sheet turns rows still "Playing" after 3 hours into "Abandoned",
+   so a phone that kills the tab in the background still counts. DEVICE_ID groups a device's games, guests included. */
+const DEVICE_ID = (() => { let id = ''; try { id = localStorage.getItem('ew-gid') || ''; } catch (e) {}
+  if (!/^G-[a-z0-9]{8}$/.test(id)) { id = 'G-' + Array.from({ length: 8 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join(''); try { localStorage.setItem('ew-gid', id); } catch (e) {} }
+  return id; })();
+const cloudWho = () => Object.assign({ gid: DEVICE_ID }, acct && acct.token ? { user: acct.user, token: acct.token } : {});
+const cloudLogs = () => CLOUD_URL && M.on && M.id && !MP.server && !SYNC.capture;
+function matchSoFar() {                                    // what the row knows mid-match (no XP or medals until the end)
+  const T = TEAMS.p || {}, st = STATS.p || {}, g = st.res || {}, fac = facOf('p');
+  return { id: M.id, mode: SKIRMISH ? 'Skirmish' : 'Standard', threat: THREATS[M.mp ? 1 : threatIdx(M.threat)].name, faction: (FACTIONS[fac] || {}).name || fac, foes: M.foes, mp: M.mp, secs: Math.round(time),
     built: st.built || 0, lost: st.lost || 0, kills: Math.round(st.kills || 0), gathLost: M.lostGath || 0, mods: st.mods || 0, pirates: M.pirateKills || 0,
-    research, turrets, items: M.itemsN || 0, gathered: { metal: Math.round(g.metal || 0), water: Math.round(g.water || 0), crystal: Math.round(g.crystal || 0) }, mined: Math.round(st.mined || 0),
-    level: (XPS.p || {}).lvl || 1, xp: R.gain, medals: R.medals.map(id => (MEDAL_BY[id] || {}).name || id), rank: RANK_NAMES[R.newRank], ver: (($('tVer') || {}).textContent || '') };
-  cloudCall(Object.assign({ op: 'match', match }, acct && acct.token ? { user: acct.user, token: acct.token } : {}));
+    research: Object.values(NODE).filter(N => N.has(upgrades)).map(N => N.name),
+    turrets: (T.guns || []).reduce((n, G) => n + (G ? Object.keys(G.owned || {}).filter(k => k !== 'cannon').length + Math.max(0, (G.hpLv || 1) - 1) : 0), 0),
+    items: M.itemsN || 0, gathered: { metal: Math.round(g.metal || 0), water: Math.round(g.water || 0), crystal: Math.round(g.crystal || 0) }, mined: Math.round(st.mined || 0),
+    level: (XPS.p || {}).lvl || 1, ver: (($('tVer') || {}).textContent || '') };
 }
+function cloudMatchStart() {
+  M.id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  if (!cloudLogs()) return;
+  let match; try { match = matchSoFar(); } catch (e) { match = { id: M.id, ver: (($('tVer') || {}).textContent || '') }; }
+  cloudCall(Object.assign({ op: 'start', match }, cloudWho()));
+  M.beatAt = Date.now();
+}
+function cloudMatchBeat(op) {                              // 'progress' (still playing) or 'quit' (left early); a beacon survives the page closing
+  if (!cloudLogs() || M.done) return;
+  let match; try { match = matchSoFar(); } catch (e) { return; }
+  const body = JSON.stringify(Object.assign({ op, match }, cloudWho())); M.beatAt = Date.now();
+  try { if (navigator.sendBeacon && navigator.sendBeacon(CLOUD_URL, body)) return; } catch (e) {}
+  try { fetch(CLOUD_URL, { method: 'POST', body, keepalive: true }).catch(() => {}); } catch (e) {}
+}
+function cloudMatch(win, R, st, tIdx, fac) {              // fills in this match's row on the Matches tab
+  if (!CLOUD_URL || MP.server || SYNC.capture) return;
+  const match = Object.assign(matchSoFar(), { threat: THREATS[tIdx].name, win, xp: R.gain, medals: R.medals.map(id => (MEDAL_BY[id] || {}).name || id), rank: RANK_NAMES[R.newRank] });
+  cloudCall(Object.assign({ op: 'match', match }, cloudWho()));
+}
+addEventListener('pagehide', () => cloudMatchBeat('quit'));
+document.addEventListener('visibilitychange', () => { if (document.hidden) cloudMatchBeat('progress'); });
+setInterval(() => { if (M.on && !M.done && !paused && Date.now() - (M.beatAt || 0) > 300000) cloudMatchBeat('progress'); }, 30000);
 if (CLOUD_URL) setTimeout(cloudPull, 300);
 document.addEventListener('visibilitychange', () => { if (document.hidden && prof.dirty && acct && acct.token) { clearTimeout(cloud.t); cloudPush(); } });
 setInterval(() => { const sy = $('acSync'); if (sy) sy.textContent = cloudWhen(); }, 30000);
