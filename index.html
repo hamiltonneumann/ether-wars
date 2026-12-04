@@ -819,7 +819,14 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
 .tile .t-cost:has(.cg){width:100%;height:auto;min-height:2.7em}.tile[aria-disabled=true] .t-cost:has(.cg){opacity:1}.tile[aria-disabled=true] .t-cost:has(.cg) .c-ok{opacity:1}
 @media (max-width:640px), (pointer:coarse) and (max-height:640px), (pointer:coarse) and (max-width:900px){
   #upg .tile .cg{gap:2px}#upg .tile .cg-c{flex-direction:column;gap:2px;padding:4px 1px;border-radius:4px}#upg .tile .cg-c b{font-size:11.5px}#upg .tile .cg-c .ico{width:10px;height:10px}}
+/* (v1.13) the start screen waits for its fonts, so the title doesn't jump when they swap in */
+.title.splash:not(.fontok) .t-name,.title.splash:not(.fontok) .t-tag{visibility:hidden}
+body:has(#tut:not([hidden])) #guide{visibility:hidden}   /* (v1.13) a card's own button moves the walkthrough on */
+#guide #gTxt{min-width:0}#guide .g-n,#guide button{flex:none}
+@media (max-width:640px){#guide{white-space:normal}#guide #gTxt{flex:1;line-height:1.2}}   /* (v1.13) long steps wrap, so Skip stays on screen */
+html.autogo body::after{content:'';position:fixed;inset:0;background:#000;z-index:119;pointer-events:none}   /* (v1.13) a Launch that reloads into the other map size stays black until the intro starts */
 </style>
+<script>try { if (sessionStorage.getItem('ew-go')) document.documentElement.classList.add('autogo'); } catch (e) {}</script>
 
 <canvas id="game" tabindex="0" aria-label="Ether Wars map"></canvas>
 <canvas id="mini" aria-label="Mini map: tap to open the large map"></canvas>
@@ -981,7 +988,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.12';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.13';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -7116,6 +7123,7 @@ setTimeout(() => titleEl.addEventListener('click', () => setTimeout(cmdLine, 0))
 /* ---------- Title screen: drifting pixel stars over the space gradient ---------- */
 let DIFF = 'medium';
 const titleEl = $('title'), sky = $('titleSky'), sctx = sky.getContext('2d');
+{ const ok = () => titleEl.classList.add('fontok'); try { document.fonts.ready.then(ok); } catch (e) { ok(); } setTimeout(ok, 900); }
 const skyStars = [0.25, 0.5, 1].map((f, li) => ({ f, stars: Array.from({ length: [140, 80, 36][li] }, () => ({ x: Math.random(), y: Math.random(), s: li === 2 ? 2 : 1 + (Math.random() < 0.3), c: ['#ffffff', '#ffe2b0', '#ffd0f0', '#bfe8ff'][Math.floor(Math.random() * 4)], tw: rand(0, TAU) })) }));
 let anchorKey = '';
 function anchorTitle() {                             // (v1.11, hamilton) the title holds still between the main menu and Multiplayer
@@ -7286,8 +7294,9 @@ function startGame(mp) {
   setup.name = playerName().slice(0, 16); $('tName').value = setup.name;
   if (!mp && !MP.server && !testDiff && (setup.mode === 'skirmish') !== SKIRMISH) {   // (v1.09) the other map size: reload into it and launch straight away
     try { sessionStorage.setItem('ew-world', setup.mode); sessionStorage.setItem('ew-go', '1'); localStorage.setItem('ew-setup', JSON.stringify(setup)); } catch (e) {}
-    location.reload(); return;
+    document.documentElement.classList.add('autogo'); setTimeout(() => location.reload(), 30); return;
   }
+  document.documentElement.classList.remove('autogo');
   applySetup(mp);
   DIFF = testDiff || (mp || MP.server ? 'medium' : THREATS[Math.min(threatIdx(setup.threat), prof.threat)].id); titleEl.hidden = true;
   const nFoes = aiTeams().length, hello = mp ? `Multiplayer · ${mp.length} players · good luck, ${esc(playerName())}` : `${FACTIONS[setup.faction].name} · ${SKIRMISH ? 'Skirmish' : `${nFoes} ${nFoes > 1 ? 'enemies' : 'enemy'}`} · ${THREATS[threatIdx(DIFF)].name} · good luck, ${esc(playerName())}`;
@@ -7911,7 +7920,33 @@ function drawGuideMark(t) {
   if (n === 2) { ctx.font = `700 ${18 / z}px "Chakra Petch", sans-serif`; ctx.textAlign = 'left'; ctx.fillText('×2', x + 26 / z, y - 22 / z); }
   ctx.restore();
 }
-$('gSkip').onclick = () => { guideEnd(true); toast('Walkthrough skipped · turn tips off in the pause menu'); };
+/* (v1.13, hamilton) Skip does the current step for you and moves on, instead of ending the walkthrough.
+   Tutorials: Off in the pause menu still ends it. */
+function guideSkip() {
+  const S = guide.step, sc = myScout(); if (!S) return;
+  const fin = cls => { const q = queueOf('p'), o = q.find(o => o.cls === cls); if (o) { q.splice(q.indexOf(o), 1); q.unshift(o); o.t = o.total; o.wait = false; } };
+  const openBase = tab => { clearSel(); selBase = true; selModule = -1; panelView = 'upgrades'; baseTab = tab; panelKey = ''; };
+  SFX.play('click');
+  if (S === 'scout') { if (sc) { clearSel(); sc.sel = true; } else guideNearest(); }
+  else if (S === 'move') { if (sc) { const a = rand(0, TAU); cmdMove(sc, sc.x + Math.cos(a) * 500, sc.y + Math.sin(a) * 500); } guide.moved = false; clearSel(); if (sc) { sc.sel = true; sc.findCd = 0; } guideGo('scan'); }
+  else if (S === 'scan') { if (sc) { sc.findCd = 0; if (!findResource(sc)) guideNearest(); } else guideNearest(); }
+  else if (S === 'seek') { const c = guide.found; guide.found = null; if (c && c.list.length) { c.list.forEach(a => { a.seen = true; }); guideField(c); } else guideNearest(); }
+  else if (S === 'gsel') { const g = guide.g0(); if (g) { clearSel(); g.sel = true; } else guideEnd(true); }
+  else if (S === 'gfield') { const g = guide.g || guide.g0(), c = guide.field; if (g && c && c.list.length) { clearSel(); g.sel = true; commandAt(c.x, c.y, null); if (!g.task) { guide.g = g; followUnit(g); guideGo('travel'); } } else guideNearest(); }
+  else if (S === 'travel') { guide.banked = false; guide.bankT = 0; clearSel(); glideTo(0, 0); guideGo('base'); }
+  else if (S === 'base') openBase('mining');
+  else if (S === 'harv') { if (!queued('p', 'harvester')) { openBase('mining'); if (harvRoom('p')) panelAct('build-harv'); if (!queued('p', 'harvester')) { clearSel(); tutFire('res'); tut.wait = 0.3; guideGo('res'); return; } } fin('harvester'); }
+  else if (S === 'hfol') { guide.newH = null; tutFire('res'); tut.wait = 0.3; guideGo('res'); }
+  else if (S === 'res') { if (tut.open) tutClose(); tut.shown.add('res'); }
+  else if (S === 'mil') openBase('military');
+  else if (S === 'fbuy') { if (!queued('p', 'fighter')) { openBase('military'); panelAct('build-fighter'); if (!queued('p', 'fighter')) { guideWin(); return; } } fin('fighter'); }
+  else if (S === 'fsel') { const f = guide.newF; if (f && fighters.includes(f)) { clearSel(); f.sel = true; } else guideWin(); }
+  else if (S === 'fesc') { const f = guide.newF, g = guide.g; if (f && g && fighters.includes(f) && gatherers.includes(g)) { clearSel(); f.sel = true; commandAt(g.x, g.y, g); } else guideWin(); }
+  else if (S === 'fdone') guideWin();
+  else if (S === 'win') { if (tut.open) tutClose(); tut.shown.add('win'); }
+  panelKey = '';
+}
+$('gSkip').onclick = e => { e.stopPropagation(); guideSkip(); };
 window.__ewTutRes = () => {};
 /* inventory: a small bar at the bottom of the screen with the items bought in the Store */
 let invKey = '';
