@@ -1006,7 +1006,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.14';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.15';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -3355,6 +3355,61 @@ function updateWrecks(dt) {
   }
 }
 const onScreen = (x, y, pad) => { const p = toScreen(x, y), m = pad * cam.z; return p.x > -m && p.x < W + m && p.y > -m && p.y < H + m; };
+/* (v1.15, hamilton) how rare and legendary wrecks stand out: 'halo', 'glint', 'ping' or the old 'beam' (?wreck= switches it for screenshots) */
+let WRECK_FX = 'glint';
+try { const q = new URLSearchParams(location.search).get('wreck'); if (['halo', 'glint', 'ping', 'beam'].includes(q)) WRECK_FX = q; } catch (e) {}
+function wreckFx(w, t, top) {
+  const c = WRECK_TIER[w.tier].c, L = w.tier === 2, k = 0.75 + 0.25 * Math.sin(t * 2.4), seed = Math.abs(Math.round(w.x * 7 + w.y * 13)) % 97;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (WRECK_FX === 'beam') {
+    if (!top) { const H2 = L ? 900 : 600;
+      const bg = ctx.createLinearGradient(0, 0, 0, -H2); bg.addColorStop(0, `rgba(${c},${0.55 * k})`); bg.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = bg; ctx.fillRect(-(L ? 26 : 16), -H2, L ? 52 : 32, H2);
+      ctx.fillStyle = `rgba(255,255,255,${0.5 * k})`; ctx.fillRect(-3, -H2 * 0.8, 6, H2 * 0.8);
+      const gl = ctx.createRadialGradient(0, 0, 10, 0, 0, 200); gl.addColorStop(0, `rgba(${c},${0.35 * k})`); gl.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, 200, 0, TAU); ctx.fill(); }
+  } else if (WRECK_FX === 'halo') {                  // a turning ring of light around the wreck, with motes riding it
+    if (!top) { const gl = ctx.createRadialGradient(0, 0, 60, 0, 0, 230); gl.addColorStop(0, `rgba(${c},${0.22 * k})`); gl.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, 230, 0, TAU); ctx.fill(); }
+    else {
+      const R = L ? 190 : 175, rot = t * (L ? 0.35 : 0.22);
+      ctx.lineWidth = L ? 3 : 2; ctx.strokeStyle = `rgba(${c},${0.75 * k})`; ctx.setLineDash(L ? [26, 14] : [16, 18]); ctx.lineDashOffset = -t * 30;
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${c},${0.3 * k})`; ctx.beginPath(); ctx.arc(0, 0, R + 10, 0, TAU); ctx.stroke();
+      const n = L ? 6 : 3;
+      for (let i = 0; i < n; i++) { const a = rot + i * TAU / n, x = Math.cos(a) * R, y = Math.sin(a) * R;
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 2, 4, 4); ctx.fillStyle = `rgba(${c},.55)`; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); }
+    }
+  } else if (WRECK_FX === 'ping') {                  // a slow sonar ping, like a distress beacon in its tier color
+    if (top) {
+      for (let i = 0; i < 3; i++) { const ph = ((t * 0.45 + i / 3 + seed / 97) % 1), r = 60 + ph * (L ? 420 : 300);
+        ctx.lineWidth = (1 - ph) * (L ? 5 : 3.5); ctx.strokeStyle = `rgba(${c},${(1 - ph) * 0.8})`; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); }
+      const y0 = -205 - Math.abs(Math.sin(t * 2)) * 10, d = L ? 16 : 12;       // a diamond marker over it
+      ctx.fillStyle = `rgba(${c},.9)`; ctx.beginPath(); ctx.moveTo(0, y0 - d); ctx.lineTo(d * 0.7, y0); ctx.lineTo(0, y0 + d); ctx.lineTo(-d * 0.7, y0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, y0 - d * 0.45); ctx.lineTo(d * 0.3, y0); ctx.lineTo(0, y0 + d * 0.45); ctx.lineTo(-d * 0.3, y0); ctx.closePath(); ctx.fill();
+    }
+  } else {                                           // 'glint': treasure in the wreckage, warm aura, sparkles on the hull and pixel motes drifting up
+    if (!top) { const gl = ctx.createRadialGradient(0, 0, 20, 0, 0, L ? 240 : 190); gl.addColorStop(0, `rgba(${c},${(L ? 0.42 : 0.3) * k})`); gl.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, L ? 240 : 190, 0, TAU); ctx.fill(); }
+    else {
+      const n = L ? 3 : 2;
+      for (let i = 0; i < n; i++) {                   // (hamilton) only a couple of small, soft glints now
+        const ph = (t * (0.35 + i * 0.11) + i * 0.41 + seed) % 1, a = Math.pow(Math.sin(ph * Math.PI), 3); if (a < 0.05) continue;
+        const P = w.pieces[i % w.pieces.length], ang = i * 2.39 + seed, rr = 14 + (i * 23) % 40, x = P.dx + Math.cos(ang) * rr, y = P.dy + Math.sin(ang) * rr * 0.6, z = (L ? 9 : 7) * a;
+        ctx.fillStyle = `rgba(${c},${0.55 * a})`; ctx.beginPath(); ctx.moveTo(x, y - z); ctx.lineTo(x + z * 0.15, y - z * 0.15); ctx.lineTo(x + z, y); ctx.lineTo(x + z * 0.15, y + z * 0.15); ctx.lineTo(x, y + z); ctx.lineTo(x - z * 0.15, y + z * 0.15); ctx.lineTo(x - z, y); ctx.lineTo(x - z * 0.15, y - z * 0.15); ctx.closePath(); ctx.fill();
+      }
+      const m = L ? 70 : 42, span = L ? 380 : 280;
+      for (let i = 0; i < m; i++) {                   // the drift: pixel motes rising out of the wreckage, swaying and shimmering as they go
+        const sp = 0.1 + ((i * 37) % 10) / 70, ph = (t * sp + i / m + seed) % 1;
+        const x0 = Math.sin(i * 12.9898 + seed) * (L ? 140 : 115) * (0.4 + 0.6 * ((i * 53) % 10) / 10);
+        const x = x0 + Math.sin(t * (0.6 + (i % 5) * 0.15) + i) * (10 + ph * 26), y = 70 - ph * span - ((i * 29) % 40);
+        const tw = 0.55 + 0.45 * Math.sin(t * (5 + (i % 7)) + i * 1.7);                       // shimmer
+        const life = Math.sin(ph * Math.PI), al = life * tw, sz = (i % 6 === 0 ? 3.5 : i % 3 === 0 ? 2.5 : 2) * (L ? 1.1 : 1);
+        ctx.fillStyle = `rgba(${i % 5 === 0 ? '255,255,255' : i % 3 === 0 ? (L ? '255,150,60' : '170,140,255') : c},${0.95 * al})`; ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+        if (i % 6 === 0 && tw > 0.85) { ctx.fillStyle = `rgba(${c},${0.25 * life})`; ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill(); }
+      }
+    }
+  }
+  ctx.restore();
+}
 function drawWrecks(t) {
   for (const j of junk) {
     if (!onScreen(j.x, j.y, 20) || !inSight(j.x, j.y, 10)) continue;
@@ -3364,16 +3419,7 @@ function drawWrecks(t) {
     if (!w.seen || !onScreen(w.x, w.y, 260)) continue;
     ctx.save(); ctx.translate(w.x, w.y);
     if (w.fade != null) { const k = Math.min(1, w.fade / 3); ctx.globalAlpha = 1 - k; ctx.scale(1 + k * 0.4, 1 + k * 0.4); }
-    if (w.tier && !w.salvaged) {                       // (v1.09) rare and legendary wrecks send up a beam of light
-      const c = WRECK_TIER[w.tier].c, k = 0.75 + 0.25 * Math.sin(t * 2.4), H2 = w.tier === 2 ? 900 : 600;
-      ctx.globalCompositeOperation = 'lighter';
-      const bg = ctx.createLinearGradient(0, 0, 0, -H2); bg.addColorStop(0, `rgba(${c},${0.55 * k})`); bg.addColorStop(1, `rgba(${c},0)`);
-      ctx.fillStyle = bg; ctx.fillRect(-(w.tier === 2 ? 26 : 16), -H2, w.tier === 2 ? 52 : 32, H2);
-      ctx.fillStyle = `rgba(255,255,255,${0.5 * k})`; ctx.fillRect(-3, -H2 * 0.8, 6, H2 * 0.8);
-      const gl = ctx.createRadialGradient(0, 0, 10, 0, 0, 200); gl.addColorStop(0, `rgba(${c},${0.35 * k})`); gl.addColorStop(1, `rgba(${c},0)`);
-      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, 200, 0, TAU); ctx.fill();
-      ctx.globalCompositeOperation = 'source-over';
-    }
+    if (w.tier && !w.salvaged) wreckFx(w, t, false);
     const sc = ctx.createRadialGradient(0, 0, 10, 0, 0, 190);
     sc.addColorStop(0, 'rgba(20,12,20,.28)'); sc.addColorStop(1, 'rgba(20,12,20,0)');
     ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(0, 0, 190, 0, TAU); ctx.fill();
@@ -3399,6 +3445,7 @@ function drawWrecks(t) {
       }
       ctx.restore();
     }
+    if (w.tier && !w.salvaged) wreckFx(w, t, true);
     // label, and a ring that fills while your scout salvages
     ctx.font = '600 12px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe2b0'; ctx.globalAlpha = 0.5;
     const TT = WRECK_TIER[w.tier || 0]; if (TT.c) ctx.fillStyle = `rgb(${TT.c})`;
