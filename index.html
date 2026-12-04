@@ -538,7 +538,7 @@ body.ab2 #abil{transform:translateX(calc(-100% - 6px))}
 .qring .qr-f{stroke:#ffe2b0;stroke-dasharray:0 100;stroke-linecap:round;transition:stroke-dasharray .25s linear}
 .qbtn:hover{border-color:var(--holo);color:var(--holo)}
 .qbtn:focus-visible{outline:2px solid #ffc98a;outline-offset:2px}
-.qbtn[aria-disabled=true]{opacity:.4;cursor:default}
+.qbtn[aria-disabled=true],.qbtn.empty{opacity:.4;cursor:default}.qbtn.empty{cursor:pointer}
 .qn{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--holo);color:#06122f;font:700 10px/16px var(--display);text-align:center}
 #menuBtn:focus-visible,.m-btn:focus-visible{outline:2px solid #ffc98a;outline-offset:2px}
 #pausedTag{position:fixed;top:calc(46px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.3em;color:#cfe9ff;pointer-events:none}
@@ -774,6 +774,51 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
 .np:has(.np-bg.std){box-shadow:none;background:none}
 .np:has(.np-bg.std):hover{box-shadow:none}
 .bn-s.std{background:none!important;border:1px dashed rgba(255,226,176,.35);border-radius:8px 8px 0 0;box-sizing:border-box}
+
+/* (v1.12) build tiles: stats, costs and what it does, each on its own line */
+.tile.spec .sp-list{display:flex;flex-direction:column;gap:7px;width:100%;text-align:left;padding:0 2px;box-sizing:border-box}
+.tile.spec .sp-g{display:flex;flex-direction:column;gap:1px}
+.tile.spec .sp-st{font:12px var(--mono);color:var(--holo-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.spec .sp-st b{color:#e8f6ff;font-weight:700}
+.tile.spec .sp-co{font:12px var(--mono);white-space:nowrap}
+.tile.spec .sp-co.c-ok{color:var(--holo)}
+.tile.spec .sp-co.c-free{font:700 13px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#5dff9a}
+.tile.spec .sp-d{font-size:11px;line-height:1.35;color:var(--holo-dim)}
+.tile.spec .sp-d.warn{color:#ffb86b}
+.tile.spec[aria-disabled=true] .sp-co.c-ok{opacity:.6}
+@media (max-width:640px), (pointer:coarse) and (max-height:640px), (pointer:coarse) and (max-width:900px){
+  #upg .tile.spec .sp-list{gap:5px}#upg .tile.spec .sp-st,#upg .tile.spec .sp-co{font-size:10px}#upg .tile.spec .sp-d{font-size:10px;line-height:1.3}}
+
+/* (v1.12) stat grid under the icon: three equal cells */
+.tile.spec .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+.tile.spec .sg-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 6px;border:1px solid rgba(111,211,255,.35);border-radius:6px;background:rgba(111,211,255,.06);min-width:0}
+.tile.spec .sg-c i{font:600 9px var(--display);font-style:normal;letter-spacing:.14em;color:var(--holo-dim)}
+.tile.spec .sg-c b{font:700 15px var(--mono);color:#e8f6ff;line-height:1.1}
+.tile.spec .sg-c svg{width:14px;height:14px;fill:none;stroke:var(--holo);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tile.spec .sg-icon .sg-c{flex-direction:row;justify-content:center;gap:5px;padding:7px 2px}
+.tile.spec .sg-bar .sg-c{align-items:stretch;padding:5px 6px 6px}
+.tile.spec .sg-bar .sg-c i,.tile.spec .sg-bar .sg-c b{text-align:left}
+.tile.spec .sg-c u{display:block;height:3px;border-radius:2px;background:rgba(111,211,255,.15);margin-top:3px;overflow:hidden}
+.tile.spec .sg-c u s{display:block;height:100%;background:var(--holo);border-radius:2px}
+@media (max-width:640px), (pointer:coarse) and (max-height:640px), (pointer:coarse) and (max-width:900px){
+  #upg .tile.spec .sg{gap:2px}#upg .tile.spec .sg-c{padding:3px 1px 4px;border-radius:4px}#upg .tile.spec .sg-c b{font-size:11.5px}#upg .tile.spec .sg-c i{font-size:7.5px;letter-spacing:.06em}
+  #upg .tile.spec .sg-icon .sg-c{flex-direction:column;gap:1px}#upg .tile.spec .sg-c svg{width:11px;height:11px}#upg .tile.spec .sg-bar .sg-c{padding:3px 3px 4px}}
+
+/* (v1.12) cost grid: one box per material in its own color */
+.tile .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+.tile .cg-c{--rc:var(--holo);display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 2px;border:1.5px solid color-mix(in srgb,var(--rc) 70%,transparent);border-radius:6px;background:color-mix(in srgb,var(--rc) 12%,transparent);min-width:0}
+.tile .cg-c.metal{--rc:var(--metal)}.tile .cg-c.water{--rc:var(--water)}.tile .cg-c.crystal{--rc:var(--crystal)}
+.tile .cg-c b{font:700 15px var(--mono);color:var(--rc);line-height:1}
+.tile .cg-c .ico{width:13px;height:13px;flex:none}
+.tile .cg-c.none{opacity:.3;background:none;border-style:dashed}
+.tile .cg-c{border-style:solid;background:color-mix(in srgb,var(--rc) 22%,transparent);box-shadow:0 0 8px color-mix(in srgb,var(--rc) 30%,transparent)}
+.tile .cg-c.short{opacity:.32;box-shadow:none;background:color-mix(in srgb,var(--rc) 6%,transparent)}   /* (v1.12, hamilton) not enough: dull, enough: bright */
+.tile .cg-c.free{grid-column:1/-1;--rc:#5dff9a;font:700 14px var(--display);letter-spacing:.16em;text-transform:uppercase;color:#5dff9a}
+.tile .cg-c.none{opacity:.2;box-shadow:none}
+.tile .cg+.sp-list{margin-top:2px}
+.tile .t-cost:has(.cg){width:100%;height:auto;min-height:2.7em}.tile[aria-disabled=true] .t-cost:has(.cg){opacity:1}.tile[aria-disabled=true] .t-cost:has(.cg) .c-ok{opacity:1}
+@media (max-width:640px), (pointer:coarse) and (max-height:640px), (pointer:coarse) and (max-width:900px){
+  #upg .tile .cg{gap:2px}#upg .tile .cg-c{flex-direction:column;gap:2px;padding:4px 1px;border-radius:4px}#upg .tile .cg-c b{font-size:11.5px}#upg .tile .cg-c .ico{width:10px;height:10px}}
 </style>
 
 <canvas id="game" tabindex="0" aria-label="Ether Wars map"></canvas>
@@ -936,7 +981,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.11';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.12';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -1458,7 +1503,7 @@ const itemWait = () => Math.max(0, (TEAMS.p.itemReady ?? -1) - time);
 function itemBusy() { const w = itemWait(); if (w > 0) { toast(`Items recharging · ${Math.ceil(w)}s`); return true; } return false; }
 function useItem(id) {
   const I = ITEMS[id]; if (!I) return false;
-  if (!inv[id]) { toast(`No ${I.name} left · buy more in the Store`); return false; }
+  if (!inv[id]) { toast(`No ${I.name} left · buy more in Items`); return false; }
   if (itemBusy()) return false;
   if (id === 'overcharge' && TEAMS.p.overUntil > time) { toast('Overcharge is already running'); return false; }
   if (I.aim) { setAim(aiming === id ? null : id); return false; }     // aimed items are spent when you pick the spot
@@ -3003,7 +3048,7 @@ function updateFx(dt) {
     const f = floaters[i]; f.t += dt; f.y -= 34 * dt;
     if (f.t > 1.6) floaters.splice(i, 1);
   }
-  for (let i = pings.length - 1; i >= 0; i--) { pings[i].t += dt; if (pings[i].t > 0.45) pings.splice(i, 1); }
+  for (let i = pings.length - 1; i >= 0; i--) { pings[i].t += dt; if (pings[i].t > (pings[i].life || 0.45)) pings.splice(i, 1); }
   if (shake.t > 0) shake.t -= dt;
   for (const a of asteroids) a.shake = Math.max(0, a.shake - dt * 6);
 }
@@ -3050,8 +3095,14 @@ function drawFx() {
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   for (const pg of pings) {            // small marker, constant size on screen
-    const f = pg.t / 0.45, z = cam.z;
+    const f = pg.t / (pg.life || 0.45), z = cam.z;
     ctx.strokeStyle = pg.c; ctx.fillStyle = pg.c; ctx.globalAlpha = 1 - f; ctx.lineWidth = 1.2 / z;
+    if (pg.zone) {                     // (v1.12) attack-move: a red reticle that closes in on the spot
+      const r = (26 - f * 12) / z, k = 7 / z; ctx.lineWidth = 2 / z; ctx.globalAlpha = 1 - f * f;
+      ctx.beginPath(); ctx.arc(pg.x, pg.y, r, 0, TAU); ctx.stroke();
+      ctx.beginPath(); for (let q = 0; q < 4; q++) { const a = q * TAU / 4 + Math.PI / 4; ctx.moveTo(pg.x + Math.cos(a) * (r - k), pg.y + Math.sin(a) * (r - k)); ctx.lineTo(pg.x + Math.cos(a) * (r + k), pg.y + Math.sin(a) * (r + k)); } ctx.stroke();
+      ctx.beginPath(); ctx.arc(pg.x, pg.y, (4 + f * 10) / z, 0, TAU); ctx.stroke();
+    }
     ctx.beginPath(); ctx.arc(pg.x, pg.y, (3 + f * 8) / z, 0, TAU); ctx.stroke();
     ctx.fillRect(pg.x - 1 / z, pg.y - 1 / z, 2 / z, 2 / z);
   }
@@ -3883,6 +3934,17 @@ function formation(i, spacing) {
   if (i === 0) return { x: 0, y: 0 };
   const a = i * 2.4, r = spacing * Math.sqrt(i);
   return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+}
+/* (v1.12, hamilton) attack-move: the selected attack ships fly to the spot and fight anything they meet on the way and there */
+function attackMove(wx, wy) {
+  const fs = own(fighters).filter(f => f.sel); if (!fs.length) return;
+  if (SYNC.role === 'client') { syncSend('amove', [wx, wy]); }
+  attackMoveDo(fs, wx, wy);
+}
+function attackMoveDo(fs, wx, wy) {
+  fs.forEach((f, i) => { const o = formation(i, 60); f.guard = null; f.target = null; f.forced = false; f.state = 'raid'; f.dest = { x: wx + o.x, y: wy + o.y }; f.post = { ...f.dest }; });
+  pings.push({ x: wx, y: wy, t: 0, c: '#ff4d4d', zone: true, life: 0.8 });
+  SFX.play('ackFighter');
 }
 function commandAt(wx, wy, clicked) {
   const gs = gatherers.filter(u => u.sel), ds = drones.filter(u => u.sel), ss = scouts.filter(u => u.sel), fs0 = fighters.filter(u => u.sel);
@@ -5438,7 +5500,9 @@ function recalcRes() {
 function pay(c, team = 'p') {
   for (const [k, v] of Object.entries(c)) { TEAMS[team].resources[k] = Math.max(0, TEAMS[team].resources[k] - v); if (team === 'p') setRes(k); }
 }
-const costHtml = c => '<span>' + Object.entries(c).map(([k, v]) => `<span class="${resources[k] < v ? 'c-no' : 'c-ok'}">${v} ${RES[k].name}</span>`).join(' · ') + '</span>';   // short amounts in red
+/* (v1.12, hamilton) every price reads the same: three colored boxes (Ember, Frost, Ether), bright when you have enough, dull when short */
+const costHtml = cost => cost === 'free' ? '<span class="cg"><span class="cg-c free">Free</span></span>'
+  : `<span class="cg">${['metal', 'water', 'crystal'].map(k => { const v = cost[k] || 0; return `<span class="cg-c ${k}${!v ? ' none' : resources[k] < v ? ' short' : ''}" title="${RES[k].name}"><b>${v || '–'}</b></span>`; }).join('')}</span>`;
 const costText = c => Object.entries(c).map(([k, v]) => `${v} ${RES[k].name}`).join(' · ');
 const shortBy = c => Object.entries(c).filter(([k, v]) => resources[k] < v).map(([k, v]) => `${v - resources[k]} more ${RES[k].name.toLowerCase()}`).join(', ');
 const UP_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5V4M4.2 7.6 8 3.8l3.8 3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -5624,6 +5688,38 @@ function tile({ act, name, art, cost, note, ok, extra = '', owned = false }) {
     <span class="t-name">${name}</span><span class="t-art">${art}</span>
     <span class="t-cost">${cost}</span>${extra || '<span class="tiers"></span>'}<span class="t-note">${note}</span></button>`;
 }
+/* (v1.12, hamilton) build tiles read as a list: stats, then each cost on its own line, then one line on what it does */
+/* (v1.12) the stat block under the icon: 'box' (label + number), 'icon' (icon + number), 'bar' (label, number, bar vs the best of its kind) */
+let STAT_GRID = 'cost';
+try { const q = new URLSearchParams(location.search).get('stats'); if (['cost', 'box', 'icon', 'bar', 'list'].includes(q)) STAT_GRID = q; } catch (e) {}
+const STAT_AB = { Health: 'HP', Damage: 'DMG', Speed: 'SPD', Crew: 'CREW', Cargo: 'CARGO' };
+const SVG_I = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+const STAT_ICO = { Health: SVG_I('M8 13.5S2.5 10 2.5 6.2A2.9 2.9 0 0 1 8 4.6a2.9 2.9 0 0 1 5.5 1.6C13.5 10 8 13.5 8 13.5z'), Damage: SVG_I('M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z'),
+  Speed: SVG_I('M2.5 4l4 4-4 4M8.5 4l4 4-4 4'), Crew: SVG_I('M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM2 13c0-2.2 1.6-3.6 3.5-3.6S9 10.8 9 13M11 7.2a1.7 1.7 0 1 0 0-3.4M11.5 9.5c1.6.2 2.6 1.5 2.6 3.5'), Cargo: SVG_I('M2.5 5.5 8 3l5.5 2.5v5L8 13l-5.5-2.5zM2.5 5.5 8 8l5.5-2.5M8 8v5') };
+const STAT_MAX = { Health: 600, Damage: 16, Speed: 190, Crew: 4, Cargo: 20 };   // bars: share of the best in the game
+function specTile({ act, name, art, stats, cost, desc, warn, ok }) {
+  if (STAT_GRID === 'cost') {                        // (v1.12, hamilton) the price in three colored boxes, the facts below
+    const cg = costHtml(cost);
+    const st = stats.map(([k, v]) => `<span class="sp-st">+ ${k} <b>${v}</b></span>`).join('');
+    return `<button class="tile spec" data-act="${act}" type="button" aria-disabled="${ok ? 'false' : 'true'}">
+    <span class="t-name">${name}</span><span class="t-art">${art}</span>${cg}
+    <span class="sp-list"><span class="sp-g">${st}</span><span class="sp-d${warn ? ' warn' : ''}">• ${warn || desc}</span></span></button>`;
+  }
+  const st = STAT_GRID === 'list' ? stats.map(([k, v]) => `<span class="sp-st">+ ${k} <b>${v}</b></span>`).join('')
+    : `<span class="sg sg-${STAT_GRID}">${stats.map(([k, v, f]) => `<span class="sg-c">${STAT_GRID === 'icon' ? STAT_ICO[k] || '' : `<i>${STAT_AB[k] || k}</i>`}<b>${String(v).replace(/\/s$|\s.*$/, '')}</b>${STAT_GRID === 'bar' ? `<u><s style="width:${Math.round(Math.max(0.08, Math.min(1, f ?? 0)) * 100)}%"></s></u>` : ''}</span>`).join('')}</span>`;
+  const co = cost === 'free' ? '<span class="sp-co c-free">Free</span>' : Object.entries(cost).map(([k, v]) => `<span class="sp-co ${resources[k] < v ? 'c-no' : 'c-ok'}">- ${v} ${RES[k].name}</span>`).join('');
+  return `<button class="tile spec" data-act="${act}" type="button" aria-disabled="${ok ? 'false' : 'true'}">
+    <span class="t-name">${name}</span><span class="t-art">${art}</span>
+    <span class="sp-list"><span class="sp-g">${st}</span><span class="sp-g">${co}</span><span class="sp-d${warn ? ' warn' : ''}">• ${warn || desc}</span></span></button>`;
+}
+/* live numbers for this side: research and faction bonuses included */
+function shipStats(cls, team = 'p') {
+  const U = TEAMS[team].upgrades, k = HPK(team);
+  if (cls === 'fighter') { const G = FGUN[U.fGun || 1]; return { dmg: G.dmg / G.every, hp: FHULL[U.fHull || 1].hp * k, spd: SHIP.fighter.speed }; }
+  const C = CL({ cls, team });
+  if (cls === 'bomber') return { dmg: C.dmg / C.every, hp: SHIP.bomber.hp * k, spd: C.speed };
+  return { dmg: C.dps, hp: SHIP.viper.hp * k, spd: C.speed };     // viper: the beam's damage while it fires (hamilton)
+}
 const ROMAN = ['', 'I', 'II', 'III'];
 function talentTile(t) {
   const S = talentState(t), it = S.next || t.items[t.items.length - 1], N = NODE[it];
@@ -5639,7 +5735,7 @@ function upgradeHtml(m) {
 
   } else if (m.kind === 'base') {
     const top = TALENTS[baseTab] ? 'upgrades' : baseTab;
-    const tabs = `<div class="upg-tabs" role="tablist">${[['mining', 'Mining'], ['military', 'Military'], ['upgrades', 'Upgrades'], ['store', 'Store']].map(([k, n]) =>
+    const tabs = `<div class="upg-tabs" role="tablist">${[['mining', 'Mining'], ['military', 'Military'], ['upgrades', 'Upgrades'], ['store', 'Items']].map(([k, n]) =>
       `<button class="upg-tab${top === k ? ' on' : ''}" data-act="tab-${k}" type="button" role="tab" aria-selected="${top === k}">${n}${k === 'upgrades' && XPS.p.sp ? `<i class="sp-dot">${XPS.p.sp}</i>` : ''}</button>`).join('')}</div>`;
     const headT = `<div class="upg-head">${tabs}<button class="upg-x" data-act="toggle-up" type="button" aria-label="Close">${X_ICON}</button></div>`;
     if (TALENTS[baseTab]) {                         // Upgrades: Economy and Combat sub-tabs, one tile per line showing its next rank
@@ -5754,11 +5850,10 @@ function hangarTiles(tab) {
   let tiles = '';
   if (tab === 'military') {
     const full = queued('p') >= MAX_QUEUE;
-    for (const [cls, what] of [['fighter', 'dogfights'], ['bomber', 'heavy shells, splash'], ['viper', 'laser, never misses']]) {
-      const sf = shortBy(price(cls));
-      const fr = guideFree(cls);
-      tiles += tile({ act: 'build-' + cls, name: SHIP[cls].name + qIcon('fighters'), art: ART[cls], cost: fr ? FREE_TAG : costHtml(price(cls)),
-        note: full ? `Queue full · ${MAX_QUEUE} at most` : !unitRoom(cls) ? `At unit cap · waits in the queue` : `${BUILD_TIME[cls]}s to build · ${what}`, ok: (fr || !sf) && !full });
+    for (const [cls, what] of [['fighter', 'Blaster · dogfights other ships'], ['bomber', 'Heavy shells · splash, hits stations hardest'], ['viper', 'Laser · never misses, long range']]) {
+      const sf = shortBy(price(cls)), fr = guideFree(cls), S = shipStats(cls);
+      tiles += specTile({ act: 'build-' + cls, name: SHIP[cls].name + qIcon('fighters'), art: ART[cls], stats: [['Health', Math.round(S.hp), S.hp / 240], ['Damage', `${Math.round(S.dmg)}/s`, S.dmg / 16], ['Speed', Math.round(S.spd), S.spd / 190]],
+        cost: fr ? 'free' : price(cls), desc: `${what} · ${BUILD_TIME[cls]}s`, warn: full ? `Queue full · ${MAX_QUEUE} at most` : !unitRoom(cls) ? 'At unit cap · waits in the queue' : '', ok: (fr || !sf) && !full });
     }
     return tiles;
   }
@@ -5774,16 +5869,18 @@ function hangarTiles(tab) {
   {
     const full = queued('p') >= MAX_QUEUE, QF = `Queue full · ${MAX_QUEUE} at most`;
     const sh = shortBy(price('gatherer'));
-    if (freeGathOk('p')) tiles += tile({ act: 'buy-freegath', name: 'Gatherer' + qIcon('gath'), art: ART.gatherer, cost: '<span class="c-free">FREE</span>',
-      note: 'All yours were lost · launches now', ok: true });
-    else tiles += tile({ act: 'build-gath', name: 'Gatherer' + qIcon('gath'), art: ART.gatherer, cost: costHtml(price('gatherer')),
-      note: kindCapped('gatherer') ? `${MAX_GATH} Gatherers at most` : full ? QF : !unitRoom('gatherer') ? `At unit cap · waits in the queue` : `${BUILD_TIME.gatherer}s · comes with 1 harvester`, ok: !sh && !full && !kindCapped('gatherer') });
+    const gst = [['Health', Math.round(HP.gatherer * HPK('p')), 1], ['Speed', GATH_SPEED, GATH_SPEED / 190], ['Harvesters', harvPer(), harvPer() / 4]];
+    if (freeGathOk('p')) tiles += specTile({ act: 'buy-freegath', name: 'Gatherer' + qIcon('gath'), art: ART.gatherer, stats: gst, cost: 'free', desc: 'All yours were lost · launches now', ok: true });
+    else tiles += specTile({ act: 'build-gath', name: 'Gatherer' + qIcon('gath'), art: ART.gatherer, stats: gst, cost: price('gatherer'),
+      desc: `Mining base · comes with 1 harvester · ${BUILD_TIME.gatherer}s`, warn: kindCapped('gatherer') ? `${MAX_GATH} Gatherers at most` : full ? QF : !unitRoom('gatherer') ? 'At unit cap · waits in the queue' : '', ok: !sh && !full && !kindCapped('gatherer') });
     { const sh = shortBy(price('harvester')), g = harvRoom('p');
-      tiles += tile({ act: 'build-harv', name: 'Harvester', art: ART.harvester, cost: guideFree('harvester') ? FREE_TAG : costHtml(price('harvester')),
-        note: !g ? `Every Gatherer has ${harvPer()}` : full ? QF : !unitRoom('harvester') ? `At unit cap · waits in the queue` : `${BUILD_TIME.harvester}s · joins the nearest Gatherer with room`, ok: g && (guideFree('harvester') || !sh) && !full }); }
+      tiles += specTile({ act: 'build-harv', name: 'Harvester', art: ART.harvester, stats: [['Health', Math.round(HP.harvester * HPK('p')), HP.harvester / 600], ['Speed', Math.round(harvMax('p')), harvMax('p') / 190], ['Cargo', DEPOSIT + 5 * (upgrades.cargo || 0), (DEPOSIT + 5 * (upgrades.cargo || 0)) / 20]],
+        cost: guideFree('harvester') ? 'free' : price('harvester'), desc: `Mines rocks · joins a Gatherer with room · ${BUILD_TIME.harvester}s`,
+        warn: !g ? `Every Gatherer has ${harvPer()}` : full ? QF : !unitRoom('harvester') ? 'At unit cap · waits in the queue' : '', ok: g && (guideFree('harvester') || !sh) && !full }); }
     const sd = shortBy(price('drone'));
-    tiles += tile({ act: 'build-drone', name: 'Security Drone', art: ART.drone, cost: costHtml(price('drone')),
-      note: kindCapped('drone') ? `${MAX_DRONES} drones at most · ${MAX_GUARDS} per Gatherer` : full ? QF : !unitRoom('drone') ? `At unit cap · waits in the queue` : `${BUILD_TIME.drone}s · ${own(drones).length}/${MAX_DRONES} owned · guards a Gatherer`, ok: !sd && !full && !kindCapped('drone') });
+    tiles += specTile({ act: 'build-drone', name: 'Security Drone', art: ART.drone, stats: [['Health', Math.round(HP.drone * HPK('p')), HP.drone / 240], ['Damage', `${Math.round(DRONE.damage * 2 / DRONE.fireEvery)}/s`, DRONE.damage * 2 / DRONE.fireEvery / 16], ['Speed', DRONE.speed, DRONE.speed / 190]],
+      cost: price('drone'), desc: `Twin guns · guards a Gatherer · ${own(drones).length}/${MAX_DRONES} owned · ${BUILD_TIME.drone}s`,
+      warn: kindCapped('drone') ? `${MAX_DRONES} drones at most · ${MAX_GUARDS} per Gatherer` : full ? QF : !unitRoom('drone') ? 'At unit cap · waits in the queue' : '', ok: !sd && !full && !kindCapped('drone') });
   }
   return tiles;
 }
@@ -5900,7 +5997,7 @@ function updateHud() {
   const abil2 = $('abil2'); abil2.hidden = !ssel || !menuEl.hidden || endUp;
   document.body.classList.toggle('abon', !abil.hidden || !abil2.hidden);
   syncFtog(); renderInv();
-  { const ni = Object.values(inv).reduce((a, b) => a + b, 0); $('qn-i').textContent = ni; $('qn-i').hidden = !ni; document.querySelector('[data-q=inv]').setAttribute('aria-disabled', ni ? 'false' : 'true'); if (!ni && !$('inv').hidden && !(overUntil > time)) $('inv').hidden = true; }
+  { const ni = Object.values(inv).reduce((a, b) => a + b, 0); $('qn-i').textContent = ni; $('qn-i').hidden = !ni; document.querySelector('[data-q=inv]').classList.toggle('empty', !ni); if (!ni && !$('inv').hidden && !(overUntil > time)) $('inv').hidden = true; }
   document.body.classList.toggle('ab2', !abil2.hidden && !abil.hidden);
   if (ssel) { const jc = ssel.jumpCd || 0; abil2.setAttribute('aria-disabled', jc ? 'true' : 'false');
     $('ab2Lbl').textContent = jc ? `JUMP ${Math.ceil(jc)}s` : 'JUMP HOME'; $('ab2Fill').style.transform = `scaleX(${jc ? clamp(1 - jc / JUMP_CD, 0, 1) : 1})`; }
@@ -5923,7 +6020,7 @@ function updateHud() {
   }
   const nf = own(fighters).length;
   $('qn-f').textContent = nf; $('qn-f').hidden = !nf;
-  document.querySelector('[data-q=fighters]').setAttribute('aria-disabled', nf ? 'false' : 'true');
+  document.querySelector('[data-q=fighters]').classList.toggle('empty', !nf);
   document.querySelector('[data-q=scout]').setAttribute('aria-disabled', own(scouts).length ? 'false' : 'true');
   const ng = own(gatherers).length; $('qn-g').textContent = ng; $('qn-g').hidden = ng < 2;
   document.querySelector('[data-q=gath]').setAttribute('aria-disabled', ng ? 'false' : 'true');
@@ -6322,9 +6419,9 @@ bigMap.addEventListener('pointerdown', e => {
 });
 bigMap.addEventListener('pointerup', e => {
   e.stopPropagation();
-  if (bmDown && !bigMap.hidden) {
-    if (bmAt) { camFollow = null; stopCam(); cam.x = bmAt.x; cam.y = bmAt.y; clampCam(); }
-    openBigMap(false);
+  if (bmDown && !bigMap.hidden) {               // (v1.12, hamilton) a tap on the map moves the camera and the map stays open; X or a tap outside it closes it
+    if (bmAt) { camFollow = null; stopCam(); cam.x = bmAt.x; cam.y = bmAt.y; clampCam(); drawMini(); SFX.play('select'); }
+    else if (!e.target.closest('.bm-box') || e.target.closest('.bm-x')) openBigMap(false);
   }
   bmDown = false; bmAt = null;
 });
@@ -6451,10 +6548,11 @@ cv.addEventListener('pointerup', e => {
     const mi0 = u ? -1 : moduleAt(w.x, w.y), onBase = !u && mi0 < 0 && Math.hypot(w.x - base.x, w.y - base.y) < 125;
     const fa = !u && mi0 < 0 && !onBase ? pickAsteroid(w.x, w.y) : null;
     const fc = fa ? clusterOf(fa) : !u && mi0 < 0 && !onBase ? clusters.find(c => c.list.some(a => a.seen) && Math.hypot(c.x - w.x, c.y - w.y) < orbitRadius(c) - 40) : null;
-    const key = u ? 'u' + u.id : mi0 >= 0 ? 'm' + mi0 : onBase ? 'base' : fc ? 'c' + clusters.indexOf(fc) : null, now = performance.now();
+    const key = u ? 'u' + u.id : mi0 >= 0 ? 'm' + mi0 : onBase ? 'base' : fc ? 'c' + clusters.indexOf(fc) : own(fighters).some(f => f.sel) ? 'sp' : null, now = performance.now();
     const dbl = key && lastTap.key === key && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40;
     lastTap = dbl ? { key: null, t: 0 } : { key, t: now, x: e.clientX, y: e.clientY };
     if (u && dbl && u.sel) { openUpgradesFor(u); return; }          // double tap: straight to its upgrades
+    if (key === 'sp' && dbl && !guide.step) { attackMove(w.x, w.y); return; }   // (v1.12, hamilton) double tap open space: a battle zone
     if (fc && dbl) {                                                   // double tap a field: the nearest Gatherer goes to mine it
       if (own(gatherers).some(g => g.task === fc && g.sentAt > now - 600)) return;   // the first tap already sent one
       const g = own(gatherers).sort((a, b) => Math.hypot(a.x - fc.x, a.y - fc.y) - Math.hypot(b.x - fc.x, b.y - fc.y))[0];
@@ -6467,7 +6565,7 @@ cv.addEventListener('pointerup', e => {
     if (u) { const v = u.sel ? panelView : 'info'; clearSel(); u.sel = true; panelView = v; if (u.kind !== 'harvester') followUnit(u); return; }
     const mi = moduleAt(w.x, w.y);                      // your base or a module: drop any selection and open its menu
     if (mi >= 0) { clearSel(); selModule = mi; panelView = 'upgrades'; return; }      // one tap opens its turret menu
-    if (Math.hypot(w.x - base.x, w.y - base.y) < 125) { clearSel(); selBase = true; panelView = 'upgrades'; baseTab = 'mining'; return; }   // one tap opens the menu on Mining
+    if (Math.hypot(w.x - base.x, w.y - base.y) < 125) { clearSel(); selBase = true; panelView = 'upgrades'; return; }   // (v1.12, hamilton) one tap opens the menu on the tab you used last this match (Mining at the start)
     if (anySel()) { const gsel = own(gatherers).filter(g => g.sel); commandAt(w.x, w.y); if (fc) gsel.forEach(g => { if (g.task === fc) g.sentAt = now; }); } else clearSel();
     return;
   }
@@ -6617,7 +6715,7 @@ const MEDALS = [
   { id: 'full_crew', name: 'Full House', desc: 'Run 3 Gatherers with full crews', xp: 200 },
   { id: 'lvl20', name: 'Veteran', desc: 'Reach level 20 in one game', xp: 200 },
   { id: 'all_up', name: 'Fully Upgraded', desc: 'Buy every upgrade in one game', xp: 500 },
-  { id: 'items5', name: 'Quartermaster', desc: 'Use all five Store items in one game', xp: 200 },
+  { id: 'items5', name: 'Quartermaster', desc: 'Use all five items in one game', xp: 200 },
   { id: 'militia6', name: 'Pirate King', desc: 'Have 6 pirates riding with you', xp: 300 },
   { id: 'win1', name: 'First Victory', desc: 'Win a game', xp: 200 },
   { id: 'win_guild', name: 'Guild Victory', desc: 'Win as the Mining Guild', xp: 250 },
@@ -7184,6 +7282,7 @@ titleEl.addEventListener('click', e => {
   if (e.target.closest('#tGo')) startGame(null);
 });
 function startGame(mp) {
+  baseTab = 'mining'; upgSub = 'economy';            // (v1.12) the command center remembers its tab for one match only
   setup.name = playerName().slice(0, 16); $('tName').value = setup.name;
   if (!mp && !MP.server && !testDiff && (setup.mode === 'skirmish') !== SKIRMISH) {   // (v1.09) the other map size: reload into it and launch straight away
     try { sessionStorage.setItem('ew-world', setup.mode); sessionStorage.setItem('ew-go', '1'); localStorage.setItem('ew-setup', JSON.stringify(setup)); } catch (e) {}
@@ -7479,7 +7578,7 @@ function quickSelect(q) {
     clearSel(); closeFtog(); g.sel = true; glideTo(0, 0, g); return;
   }
   if (q === 'fighters') {                              // (v78) first press opens the type toggles with nothing picked; second press selects every attack ship; a press with all picked closes them
-    if (!own(fighters).length) return;
+    if (!own(fighters).length) { openStore('military'); return; }    // (v1.12, hamilton) no attack ships yet: straight to Military
     if (!ftogOn) { ftogOn = new Set(); applyFtog(); return; }
     const have = FT_CLS.filter(c => own(fighters).some(f => f.cls === c));
     if (have.every(c => ftogOn.has(c))) { closeFtog(); return; }
@@ -7816,7 +7915,10 @@ $('gSkip').onclick = () => { guideEnd(true); toast('Walkthrough skipped · turn 
 window.__ewTutRes = () => {};
 /* inventory: a small bar at the bottom of the screen with the items bought in the Store */
 let invKey = '';
-function toggleInv(v = $('inv').hidden) { if (v && !Object.values(inv).some(Boolean)) { toast('No items yet · buy them in the Store'); return; } $('inv').hidden = !v; invKey = ''; if (v) renderInv(); SFX.play('click'); }
+function openStore(tab = 'store') {                   // (v1.12, hamilton) no items yet: the items button takes you to the Store
+  clearSel(); closeFtog(); selModule = -1; selBase = true; panelView = 'upgrades'; baseTab = tab; panelKey = ''; SFX.play('click');
+}
+function toggleInv(v = $('inv').hidden) { if (v && !Object.values(inv).some(Boolean)) { openStore(); return; } $('inv').hidden = !v; invKey = ''; if (v) renderInv(); SFX.play('click'); }
 function renderInv() {
   const el = $('inv'); if (el.hidden) return;
   const live = TEAMS.p.overUntil > time ? Math.ceil(TEAMS.p.overUntil - time) : 0, cd = Math.ceil(itemWait()), k = Object.values(inv).join(',') + ':' + live + ':' + cd;
@@ -7830,7 +7932,7 @@ function renderInv() {
 $('inv').addEventListener('click', e => {
   const b = e.target.closest('[data-item]'); if (!b) return;
   if (b.dataset.item === 'close') { toggleInv(false); return; }
-  if (b.getAttribute('aria-disabled') === 'true' && !inv[b.dataset.item]) { toast(`No ${ITEMS[b.dataset.item].name} left · buy more in the Store`); return; }
+  if (b.getAttribute('aria-disabled') === 'true' && !inv[b.dataset.item]) { toast(`No ${ITEMS[b.dataset.item].name} left · buy more in Items`); return; }
   if (b.classList.contains('cd')) { itemBusy(); return; }
   if (!paused && b.getAttribute('aria-disabled') !== 'true') { useItem(b.dataset.item); invKey = ''; renderInv(); recalcRes(); }
 });
@@ -7996,7 +8098,7 @@ const SYNC_LAZY = new Set(['age', 'tAng']);              // (v1.05) turret aim: 
 const SYNC_UNITS = new Set(['gatherers', 'harvesters', 'drones', 'scouts', 'fighters']);
 const SYNC_NEVER = new Set(['parts']);                  // (v1.05) the black hole swirl: made on each screen (holeSwirl)
 const SYNC_DEAD = { ang: 0.04 };                          // (v1.05) tiny turns wait for the next full correction (every 5th send); x/y dead-band made ships jitter back
-const SYNC_FNS = ['commandAt', 'panel', 'useItem', 'dropItem', 'abilitySelected', 'jumpSelected', 'found', 'seen'];
+const SYNC_FNS = ['commandAt', 'amove', 'panel', 'useItem', 'dropItem', 'abilitySelected', 'jumpSelected', 'found', 'seen'];
 Object.assign(SYNC, { ping: {}, keys: {}, peerTeam: {}, out: new Map(), byId: new Map(), mirror: new Map(), arrIds: {}, tk: null, n: 0, acc: 0, seenSent: new Set(), seenT: 0, gx: {} });
 
 /* the world through another side's eyes: that side becomes 'p' (run it again to swap back) */
@@ -8141,6 +8243,7 @@ function hostHeard(d, peer) {
   const sel = { u: (Array.isArray(s.u) ? s.u.slice(0, 80) : []).map(obj).filter(u => u && (u.team || 'p') === S), b: s.b === true, m: [0, 1, 2, 3].includes(s.m) ? s.m : -1 };
   runAs(S, sel, () => {
     if (d.fn === 'commandAt') { if (typeof args[0] === 'number' && typeof args[1] === 'number') REAL.commandAt(args[0], args[1], args[2] || undefined); }
+    else if (d.fn === 'amove') { if (typeof args[0] === 'number' && typeof args[1] === 'number') attackMoveDo(sel.u.filter(u => fighters.includes(u)), args[0], args[1]); }   // (v1.12)
     else if (d.fn === 'panel') { if (typeof args[0] === 'string' && SYNC_ACT.test(args[0]) && panelModel()) panelAct(args[0]); }
     else if (d.fn === 'useItem') { if (ITEMS[args[0]]) REAL.useItem(args[0]); }
     else if (d.fn === 'dropItem') { if (ITEMS[args[0]] && typeof args[1] === 'number' && typeof args[2] === 'number') REAL.dropItem(args[0], args[1], args[2]); }
