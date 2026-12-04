@@ -61,6 +61,65 @@ canvas{position:fixed;inset:0;width:100%;height:100%;height:var(--fullh,100%);di
 .topbar .sep{width:1px;height:14px;background:rgba(255,255,255,.15)}
 .topbar .units .lbl2{font-family:var(--display);font-size:11px;letter-spacing:.12em;color:var(--dim)}
 .topbar .units b.full{color:#ffb86b}
+/* (v1.09) Commander profile, victory screen, threat and mode pickers */
+#endBox{width:min(440px,calc(100vw - 24px));max-height:calc(100% - 32px);overflow:auto;overscroll-behavior:contain}
+#endBox.win #endTitle{color:#ffe08a;text-shadow:0 0 18px rgba(255,210,63,.45)}
+.end-rank{border:1.5px solid var(--holo-dim);border-radius:12px;padding:10px 12px;margin:0 0 10px;text-align:left}
+.end-rank.up{animation:erUp 1.2s ease-out}
+@keyframes erUp{0%{border-color:#ffd23f;box-shadow:0 0 0 0 rgba(255,210,63,.7)}40%{border-color:#ffd23f;box-shadow:0 0 26px 4px rgba(255,210,63,.45)}100%{border-color:var(--holo-dim);box-shadow:none}}
+.er-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 13px var(--display);color:#fff2d6;letter-spacing:.04em}
+.er-top span{font:11px var(--mono);color:var(--holo-dim);font-variant-numeric:tabular-nums}
+.er-bar{height:8px;border-radius:4px;background:rgba(111,211,255,.12);margin:7px 0 7px;overflow:hidden}
+.er-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6fd3ff,#c9a6ff);border-radius:4px}
+.er-gain{font:700 15px var(--display);color:#c9a6ff;letter-spacing:.04em}
+.er-parts{font:11px var(--mono);color:var(--holo-dim);margin-top:2px}
+.er-notes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font:12px var(--display);color:#cfe8ff}
+.er-notes:empty{display:none}
+.er-notes .eg{color:#ffd23f}
+.end-medals{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.em-chip{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--display);color:#ffe08a;border:1.5px solid rgba(255,210,63,.6);border-radius:999px;padding:4px 10px 4px 6px}
+.em-chip svg,.cm-m svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;flex:none}
+.end-mvp{font:13px var(--display);color:#cfe8ff;margin:0 0 8px;text-align:left}
+.end-mvp b{color:#ffd23f}
+.end-bests{font:12px var(--display);color:#cfe8ff;margin:-8px 0 12px;text-align:left}
+.nb{font:700 9px var(--display);letter-spacing:.12em;color:#24082f;background:#ffd23f;border-radius:4px;padding:1px 4px;margin-left:5px;font-style:normal;vertical-align:1px}
+#endMore{margin:0 0 12px}
+#endChart{display:block;position:static;width:100%;height:120px}
+.inv-slot.cd{opacity:.45}
+.t-rank{margin:-18px 0 22px;font:600 12px var(--display);letter-spacing:.08em;color:#c9a6ff;min-height:1em}
+.t-seg.t-seg4{grid-template-columns:repeat(4,1fr)}
+.t-seg.t-seg2{grid-template-columns:repeat(2,1fr)}
+.t-seg.t-seg4 button{font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px}
+.t-seg button.lock{opacity:.45;border-style:dashed}
+.t-seg button svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+#tFoesF.off{opacity:.4}
+.title.cmd{place-items:start center}
+.cm-body{display:flex;flex-direction:column;gap:10px;text-align:left}
+.cm-body .t-lbl{text-align:left;margin-top:4px}
+.cm-rank{border:1.5px solid var(--holo);border-radius:14px;padding:12px 14px;background:rgba(6,18,54,.55)}
+.cm-rn{font:700 22px var(--display);letter-spacing:.08em;color:#fff2d6}
+.cm-rs{font:11px var(--mono);color:var(--holo-dim);margin-top:3px}
+.cm-bar{height:8px;border-radius:4px;background:rgba(111,211,255,.12);margin:8px 0 2px;overflow:hidden}
+.cm-bar i{display:block;height:100%;background:linear-gradient(90deg,#6fd3ff,#c9a6ff)}
+.cm-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cm-stats div{border:1.5px solid var(--holo-dim);border-radius:10px;padding:6px 4px;text-align:center;background:rgba(6,18,54,.45)}
+.cm-stats b{display:block;font:700 16px var(--display);color:#fff2d6;font-variant-numeric:tabular-nums}
+.cm-stats span{font:10px var(--display);color:var(--holo-dim);letter-spacing:.04em}
+.cm-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cm-t{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border:1.5px solid var(--holo-dim);border-radius:10px;background:rgba(6,18,54,.55);color:var(--holo);cursor:pointer;font:600 11px var(--display)}
+.cm-t.on{border-color:var(--holo);background:rgba(111,211,255,.18);box-shadow:0 0 12px rgba(111,211,255,.3)}
+.cm-t.lock{opacity:.45;border-style:dashed}
+.cm-t small{font:10px var(--mono);color:var(--holo-dim);min-height:12px}
+.cm-sw{display:flex;gap:2px;height:6px;width:70%}
+.cm-sw b{flex:1;border-radius:2px}
+.cm-medals{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.cm-m{display:grid;grid-template-columns:18px 1fr;column-gap:6px;align-items:center;border:1.5px dashed rgba(111,211,255,.25);border-radius:10px;padding:6px 8px;color:rgba(111,211,255,.4)}
+.cm-m b{font:600 12px var(--display)}
+.cm-m span{grid-column:2;font:10px var(--display);color:rgba(207,232,255,.45)}
+.cm-m.got{border-style:solid;border-color:rgba(255,210,63,.55);color:#ffd23f}
+.cm-m.got span{color:rgba(255,241,200,.75)}
+.cm-m svg{grid-row:span 2}
+@media (max-width:420px){.cm-stats{grid-template-columns:repeat(3,1fr)}.cm-medals{grid-template-columns:1fr}.cm-tiles{grid-template-columns:repeat(3,1fr)}}
 .end-stats{width:100%;border-collapse:collapse;margin:0 0 16px;font:12px var(--mono);color:#cfe8ff}
 .end-stats th{font:700 11px var(--display);letter-spacing:.1em;color:var(--holo);text-align:right;padding:4px 6px}
 .end-stats td{padding:5px 6px;border-top:1px solid rgba(111,211,255,.15);text-align:right;font-variant-numeric:tabular-nums}
@@ -179,6 +238,7 @@ body.abon #inv{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 #tut{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 24px));z-index:40;padding:10px 12px 12px;border-radius:14px;
   background:var(--holo-bg);border:1.5px solid var(--holo);box-shadow:0 0 22px rgba(111,211,255,.35);color:#d8eeff;animation:tutIn .25s ease-out;user-select:none;-webkit-user-select:none}
 #tut[hidden]{display:none}
+body:has(#endBox:not([hidden])) #guide{display:none!important}
 #guide{position:fixed;left:50%;bottom:calc(max(9vh, 72px) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 10px;border-radius:30px;
   background:linear-gradient(90deg,rgba(6,18,54,.94),rgba(30,12,48,.94));border:2px solid #ffd38a;box-shadow:0 0 28px rgba(255,211,138,.35),0 10px 30px rgba(0,0,0,.45);color:#fff;font:700 22px var(--display);letter-spacing:.04em;white-space:nowrap;animation:gIn .35s ease-out;max-width:calc(100vw - 24px)}
 #guide[hidden]{display:none}
@@ -653,7 +713,15 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
 <div class="upg menu" id="endBox" hidden role="dialog" aria-label="Game over">
   <div class="upg-head"><span id="endTitle">Victory</span></div>
   <div class="p-sub" id="endText" style="margin:6px 0 12px"></div>
+  <div class="end-rank" id="endRank" hidden><div class="er-top"><b id="erName"></b><span id="erNum"></span></div><div class="er-bar"><i id="erFill"></i></div>
+    <div class="er-gain" id="erGain"></div><div class="er-parts" id="erParts"></div><div class="er-notes" id="erNotes"></div></div>
+  <div class="end-medals" id="endMedals" hidden></div>
+  <div class="end-mvp" id="endMvp" hidden></div>
   <table class="end-stats" id="endStats"></table>
+  <div class="end-bests" id="endBests" hidden></div>
+  <div id="endMore" hidden><canvas id="endChart" aria-label="Fleet size and resources gathered over the match, per side"></canvas></div>
+  <button class="m-btn" id="endShare" type="button" hidden>Share result</button>
+  <div style="height:8px"></div>
   <button class="m-btn primary" id="endAgain" type="button">Play again</button>
   <div style="height:8px"></div>
   <button class="m-btn" id="endWatch" type="button">Keep watching</button>
@@ -663,7 +731,8 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div><div class="t-ver" id="tVer">v1.06</div>
+    <p class="t-rank" id="tRank"></p>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tCmdBtn" type="button">Commander</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div><div class="t-ver" id="tVer">v1.09</div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -682,6 +751,7 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
       <button class="t-btn primary" id="lbReady" type="button" aria-pressed="false">Ready</button>
       <button class="t-back" id="lbLeave" type="button">Leave lobby</button>
     </div>
+    <div class="t-step" id="tCmd" hidden><div class="cm-body" id="tCmdBody"></div><button class="t-back" id="tCmdBack" type="button">Back</button></div>
     <div class="t-step" id="tSetup" hidden>
       <div class="t-lbl">Faction</div>
       <div class="t-facs" id="tFacs" role="radiogroup" aria-label="Faction"></div>
@@ -692,7 +762,11 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
           <div class="t-dd" id="tDd"><button type="button" class="t-dd-btn" id="tDdBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tColLbl tDdBtn"></button>
             <div class="t-dd-list" id="tColors" role="listbox" aria-labelledby="tColLbl" hidden></div></div></div>
       </div>
-      <div class="t-field"><span class="t-lbl">Enemies</span>
+      <div class="t-field"><span class="t-lbl">Mode</span>
+      <div class="t-seg t-seg2" id="tMode" role="radiogroup" aria-label="Mode"><button type="button" data-mode="standard" role="radio">Standard</button><button type="button" data-mode="skirmish" role="radio">Skirmish</button></div></div>
+      <div class="t-field"><span class="t-lbl">Threat</span>
+      <div class="t-seg t-seg4" id="tThreat" role="radiogroup" aria-label="Threat level"></div></div>
+      <div class="t-field" id="tFoesF"><span class="t-lbl">Enemies</span>
       <div class="t-seg" id="tFoes" role="radiogroup" aria-label="Number of enemies">
         <button type="button" data-foes="1" class="on" role="radio" aria-checked="true">1</button><button type="button" data-foes="2" role="radio" aria-checked="false">2</button><button type="button" data-foes="3" role="radio" aria-checked="false">3</button></div></div>
       <button class="t-btn primary" id="tGo" type="button">Launch</button>
@@ -749,15 +823,20 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.06';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.09';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
 
 /* ---------- World ---------- */
-const HALF = 4000;                 // map is 8000 x 8000; your base sits at (0,0) somewhere on it
-/* where the map's center is, seen from your base: a new random spot every game */
-const MC = (() => { const a = rand(0, TAU), d = rand(1400, 2900); return { x: -Math.cos(a) * d, y: -Math.sin(a) * d }; })();
+/* (v1.09) Skirmish games are built on a smaller map: the page reloads into it when you launch one (see startGame) */
+const SKIRMISH = (() => { try { const v = sessionStorage.getItem('ew-world') === 'skirmish'; sessionStorage.removeItem('ew-world'); return v; } catch (e) { return false; } })();
+const HALF = SKIRMISH ? 2600 : 4000;   // map is 8000 x 8000 (Skirmish 5200 x 5200); your base sits at (0,0) somewhere on it
+/* (v1.09) every station sits on one ring around the map's center, evenly spaced, so no seat starts nearer the middle.
+   Slot 0 is you, slot 2 (straight across) the first rival, then slots 1 and 3. */
+const RING = { r: SKIRMISH ? 1500 : 2500, a0: rand(0, TAU) };
+const MC = { x: -Math.cos(RING.a0) * RING.r, y: -Math.sin(RING.a0) * RING.r };
+const ringSpot = k => ({ x: MC.x + Math.cos(RING.a0 + k * Math.PI / 2) * RING.r, y: MC.y + Math.sin(RING.a0 + k * Math.PI / 2) * RING.r });
 const MOD_DIST = 430;              // hub center -> module center
 const GEN_R = 92;
 const cam = { x: 0, y: 40, z: 0.8 };
@@ -807,19 +886,7 @@ const er = a => a.r * rockScale(a);
 let base = { hp: 1000, maxHp: 1000, x: 0, y: 0 };
 /* the computer players' stations (up to 3): far across the map and away from each other. The first is the farthest from you. */
 const AI_IDS = ['ai', 'ai2', 'ai3'];
-const AI_BASES = (() => {
-  const placed = [{ x: 0, y: 0 }], out = [];
-  for (let n = 0; n < 3; n++) {
-    let best = null, bs = -1;
-    for (let k = 0; k < 500; k++) {
-      const x = MC.x + rand(-HALF + 900, HALF - 900), y = MC.y + rand(-HALF + 900, HALF - 900);
-      const sc = Math.min(...placed.map(p => Math.hypot(x - p.x, y - p.y) * (p.x === 0 && p.y === 0 ? 0.8 : 1)));   // keep the most room from every station
-      if (sc > bs) { bs = sc; best = { x, y }; }
-    }
-    placed.push(best); out.push({ hp: 1000, maxHp: 1000, seen: false, x: best.x, y: best.y });
-  }
-  return out;
-})();
+const AI_BASES = [2, 1, 3].map(k => { const p = ringSpot(k); return { hp: 1000, maxHp: 1000, seen: false, x: Math.round(p.x), y: Math.round(p.y) }; });   // (v1.09) the ring, see RING
 const aiBase = AI_BASES[0];
 const ALL_BASES = () => [base, ...AI_BASES];
 const farFromBases = (x, y, d) => ALL_BASES().every(B => Math.hypot(x - B.x, y - B.y) > d);
@@ -827,8 +894,9 @@ const farFromBases = (x, y, d) => ALL_BASES().every(B => Math.hypot(x - B.x, y -
 /* Asteroid clusters: one per resource, spread around the base at random angles and distances */
 const clusters = [];
 const asteroids = [];
-function makeCluster(type, cx, cy, pop) {
-  const c = { type, x: cx, y: cy, list: [] };
+const GEODE = { chance: 0.035, amt: 300, pay: 150, ether: 80, xp: 60 };
+function makeCluster(type, cx, cy, pop, geodes) {
+  const c = { type, x: cx, y: cy, list: [], geodes };
   // metal fields are big, water medium, crystal small (crystal is the scarce one)
   const n = { metal: 8, water: 6, crystal: 4 }[type] + Math.floor(Math.random() * 3);
   let tries = 0;
@@ -839,6 +907,7 @@ function makeCluster(type, cx, cy, pop) {
     if (Math.abs(x - MC.x) > HALF - 80 || Math.abs(y - MC.y) > HALF - 80) continue;
     if (c.list.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r + 14)) continue;
     const ast = makeAsteroid(x, y, r, type);
+    if (Math.random() < (c.geodes ? 0.35 : GEODE.chance)) { ast.geode = true; ast.amt = ast.max = GEODE.amt; }   // (v1.09) a rare Ether geode: holds 3x, pays a jackpot when cracked
     if (pop) ast.grow = -rand(0, 0.4);    // pops in from nothing after the anomaly bursts
     c.list.push(ast); asteroids.push(ast);
   }
@@ -1041,7 +1110,7 @@ const UNIT_COST = { gatherer: 1, drone: 1, harvester: 1, scout: 1, fighter: 1, b
 const MAX_SCOUTS = 1;
 /* factions: picked on the title screen (the computer players pick at random) */
 const FACTIONS = {
-  guild:   { name: 'Mining Guild',    c: '#ffd23f', perks: ['+10% mining speed', '4 harvesters per Gatherer · start with 2', '+50% XP from mining'], desc: 'Old prospectors who know every rock in the belt. Their crews strip a field faster than anyone.' },
+  guild:   { name: 'Mining Guild',    c: '#ffd23f', perks: ['+10% mining speed', '4 harvesters per Gatherer · start with 2', '+25% XP from mining'], desc: 'Old prospectors who know every rock in the belt. Their crews strip a field faster than anyone.' },
   sol:     { name: 'Sol Alliance',    c: '#8fe4ff', perks: ['+10% health on everything', 'Turrets start at Armor II'], desc: 'A disciplined fleet from the inner worlds. Everything they build is made to last.' },
   bank:    { name: 'Galactic Bank',   c: '#7dffb2', perks: ['Start with 10% more resources', 'Start with 1 skill point'], desc: 'Financiers of the frontier. They start rich and a step ahead.' },
   militia: { name: 'Spacing Militia', c: '#ff9f1a', perks: ['Pirates join you instead of attacking (free, no unit cap)', 'Destroying ships pays out resources'], desc: 'Outlaws and mercenaries. Pirates fly with them, and every kill pays.' },
@@ -1159,19 +1228,20 @@ function setAim(id) {
 }
 function dropItem(id, x, y) {
   if (!inv[id]) { setAim(null); return false; }
-  inv[id]--; setAim(null); invKey = ''; renderInv(); SFX.play('item_' + id);
-  if (id === 'blackhole') { holes.push({ x, y, t: 0, parts: [] }); toast('Black hole opening'); }
+  if (itemBusy()) { setAim(null); return false; }
+  inv[id]--; TEAMS.p.itemReady = time + ITEM_CD; medalEvent('item', id); setAim(null); invKey = ''; renderInv(); SFX.play('item_' + id);
+  if (id === 'blackhole') { holes.push({ x, y, t: -HOLE.warn, parts: [], hit: [] }); toast('Black hole opening'); }
   if (id === 'bounty') hirePirates(x, y);
   pings.push({ x, y, t: 0, c: id === 'blackhole' ? '#c08bff' : '#ffb347' });
   return true;
 }
 /* Black Hole: about 7s of pull. Ships (anyone's, yours included) are dragged in and crushed at the core.
    Command centers, modules and Gatherers (and harvesters docked on them) are too heavy to move. */
-const HOLE = { R: 700, core: 60, dur: 7, grow: 0.8, fade: 6.2 };
+const HOLE = { R: 700, core: 60, dur: 7, grow: 0.8, fade: 6.2, warn: 1, bite: 0.6 };   // (v1.09) warn: 1s of a flashing ring before the pull; bite: share of max hull the core tears off, once per ship
 const holes = [];
 const HOLE_COLS = ['#ffffff', '#e6c8ff', '#b98bff', '#ff5ad1', '#6fd3ff', '#ffd23f', '#ff8a3d'];
 const holeFrom = h => (h.src = h.src || { team: 'p', kind: 'hole', x: h.x, y: h.y });
-function holePower(h) { return h.t < HOLE.grow ? h.t / HOLE.grow : h.t > HOLE.fade ? Math.max(0, (HOLE.dur - h.t) / (HOLE.dur - HOLE.fade)) : 1; }
+function holePower(h) { return h.t < 0 ? 0 : h.t < HOLE.grow ? h.t / HOLE.grow : h.t > HOLE.fade ? Math.max(0, (HOLE.dur - h.t) / (HOLE.dur - HOLE.fade)) : 1; }
 /* the accretion swirl: pixels spiral inward and vanish at the core. (v1.05) Pure looks: each screen makes its own, never sent */
 function holeSwirl(h, dt, P = holePower(h)) {
   const parts = h.parts || (h.parts = []);
@@ -1187,11 +1257,12 @@ function updateHoles(dt) {
     for (const u of allShips()) {
       if (u.kind === 'gatherer' || (u.kind === 'harvester' && (u.state === 'docked' || u.state === 'dock'))) continue;
       const dx = h.x - u.x, dy = h.y - u.y, d = Math.hypot(dx, dy); if (d > HOLE.R || d < 1e-3) continue;
-      if (d < HOLE.core * (0.5 + 0.5 * P) && P > 0.3) { u.ghost = false; damage(u, 1e6, holeFrom(h)); continue; }
+      if (d < HOLE.core * (0.5 + 0.5 * P) && P > 0.3) { const hit = h.hit || (h.hit = []); if (!hit.includes(u.id)) { hit.push(u.id); if ((u.team || 'p') !== 'p' && (h.foes = (h.foes || 0) + 1) >= 5) medalEvent('hole'); u.ghost = false; damage(u, u.maxHp * HOLE.bite, holeFrom(h)); } continue; }
       const pull = P * (90 + 520 * Math.pow(1 - d / HOLE.R, 1.6)), sw = P * 140 * (1 - d / HOLE.R);   // inward pull, plus a swirl
       u.x += (dx / d * pull - dy / d * sw) * dt; u.y += (dy / d * pull + dx / d * sw) * dt;
       if (u.speed) u.speed *= Math.max(0, 1 - dt * 1.5 * P * (1 - d / HOLE.R));
     }
+    if (h.t < 0) { holeSwirl(h, dt, 0); continue; }   // (v1.09) the warning second: nothing pulls yet
     for (const r of drifters.slice()) { const dx = h.x - r.x, dy = h.y - r.y, d = Math.hypot(dx, dy); if (d > HOLE.R) continue;
       if (d < HOLE.core + r.r * 0.5) { crushDrifter(r); continue; } const pull = P * 300 * (1 - d / HOLE.R); r.x += dx / d * pull * dt; r.y += dy / d * pull * dt; }
     holeSwirl(h, dt, P);
@@ -1215,6 +1286,11 @@ function drawHoles(t) {
   for (const h of holes) {
     if (!onScreen(h.x, h.y, HOLE.R)) continue;
     const P = holePower(h);
+    if (h.t < 0) {                                       // (v1.09) the warning: a flashing ring where the pull will reach
+      const k = 0.5 + 0.5 * Math.sin(t * 18); ctx.save(); ctx.setLineDash([16, 12]); ctx.lineDashOffset = t * 80;
+      ctx.strokeStyle = `rgba(255,90,209,${0.35 + 0.5 * k})`; ctx.lineWidth = 3 / cam.z; ctx.beginPath(); ctx.arc(h.x, h.y, HOLE.R * (1.15 + h.t * 0.15), 0, TAU); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = `rgba(255,240,255,${0.6 + 0.4 * k})`; ctx.beginPath(); ctx.arc(h.x, h.y, 6 + 6 * k, 0, TAU); ctx.fill(); ctx.restore();
+    }
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const q of h.parts || []) {                     // each pixel with a short tail along its spiral
       const x = h.x + Math.cos(q.a) * q.r, y = h.y + Math.sin(q.a) * q.r, near = 1 - q.r / (HOLE.R * 1.05);
@@ -1236,13 +1312,13 @@ function drawHoles(t) {
 }
 /* Pirate Bounty: six pirates (any mix) jump in around the spot and attack whatever is there, any side's ships included.
    A Militia player's ships are left alone, but these hired guns never sign on. Near a station they go after it too. */
-const HIRED = { n: 6, hp: 2, stay: 100 };
+const HIRED = { n: 6, hp: 1, stay: 100 };   // (v1.09) hired guns fly at full strength (stock hull, stock guns): no pirate softening
 function hirePirates(x, y) {
   const near = Object.values(TEAMS).filter(T => !T.base.gone && T.base.hp > 0).sort((a, b) => Math.hypot(a.base.x - x, a.base.y - y) - Math.hypot(b.base.x - x, b.base.y - y))[0];
   const H = { x, y, born: time, siege: near && Math.hypot(near.base.x - x, near.base.y - y) < 1300 && !(near.id === 'p' && facOf('p') === 'militia') ? near.id : null };
   for (let k = 0; k < HIRED.n; k++) {
     const a = k / HIRED.n * TAU + rand(-0.2, 0.2), r = rand(650, 800), f = makePirate(x + Math.cos(a) * r, y + Math.sin(a) * r, a + Math.PI);
-    f.maxHp = f.hp = f.maxHp * HIRED.hp; f.hired = H; f.siege = H.siege; f.hunting = true; f.post = { x, y }; f.state = 'raid'; f.dest = { x: x + rand(-120, 120), y: y + rand(-120, 120) };
+    f.maxHp = f.hp = Math.round((f.stockHp || f.maxHp) * HIRED.hp); f.full = true; f.hired = H; f.siege = H.siege; f.hunting = true; f.post = { x, y }; f.state = 'raid'; f.dest = { x: x + rand(-120, 120), y: y + rand(-120, 120) };
     if (inSight(f.x, f.y, 200) || onScreen(f.x, f.y, 0)) { flashes.push({ x: f.x, y: f.y, t: 0, c: '#ffb347', r: 60 }); hyperStreak(f.x, f.y, a, '#ffb347'); }
   }
   toast('Bounty posted · pirates inbound');
@@ -1264,12 +1340,16 @@ function buyItem(id) {
   const I = ITEMS[id]; if (!I || inv[id] >= INV_MAX || !canAfford(I.cost)) return false;
   pay(I.cost); inv[id]++; toast(`${I.name} added to your inventory`); return true;
 }
+const ITEM_CD = 20;                                   // (v1.09) one item every 20 seconds, any kind
+const itemWait = () => Math.max(0, (TEAMS.p.itemReady ?? -1) - time);
+function itemBusy() { const w = itemWait(); if (w > 0) { toast(`Items recharging · ${Math.ceil(w)}s`); return true; } return false; }
 function useItem(id) {
   const I = ITEMS[id]; if (!I) return false;
   if (!inv[id]) { toast(`No ${I.name} left · buy more in the Store`); return false; }
+  if (itemBusy()) return false;
   if (id === 'overcharge' && TEAMS.p.overUntil > time) { toast('Overcharge is already running'); return false; }
   if (I.aim) { setAim(aiming === id ? null : id); return false; }     // aimed items are spent when you pick the spot
-  inv[id]--; SFX.play('item_' + id);
+  inv[id]--; SFX.play('item_' + id); TEAMS.p.itemReady = time + ITEM_CD; medalEvent('item', id);
   if (id === 'repair') {
     let n = 0;
     for (const u of allShips()) if ((u.team || 'p') === 'p' && u.hp < u.maxHp) { u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.5); n++; if (seenByYou(u, 40)) for (let k = 0; k < 6; k++) repairSpark(u.x + rand(-18, 18), u.y + rand(-18, 18)); }
@@ -1295,7 +1375,7 @@ const PIRATE_BOUNTY = { fighter: { metal: 25, water: 15, crystal: 10 }, bomber: 
 const PIRATE_CLS = ['fighter', 'bomber', 'viper'];
 function makePirate(x, y, ang, cls = PIRATE_CLS[Math.floor(Math.random() * 3)]) {
   const f = makeFighter(x, y, ang, 'px', cls), k = pirK();
-  f.pirate = true; f.maxHp = f.hp = Math.max(1, Math.round(f.hp * k.hp * PIRATE_CLS_K[cls].hp)); f.born = time;
+  f.stockHp = f.hp; f.pirate = true; f.maxHp = f.hp = Math.max(1, Math.round(f.hp * k.hp * PIRATE_CLS_K[cls].hp)); f.born = time;
   return f;
 }
 const harvMax = (team = 'p') => BASE_SPEED * SPEED_TIERS[TEAMS[team].upgrades.speedTier].mult;
@@ -1403,7 +1483,7 @@ const enemyStructs = T => Object.keys(TEAMS).filter(t => t !== T).flatMap(teamSt
 let gameOver = null;
 const STATS = Object.fromEntries(['p', ...AI_IDS].map(t => [t, { mined: 0, built: 0, lost: 0, kills: 0, mods: 0 }]));
 /* experience: every side earns XP by mining, fighting, discovering and doing missions; each level gives skill points (SP) for upgrades */
-const XP = { guildMine: 1.5, per10: 1, field: 15, salvage: 40, rescue: 60, pirate: 12, module: 50, turret: 12, generator: 120,
+const XP = { guildMine: 1.25, per10: 1, field: 15, salvage: 40, rescue: 60, pirate: 12, module: 50, turret: 12, generator: 120,
   kill: { harvester: 3, scout: 8, drone: 8, fighter: 10, viper: 12, bomber: 15, gatherer: 40 } };
 const SP_TOTAL = 44;                                  // every upgrade rank together
 const MAX_LVL = 1 + SP_TOTAL;                         // one SP per level: the last level buys the last rank
@@ -2282,7 +2362,18 @@ function drawAsteroid(a, hover) {
     ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, a.r * 1.9, 0, TAU); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
   }
+  if (a.geode) {                                       // (v1.09) geode: a pulsing gold and violet glow with a few sparkles
+    const tt = performance.now() / 1000, k = 0.6 + 0.4 * Math.sin(tt * 3 + a.x * 0.01);
+    ctx.globalCompositeOperation = 'lighter';
+    const gg = ctx.createRadialGradient(0, 0, a.r * 0.2, 0, 0, a.r * 2.4);
+    gg.addColorStop(0, `rgba(255,220,120,${0.45 * k})`); gg.addColorStop(0.5, `rgba(190,120,255,${0.25 * k})`); gg.addColorStop(1, 'rgba(190,120,255,0)');
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, a.r * 2.4, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
   drawFacets(ctx, R, a.pts, a.pk, a.inner, a.rot, a.flecks);
+  if (a.geode) { const tt = performance.now() / 1000; ctx.fillStyle = '#fff1a8';
+    for (let i = 0; i < 4; i++) { const q = tt * 1.7 + i * 1.9, on = Math.sin(q * 2.3) > 0.2; if (!on) continue; const rr = a.r * (0.3 + 0.5 * ((i * 0.37) % 1)), aa = i * 1.7 + tt * 0.3;
+      const x = Math.cos(aa) * rr, y = Math.sin(aa) * rr; ctx.fillRect(Math.round(x - 1), Math.round(y - 3), 2, 6); ctx.fillRect(Math.round(x - 3), Math.round(y - 1), 6, 2); } }
   ctx.restore();
 }
 
@@ -2712,14 +2803,18 @@ function emitMining(h) {
 }
 
 /* engine trails: plain single-color dots that drift back and fade */
+let trailN = 0;
 function emitTrail(u, dt, spots, back, color, size, life, rate) {
   if (!seenByYou(u, 100)) return;
+  const st = trailStyleOf(u);
   const n = Math.max(1, Math.round(rate * dt));
   const c = Math.cos(u.ang), s = Math.sin(u.ang);
   for (let i = 0; i < n; i++) {
     const side = spots[Math.floor(Math.random() * spots.length)];
     const x = u.x + c * back - s * side, y = u.y + s * back + c * side;
     const sp = rand(4, 12), dir = u.ang + Math.PI + rand(-0.08, 0.08);
+    if (st) { const o = trailFx(st, trailN++, color), w = o.w || 0, xs = x - s * w, ys = y + c * w, sp2 = o.sp || 0, d2 = rand(0, TAU), lf = life * (o.l || 1);   // (v1.09) trail styles
+      addP({ kind: 'dust', x: xs, y: ys, vx: Math.cos(dir) * sp + Math.cos(d2) * sp2, vy: Math.sin(dir) * sp + Math.sin(d2) * sp2, drag: sp2 ? 0.95 : 0.99, life: lf, max: lf, c: o.c, s: size + (o.s || 0) }); continue; }
     addP({ kind: 'dust', x, y, vx: Math.cos(dir) * sp, vy: Math.sin(dir) * sp, drag: 0.99, life, max: life, c: color, s: size });
   }
 }
@@ -2734,7 +2829,21 @@ function addChunk(x, y, R, dir, sp, size) {
 
 /* the asteroid gets crushed: a dense burst of hundreds of small colored streaks flying out in every direction */
 const ACCENTS = ['#ffd23f', '#7dff8a', '#5fd8ff', '#ff5fd2', '#ff8a3d'];
+function geodeJackpot(a) {                             // (v1.09) the cracked geode pays out on the spot
+  const t = a.crackedBy; if (!t || !TEAMS[t] || SYNC.role === 'client') return;
+  const got = [[a.type, GEODE.pay], ['crystal', GEODE.ether]].map(([k, v]) => [k, bankPut(t, k, v)]).filter(([, v]) => v > 0);
+  addXP(t, GEODE.xp, a.x, a.y); medalEvent('geode', t);
+  if (t !== 'p') return;
+  recalcRes(); got.forEach(([k]) => bump(k));
+  if (inSight(a.x, a.y, 300)) {
+    boom(a.x, a.y, 900, 260, ['#fff1a8', '#ffd23f', '#ffffff', '#c9a6ff', '#b685ff', RES[a.type].ui]);
+    flashes.push({ x: a.x, y: a.y, t: 0, c: '#fff1a8', r: 220 }); shake.t = Math.max(shake.t, 0.3); shake.amp = Math.max(shake.amp, 8);
+    floaters.push({ x: a.x, y: a.y - 70, t: 0, text: 'GEODE! ' + got.map(([k, v]) => `+${v} ${RES[k].name}`).join(' '), c: '#ffd23f' });
+  }
+  SFX.play('levelUp'); toast(`Ether geode cracked · ${got.map(([k, v]) => `+${v} ${RES[k].name}`).join(' · ')}`);
+}
 function crushAsteroid(a) {
+  if (a.geode && !a.dead) geodeJackpot(a);
   const R = RES[a.type];
   if (inSight(a.x, a.y, 200)) { crushFx(a, R); SFX.play('crush', a.x, a.y); }
   a.dead = true;
@@ -2972,8 +3081,12 @@ function grantSalvage(team, w, rescue = false) {
   const kinds = ['metal', 'water', 'crystal'].sort(() => Math.random() - 0.5);
   const haul = rescue ? { [kinds[0]]: Math.round(rand(150, 220)), [kinds[1]]: Math.round(rand(100, 160)), [kinds[2]]: Math.round(rand(50, 100)) }
     : { [kinds[0]]: Math.round(rand(120, 200)), [kinds[1]]: Math.round(rand(40, 90)) };
-  const mult = rewardMult(team);
+  const mult = rewardMult(team), tier = w.tier || 0, tk = WRECK_TIER[tier].mult;
   if (mult > 1) for (const k of Object.keys(haul)) haul[k] = Math.round(haul[k] * mult);
+  if (tk > 1) for (const k of Object.keys(haul)) haul[k] = Math.round(haul[k] * tk);
+  if (!rescue) medalEvent('salvage', { team, tier }); else medalEvent('rescue', team);
+  let loot = null;
+  if (tier === 2 && team === 'p') { const ks = Object.keys(ITEMS).filter(k => inv[k] < INV_MAX); if (ks.length) { loot = ks[Math.floor(Math.random() * ks.length)]; inv[loot]++; invKey = ''; } }
   const gs = own(gatherers, team);
   for (const [k, v0] of Object.entries(haul)) {
     let v = v0;
@@ -2985,12 +3098,14 @@ function grantSalvage(team, w, rescue = false) {
     Object.keys(haul).forEach(bump);
     const txt = Object.entries(haul).map(([k, v]) => `+${v} ${RES[k].name}`).join(' · ');
     const bonus = mult > 1 ? ` · x${mult} for ${lostMods(TEAMS.p)} lost module${lostMods(TEAMS.p) === 1 ? '' : 's'}` : '';
-    toast(rescue ? `Freighter rescued: ${txt}${bonus}` : `Salvage: ${txt}${bonus}`);
+    toast(rescue ? `Freighter rescued: ${txt}${bonus}` : `${WRECK_TIER[tier].word}${txt}${bonus}${loot ? ` · plus a ${ITEMS[loot].name}` : ''}`);
+    if (tier === 2) { doomFx('LEGENDARY SALVAGE', '#ffd23f'); SFX.play('levelUp'); }
     floaters.push({ x: w.x, y: w.y - 90, t: 0, text: txt, c: '#ffe2b0' });
     if (inSight(w.x, w.y, 200)) boom(w.x, w.y, 160, 60, ['#ffe2b0', '#ffd23f', '#ffffff', RES[kinds[0]].ui]);
   }
 }
 const WRECK_PAINT = ['#6b5a3a', '#4f6a7a', '#7a4a4a', '#5a6b4a'];
+const WRECK_TIER = [{ mult: 1, word: 'Salvage: ', name: '' }, { mult: 1.8, word: 'Rare salvage: ', name: 'RARE ', c: '111,211,255' }, { mult: 3, word: 'Legendary salvage: ', name: 'LEGENDARY ', c: '255,210,63' }];
 function hullPiece(len, wid, nose) {
   const pts = [[-len / 2, -wid / 2]];
   for (let x = -len / 2 + 12; x < len / 2 - 8; x += rand(10, 22)) pts.push([x, -wid / 2 + rand(-1.5, 1.5)]);
@@ -3023,7 +3138,7 @@ function addWreck(x, y) {
     }
     const frags = [];
     for (let k = 0; k < 30; k++) frags.push({ dx: rand(-170, 170), dy: rand(-150, 150), rot: rand(0, TAU), vr: rand(-0.8, 0.8), w: rand(3, 11), h: rand(2, 6), c: ['#4a505b', '#5d6470', '#3a3f48', paint][k % 4] });
-    const w = { x, y, pieces, frags, seen: false, salvaged: false, prog: 0 };
+    const rr = Math.random(), w = { x, y, pieces, frags, seen: false, salvaged: false, prog: 0, tier: rr < 0.06 ? 2 : rr < 0.3 ? 1 : 0 };   // (v1.09) 0 common, 1 rare, 2 legendary
     wrecks.push(w); return w;
   }
 }
@@ -3039,7 +3154,7 @@ function updateWrecks(dt) {
   wreckLook = 0.4;
   for (const w of wrecks) {
     if (!inSight(w.x, w.y, 160)) continue;
-    if (!w.seen) { w.seen = true; toast('Shipwreck found'); }
+    if (!w.seen) { w.seen = true; toast(w.tier === 2 ? 'Legendary shipwreck found · send your scout!' : w.tier === 1 ? 'Rare shipwreck found' : 'Shipwreck found'); }
     if (Math.random() < 0.5) {                       // loose wiring still sparks
       const p = w.pieces[Math.floor(Math.random() * w.pieces.length)], x = w.x + p.dx + rand(-p.len / 3, p.len / 3), y = w.y + p.dy + rand(-8, 8);
       for (let k = 0; k < 7; k++) { const dir = rand(0, TAU), sp = rand(30, 140), life = rand(0.15, 0.45);
@@ -3057,6 +3172,16 @@ function drawWrecks(t) {
     if (!w.seen || !onScreen(w.x, w.y, 260)) continue;
     ctx.save(); ctx.translate(w.x, w.y);
     if (w.fade != null) { const k = Math.min(1, w.fade / 3); ctx.globalAlpha = 1 - k; ctx.scale(1 + k * 0.4, 1 + k * 0.4); }
+    if (w.tier && !w.salvaged) {                       // (v1.09) rare and legendary wrecks send up a beam of light
+      const c = WRECK_TIER[w.tier].c, k = 0.75 + 0.25 * Math.sin(t * 2.4), H2 = w.tier === 2 ? 900 : 600;
+      ctx.globalCompositeOperation = 'lighter';
+      const bg = ctx.createLinearGradient(0, 0, 0, -H2); bg.addColorStop(0, `rgba(${c},${0.55 * k})`); bg.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = bg; ctx.fillRect(-(w.tier === 2 ? 26 : 16), -H2, w.tier === 2 ? 52 : 32, H2);
+      ctx.fillStyle = `rgba(255,255,255,${0.5 * k})`; ctx.fillRect(-3, -H2 * 0.8, 6, H2 * 0.8);
+      const gl = ctx.createRadialGradient(0, 0, 10, 0, 0, 200); gl.addColorStop(0, `rgba(${c},${0.35 * k})`); gl.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, 200, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
     const sc = ctx.createRadialGradient(0, 0, 10, 0, 0, 190);
     sc.addColorStop(0, 'rgba(20,12,20,.28)'); sc.addColorStop(1, 'rgba(20,12,20,0)');
     ctx.fillStyle = sc; ctx.beginPath(); ctx.arc(0, 0, 190, 0, TAU); ctx.fill();
@@ -3084,7 +3209,8 @@ function drawWrecks(t) {
     }
     // label, and a ring that fills while your scout salvages
     ctx.font = '600 12px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe2b0'; ctx.globalAlpha = 0.5;
-    ctx.fillText(w.salvaged ? 'SHIPWRECK · SALVAGED' : 'SHIPWRECK · SEND A SCOUT TO SALVAGE', 0, 215);
+    const TT = WRECK_TIER[w.tier || 0]; if (TT.c) ctx.fillStyle = `rgb(${TT.c})`;
+    ctx.fillText(w.salvaged ? 'SHIPWRECK · SALVAGED' : `${TT.name}SHIPWRECK · SEND A SCOUT TO SALVAGE`, 0, 215);
     ctx.globalAlpha = 1;
     w.prog = Math.max(0, ...own(scouts).filter(sc => sc.state === 'salvage' && sc.wreck === w).map(sc => (sc.salvT || 0) / SALVAGE_TIME));
     if (!w.salvaged && w.prog > 0) {
@@ -3176,6 +3302,7 @@ function pirateRecruit() {
       if (own(fighters, t).filter(o => o.freeAgent).length >= MAX_JOINERS) continue;
       const near = Math.hypot(f.x - TEAMS[t].base.x, f.y - TEAMS[t].base.y) < 900 || allShips().some(u => (u.team || 'p') === t && Math.hypot(u.x - f.x, u.y - f.y) < 450);
       if (!near) continue;
+      if (f.stockHp && !f.full) { f.hp = Math.max(1, Math.round(f.hp / f.maxHp * f.stockHp)); f.maxHp = f.stockHp; f.full = true; }   // (v1.09) signed on: full hull and guns
       Object.assign(f, { team: t, freeAgent: true, rover: false, sq: null, siege: null, hunting: false, prey: null, grp: null, leave: false, target: null, state: 'idle', dest: null, raider: false, guard: null });
       if (seenByYou(f, 200)) { flashes.push({ x: f.x, y: f.y, t: 0, c: TEAMS[t].mini, r: 50 }); floaters.push({ x: f.x, y: f.y - 40, t: 0, text: t === 'p' ? 'Pirate joined' : 'Pirate defected', c: TEAMS[t].mini, small: true }); }
       if (t === 'p') toast('A pirate joined your fleet · free, no unit cap');
@@ -3344,7 +3471,7 @@ function updateAnomalies(dt) {
       anomalies.splice(i, 1);
       anomalyBurst(an);
       if (an.wreck) { const w = addWreck(an.x, an.y); w.seen = inSight(an.x, an.y, 300); toast('A shipwreck dropped out of the anomaly'); }
-      else { makeCluster(an.type, an.x, an.y, true); toast(`New ${RES[an.type].name.toLowerCase()} field formed`); }
+      else { const rich = Math.random() < 0.3; makeCluster(an.type, an.x, an.y, true, rich); toast(rich ? `New ${RES[an.type].name.toLowerCase()} field formed · it glitters with geodes` : `New ${RES[an.type].name.toLowerCase()} field formed`); }
     }
   }
 }
@@ -3761,7 +3888,7 @@ function updateHarvester(h, dt) {
       a.amt -= take; h.load += take;
       a.shake = Math.max(a.shake, 0.6 + 1.6 * (1 - a.amt / a.max));
       if (Math.random() < 0.9) emitMining(h);
-      if (a.amt <= 0.001) { crushAsteroid(a); h.state = 'return'; }
+      if (a.amt <= 0.001) { a.crackedBy = h.team || 'p'; crushAsteroid(a); h.state = 'return'; }
       else if (h.t >= mineTime(h)) h.state = 'return';
       break;
     }
@@ -4109,7 +4236,8 @@ function damage(u, amt, from) {
     if (u.team !== 'p' && from && (from.team || 'p') === 'p' && time - (u.shieldWarn || -99) > 15) { u.shieldWarn = time; toast('Generator shielded · destroy every module first'); }
     return;
   }
-  if (from && from.pirate) amt *= pirK().dmg * (PIRATE_CLS_K[from.cls] || PIRATE_CLS_K.fighter).dmg;                                       // rusty pirate guns
+  if (from && from.ace) amt *= ACE.dmg;                 // (v1.09) aces hit a little harder
+  if (from && from.pirate && !from.full) amt *= pirK().dmg * (PIRATE_CLS_K[from.cls] || PIRATE_CLS_K.fighter).dmg;                                       // rusty pirate guns
   if (from && !from.pirate && TEAMS[from.team || 'p'] && (TEAMS[from.team || 'p'].overUntil ?? -1) > time) amt *= OVERCHARGE.mult;   // Overcharge item
   u.hp -= amt; u.hitBy = from; u.hitAt = time;
   if ((u.team || 'p') === 'p' && (u.kind === 'gatherer' || u.struct) && hostile(from)) SFX.alert();
@@ -4214,8 +4342,9 @@ function updateDeaths(dt) {
       const rs = t => Object.values(NODE).filter(N => N.has(TEAMS[t].upgrades)).length;
       const rows = [['Resources gathered', 'mined'], ['Ships built', 'built'], ['Ships destroyed', 'kills'], ['Ships lost', 'lost'], ['Modules destroyed', 'mods']];
       const cols = ['p', ...aiTeams()], head = t => t === 'p' ? esc(playerName()) : TEAMS[t].player ? esc(TEAMS[t].player.name) : aiTeams().length > 1 ? TEAMS[t].name : 'Computer';
-      $('endStats').innerHTML = `<tr><th></th>${cols.map(t => `<th style="color:${TEAMS[t].mini}">${head(t)}</th>`).join('')}</tr>` + rows.map(([n, k]) => `<tr><td>${n}</td>${cols.map(t => `<td>${Math.round(STATS[t][k])}</td>`).join('')}</tr>`).join('')
-        + `<tr><td>Research done</td>${cols.map(t => `<td>${rs(t)}</td>`).join('')}</tr>`;
+      $('endStats').innerHTML = `<tr><th></th>${cols.map(t => `<th style="color:${TEAMS[t].mini}">${head(t)}</th>`).join('')}</tr>` + rows.map(([n, k]) => `<tr><td>${n}</td>${cols.map(t => `<td data-v="${Math.round(STATS[t][k])}">0</td>`).join('')}</tr>`).join('')
+        + `<tr><td>Research done</td>${cols.map(t => `<td data-v="${rs(t)}">0</td>`).join('')}</tr>`;
+      showEnd(mine);                                    // (v1.09) Commander XP, rank bar, medals, bests, MVP, the graph
       clearSel(); closeFtog(); selBase = false; selModule = -1; $('inv').hidden = true; bigMap.hidden = true; if (aiming) setAim(null);   // (v1.04) nothing else stays open over the end screen
       $('endBox').hidden = false;
     }
@@ -4365,6 +4494,7 @@ function damageSmoke(u, dt) {
 /* ships go out big: a blast, a shockwave, hull chunks, lingering embers and a few chained secondary pops */
 const delayedBooms = [];
 function shipBlast(x, y, size, cols) {
+  if (boomPal) cols = boomPal;                          // (v1.09) your kills explode in your chosen palette
   boom(x, y, Math.round(380 * size), Math.round(110 * size), cols);
   if (!inSight(x, y, 150)) return;
   flashes.push({ x, y, t: 0, c: '#ffffff', r: 70 * size }, { x, y, t: 0, c: cols[1] || '#ff8a3d', r: 140 * size });
@@ -4756,7 +4886,9 @@ const SFX = (() => {
       nz(o, { c: 'b', lp: 320, dur: 3, vol: 0.2, a: 1.6, h: 0.4 });
     },
     /* level up: one soft synth note that swells and fades */
-    levelUp: p => { const o = voice(p, 0.5); osc(o, { type: 'triangle', f: 392, dur: 0.4, vol: 0.12 }); },   // (v94e) the first note of the victory sound
+    levelUp: p => { const o = voice(p, 0.5); osc(o, { type: 'triangle', f: 392, dur: 0.4, vol: 0.12 }); },
+    /* (v1.09) a medal, an ace, a rank up: a quick bright four-note rise */
+    medal: p => { const o = voice(p, 0.6); [523, 659, 784, 1047].forEach((f, i) => osc(o, { type: 'triangle', f, dur: 0.32, vol: 0.08, delay: i * 0.08 })); },   // (v94e) the first note of the victory sound
     /* items, one sound each */
     item_repair: p => { const o = voice(p, 0.2);           // a wrench ratchet, a weld sizzle, a settle
       for (let k = 0; k < 5; k++) nz(o, { c: 'w', bp: 2000, q: 5, dur: 0.014, vol: 0.16, a: 0.001, delay: k * 0.06, dist: 3 });
@@ -4880,7 +5012,8 @@ function destroyGatherer(g) {
   gatherers.splice(i, 1);
   shipBlast(g.x, g.y, 2.6, ['#ffd23f', '#ff8a3d', '#ffffff', '#ff5a4a', TM(g).accent]);
   const killer = g.hitBy && TEAMS[g.hitBy.team || 'p'] && (g.hitBy.team || 'p') !== (g.team || 'p') ? g.hitBy.team || 'p' : null;
-  if (killer) {                                         // a bounty for whoever brought it down
+  const vt = TEAMS[g.team || 'p'], fresh = !vt || time - (vt.bountyAt ?? -1e9) > 120;   // (v1.09) a side that keeps losing its Gatherer only pays out once per 2 minutes
+  if (killer && fresh) { vt.bountyAt = time;            // a bounty for whoever brought it down
     const got = Object.entries(GATH_BOUNTY).map(([k, v]) => [k, bankPut(killer, k, v)]).filter(([, v]) => v > 0);
     if (killer === 'p' && got.length) { floaters.push({ x: g.x, y: g.y - 110, t: 0, text: 'Bounty ' + got.map(([k, v]) => `+${v} ${k}`).join(' '), c: '#ffd23f' }); toast('Enemy Gatherer destroyed · bounty collected'); }
   }
@@ -5810,11 +5943,14 @@ function drawFog() {
 const AI_CELL = 400, AI_N = HALF * 2 / AI_CELL;
 /* one brain per computer player. Every side fights every other: a brain raids the nearest enemy base it knows of
    (yours or another computer's), and hunts Gatherers of anyone on hard. */
+const HARDISH = () => DIFF === 'hard' || DIFF === 'brutal';   // (v1.09) Brutal plays like Hard, with more ships and its own items
 function makeBrain(AI) {
 const SK = 'k_' + AI, aiBase = TEAMS[AI].base;
+let itemT = 90;                 // (v1.09) Hard and Brutal computers buy and use Repair Kits and Overcharge
 let aiThink = rand(0, 0.5), aiBuildT = 2 + rand(0, 1);
 let aiNextRaid = 480;          // no raids in the first 8 minutes
 let base = null;               // the enemy base this brain is going after (re-picked every think)
+let tgtB = null, tgtUntil = 0;   // (v1.09) the rival it chose: random among the known ones, kept 2.5-4 min
 const aiExplored = new Uint8Array(AI_N * AI_N);
 function aiSources() {
   const out = [{ x: aiBase.x, y: aiBase.y, r: SIGHT.base }];
@@ -5836,9 +5972,16 @@ function aiLook() {
     }
   }
   for (const a of asteroids) if (!a[SK] && src.some(s => (s.x - a.x) ** 2 + (s.y - a.y) ** 2 < (s.r * 0.9 + er(a)) ** 2)) {
-    const c = clusterOf(a); if (c && !c.list.some(o => o[SK])) addXP(SK.slice(2), XP.field);   // a new field for this computer
+    const c = clusterOf(a); if (c && !c.list.some(o => o[SK]) && !humanSide(SK.slice(2))) addXP(SK.slice(2), XP.field);   // a new field for this computer
     a[SK] = true;
   }
+}
+function aiItems() {                                   // (v1.09) pays the Store price at the moment it uses one, same 20s rule as people (it waits longer)
+  const T = TEAMS[AI], fs = own(fighters, AI).filter(f => !f.freeAgent), fight = fs.filter(f => f.target && f.target.kind);
+  const hurt = fs.filter(f => f.hp < f.maxHp * 0.5).length;
+  if (hurt >= 3 && canAfford(ITEMS.repair.cost, AI)) { pay(ITEMS.repair.cost, AI); for (const u of allShips()) if ((u.team || 'p') === AI && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.5); itemT = 60; return; }
+  if (fight.length >= 4 && !(T.overUntil > time) && canAfford(ITEMS.overcharge.cost, AI)) { pay(ITEMS.overcharge.cost, AI); T.overUntil = time + OVERCHARGE.t; itemT = 60; return; }
+  itemT = 5;
 }
 function aiUnexplored(from) {
   let best = null, bs = 1e9;
@@ -5857,10 +6000,15 @@ function updateAI(dt) {
   if (aiThink > 0) return;
   aiThink = 0.5;
   aiLook();
+  if (HARDISH() && (itemT -= 0.5) <= 0) aiItems();
   { const src0 = aiSources();                          // which enemy bases has it found? go after the nearest one
     for (const t of foeTeams(AI)) { const B = TEAMS[t].base; if (!B[SK] && src0.some(s => Math.hypot(s.x - B.x, s.y - B.y) < s.r + 160)) B[SK] = true; }
-    const known = knownFoeBases(AI).sort((a, b) => Math.hypot(a.x - aiBase.x, a.y - aiBase.y) - Math.hypot(b.x - aiBase.x, b.y - aiBase.y));
-    base = known[0] || TEAMS.p.base; }
+    const known = knownFoeBases(AI);
+    if (!tgtB || tgtB.hp <= 0 || tgtB.gone || time > tgtUntil || (!known.includes(tgtB) && known.length)) {
+      const pool = known.length ? known : foeTeams(AI).map(t => TEAMS[t].base).filter(B => !B.gone);
+      tgtB = pool[Math.floor(Math.random() * pool.length)] || TEAMS.p.base; tgtUntil = time + rand(150, 240);
+    }
+    base = tgtB; }
   const spareYou = aiTeams().length >= 3 && time < FFA_GRACE && base === TEAMS.p.base;   // (v69) with three enemies, nobody raids you in the opening
   const gs = own(gatherers, AI), scs = own(scouts, AI);
   for (const sc of scs) {
@@ -5903,7 +6051,7 @@ function updateAI(dt) {
   const src = aiSources();
   const foeGs = gatherers.filter(g => (g.team || 'p') !== AI);
   for (const g of foeGs) if (src.some(s => Math.hypot(s.x - g.x, s.y - g.y) < s.r)) { g[SK + 'At'] = time; g[SK + 'Pos'] = { x: g.x, y: g.y }; }
-  const prey = DIFF === 'hard' ? foeGs.filter(g => g[SK + 'At'] != null && time - g[SK + 'At'] < 90).sort((a, b) => b[SK + 'At'] - a[SK + 'At'])[0] : null;
+  const prey = HARDISH() ? foeGs.filter(g => g[SK + 'At'] != null && time - g[SK + 'At'] < 90).sort((a, b) => b[SK + 'At'] - a[SK + 'At'])[0] : null;
   const raidSpot = () => prey ? { x: prey[SK + 'Pos'].x + rand(-120, 120), y: prey[SK + 'Pos'].y + rand(-120, 120) } : { x: base.x + rand(-250, 250), y: base.y + rand(-250, 250) };
   if (!spareYou && (base[SK] || prey) && time > aiNextRaid && free.length >= (DIFF === 'easy' ? 3 : 4)) {
     aiNextRaid = time + (DIFF === 'easy' ? rand(180, 300) : rand(100, 170));
@@ -5923,7 +6071,7 @@ function updateAI(dt) {
     const f = own(fighters, AI).find(f => !f.raider && !f.target && f.state !== 'raid');
     if (f) { o[SK + 'Sent'] = true; f.guard = null; f.raider = true; f.state = 'raid'; f.dest = { x: o.x + rand(-120, 120), y: o.y + rand(-120, 120) }; }
   }
-  if (aiBuildT <= 0) { aiBuildT = 3; aiSpend(); }
+  if (aiBuildT <= 0) { aiBuildT = DIFF === 'brutal' ? 2 : 3; aiSpend(); }
 }
 /* one purchase at a time, in a sensible order: crews, a Hangar, a scout, research, more Gatherers, escorts, radar */
 function aiSpend() {
@@ -5932,9 +6080,9 @@ function aiSpend() {
   if (harvRoom(AI) && room('harvester') && ca(price('harvester', AI)) && econ('harvester')) return;
   const { mp, ang } = launchPoint(T);
   const out = (dist, spread = 0) => ({ x: mp.x + Math.cos(ang) * dist - Math.sin(ang) * spread, y: mp.y + Math.sin(ang) * dist + Math.cos(ang) * spread });
-  const next = id => TREE.filter(b => b.cat === id).map(b => b.items.find(it => !NODE[it].has(T.upgrades))).find(Boolean);
+  const next = id => TREE.filter(b => b.cat === id && b.id !== 'mining').map(b => b.items.find(it => !NODE[it].has(T.upgrades))).find(Boolean);
   const research = id => { const it = next(id); return it && buyNode(AI, it); };
-  const nf = own(fighters, AI).length + (T.queue || []).filter(o => SHIP[o.cls]).length, calmBase = time - (T.hitAt ?? -99);
+  const nf = own(fighters, AI).filter(f => !f.freeAgent).length + (T.queue || []).filter(o => SHIP[o.cls]).length, calmBase = time - (T.hitAt ?? -99);
   const ship = cls => { if ((T.queue || []).filter(o => SHIP[o.cls]).length >= 2 || queued(AI) >= 4) return false; pay(price(cls, AI), AI); enqueue(AI, cls); return true; };   // built at the hub over a few seconds
   if (!gs.length) {                                    // without a Gatherer nothing comes in: rebuy one before anything else
     if (!queued(AI, 'gatherer') && room('gatherer') && ca(price('gatherer', AI))) econ('gatherer');
@@ -5952,9 +6100,9 @@ function aiSpend() {
     }
     if (gs.length >= 2 && !T.upgrades.cargo && buyNode(AI, 'cargo1')) return;     // bigger loads pay for the war
     if (nf >= 4 && gs.length + queued(AI, 'gatherer') < 3 && room('gatherer') && ca(price('gatherer', AI)) && econ('gatherer')) return;
-    const goal = (DIFF === 'hard' ? 5 : 4) + gs.length * 2;
+    const goal = (HARDISH() ? 5 : 4) + gs.length * 2 + (DIFF === 'brutal' ? 2 : 0) + Math.min(6, Math.max(0, Math.floor((time - 600) / 180)));   // (v1.09) armies keep growing after minute 10
     if (nf < goal) {
-      const n = c => own(fighters, AI).filter(f => f.cls === c).length + queued(AI, c), W = DIFF === 'hard' ? { fighter: 3, viper: 2, bomber: 1 } : { fighter: 2, viper: 1, bomber: 1 };
+      const n = c => own(fighters, AI).filter(f => f.cls === c).length + queued(AI, c), W = HARDISH() ? { fighter: 3, viper: 2, bomber: 1 } : { fighter: 2, viper: 1, bomber: 1 };
       const cls = Object.keys(W).sort((a, b) => n(a) / W[a] - n(b) / W[b])[0];
       if (room(cls) && ca(price(cls, AI))) { ship(cls); return; }
       if (nf < 3) return;                              // save up for the first squadron
@@ -6299,6 +6447,345 @@ $('menuBtn').onclick = () => setMenu(menuEl.hidden);
 $('lvl').onclick = e => { e.stopPropagation(); if (guide.step || gameOver || !TEAMS.p.base || TEAMS.p.base.dead) return; clearSel(); selBase = true; panelView = 'upgrades'; baseTab = upgSub; panelKey = ''; };   // straight to the Upgrades tab
 const sfxLabel = () => { $('mSfx').textContent = `Sound: ${SFX.muted ? 'Off' : 'On'}`; $('mSfx').setAttribute('aria-pressed', String(!SFX.muted)); };
 sfxLabel();
+/* ---------- (v1.09) Commander profile: rank, bests, commendations and unlocks that carry over between matches ----------
+   Kept on this device (localStorage ew-profile). Cosmetic only, so multiplayer stays fair. */
+const PROF_KEY = 'ew-profile';
+const RANK_NAMES = ['Cadet', 'Ensign', 'Pilot Officer', 'Flight Lieutenant', 'Lieutenant', 'Lt. Commander', 'Commander', 'Wing Commander', 'Captain', 'Group Captain',
+  'Commodore', 'Rear Admiral', 'Vice Admiral', 'Admiral', 'Fleet Admiral', 'Void Marshal', 'Star Marshal', 'Grand Marshal', 'Ether Lord', 'Legend'];
+const rankXp = r => Math.round(1200 * r + 150 * r * r);   // Commander XP needed in total to reach rank r (a match pays about 1,500-4,000)
+const rankOf = xp => { let r = 0; while (r < RANK_NAMES.length - 1 && xp >= rankXp(r + 1)) r++; return r; };
+const TRAILS = {
+  team:   { name: 'Team colors', rank: 0, sw: ['var(--holo)'] },
+  comet:  { name: 'Comet', rank: 1, sw: ['#ffffff', '#9fe0ff'] },
+  ion:    { name: 'Ion Braid', rank: 3, sw: ['#5ff2ff', '#c58bff'] },
+  ember:  { name: 'Ember Sparks', rank: 5, sw: ['#ffe08a', '#ff5a1a'] },
+  aurora: { name: 'Aurora', rank: 7, sw: ['#5dff9a', '#5fb8ff', '#b78cff'] },
+  void:   { name: 'Void', rank: 10, sw: ['#4a1a7a', '#ffffff'] },
+  prism:  { name: 'Prism', rank: 13, sw: ['#ff5a6a', '#ffd23f', '#5dff9a', '#5fb8ff', '#c58bff'] },
+};
+const BOOMS = {
+  classic: { name: 'Classic', rank: 0, cols: null, sw: ['#ffd23f', '#ff8a3d', '#ff5a4a'] },
+  plasma:  { name: 'Plasma', rank: 2, cols: ['#5ff2ff', '#b78cff', '#ffffff', '#6fd3ff', '#ff5fd2'] },
+  solar:   { name: 'Solar', rank: 6, cols: ['#ffffff', '#fff1a8', '#ffd23f', '#ffb03a', '#ff8a3d'] },
+  toxic:   { name: 'Toxic', rank: 9, cols: ['#7dff8a', '#c8ff5a', '#ffffff', '#2fd06a', '#e6ff9a'] },
+};
+for (const B of Object.values(BOOMS)) if (B.cols) B.sw = B.cols.slice(0, 3);
+const THREATS = [{ id: 'easy', name: 'Easy', k: 0.75 }, { id: 'medium', name: 'Medium', k: 1 }, { id: 'hard', name: 'Hard', k: 1.25 }, { id: 'brutal', name: 'Brutal', k: 1.5 }];
+const threatIdx = id => Math.max(0, THREATS.findIndex(T => T.id === id));
+const MEDALS = [
+  { id: 'first_blood', name: 'First Blood', desc: 'Destroy an enemy ship', xp: 100 },
+  { id: 'ace', name: 'Ace in the Hole', desc: 'One of your ships scores 5 kills', xp: 300 },
+  { id: 'legend_ship', name: 'Living Legend', desc: 'One of your ships scores 10 kills', xp: 600 },
+  { id: 'fleet_wipe', name: 'Fleet Breaker', desc: 'Destroy 10 enemy ships within 30 seconds', xp: 400 },
+  { id: 'kills50', name: 'Centurion', desc: 'Destroy 50 enemy ships in one game', xp: 400 },
+  { id: 'hole5', name: 'Event Horizon', desc: 'Catch 5 enemy ships in one Black Hole', xp: 300 },
+  { id: 'gath3', name: 'Tanker Hunter', desc: 'Destroy 3 enemy Gatherers in one game', xp: 300 },
+  { id: 'siege4', name: 'Siege Master', desc: 'Destroy 4 enemy modules in one game', xp: 300 },
+  { id: 'pirates15', name: 'Pirate Slayer', desc: 'Destroy 15 pirates in one game', xp: 250 },
+  { id: 'mined5k', name: 'Deep Miner', desc: 'Gather 5,000 resources in one game', xp: 200 },
+  { id: 'mined10k', name: 'Void Tycoon', desc: 'Gather 10,000 resources in one game', xp: 400 },
+  { id: 'geode', name: 'Geode Cracker', desc: 'Crack an Ether geode', xp: 200 },
+  { id: 'legendary', name: 'Legend Hunter', desc: 'Salvage a legendary wreck', xp: 300 },
+  { id: 'rescue3', name: 'Good Samaritan', desc: 'Rescue 3 freighters in one game', xp: 300 },
+  { id: 'full_crew', name: 'Full House', desc: 'Run 3 Gatherers with full crews', xp: 200 },
+  { id: 'lvl20', name: 'Veteran', desc: 'Reach level 20 in one game', xp: 200 },
+  { id: 'all_up', name: 'Fully Upgraded', desc: 'Buy every upgrade in one game', xp: 500 },
+  { id: 'items5', name: 'Quartermaster', desc: 'Use all five Store items in one game', xp: 200 },
+  { id: 'militia6', name: 'Pirate King', desc: 'Have 6 pirates riding with you', xp: 300 },
+  { id: 'win1', name: 'First Victory', desc: 'Win a game', xp: 200 },
+  { id: 'win_guild', name: 'Guild Victory', desc: 'Win as the Mining Guild', xp: 250 },
+  { id: 'win_sol', name: 'Sol Victory', desc: 'Win as the Sol Alliance', xp: 250 },
+  { id: 'win_bank', name: 'Bank Victory', desc: 'Win as the Galactic Bank', xp: 250 },
+  { id: 'win_militia', name: 'Militia Victory', desc: 'Win as the Spacing Militia', xp: 250 },
+  { id: 'win_all4', name: 'Every Flag', desc: 'Win with all four factions', xp: 500 },
+  { id: 'untouched', name: 'Untouchable', desc: 'Win without losing a Gatherer', xp: 400 },
+  { id: 'iron', name: 'Iron Station', desc: 'Win without losing a module', xp: 400 },
+  { id: 'comeback', name: 'Comeback', desc: 'Win after losing 3 modules', xp: 500 },
+  { id: 'blitz', name: 'Blitz', desc: 'Win in under 12 minutes', xp: 400 },
+  { id: 'ffa3', name: 'Last One Standing', desc: 'Win against 3 enemies', xp: 500 },
+  { id: 'skirmish', name: 'Quick Draw', desc: 'Win a Skirmish', xp: 200 },
+  { id: 'hard', name: 'Hard Target', desc: 'Win on Hard', xp: 400 },
+  { id: 'brutal', name: 'Brutal Truth', desc: 'Win on Brutal', xp: 800 },
+  { id: 'rivals', name: 'Among Rivals', desc: 'Win a multiplayer match against a person', xp: 400 },
+];
+const MEDAL_BY = Object.fromEntries(MEDALS.map(m => [m.id, m]));
+const CALLSIGNS = ['Kestrel', 'Raven', 'Halo', 'Nova', 'Jinx', 'Echo', 'Talon', 'Blaze', 'Ghost', 'Onyx', 'Sable', 'Rook', 'Lynx', 'Zephyr', 'Cinder', 'Quasar', 'Pulsar', 'Vega',
+  'Orion', 'Rigel', 'Lyra', 'Hex', 'Bolt', 'Spectre', 'Wraith', 'Falcon', 'Mako', 'Dagger', 'Starling', 'Corsair', 'Nomad', 'Banshee', 'Tempest', 'Phantom', 'Merlin', 'Osprey'];
+const ACE = { kills: 5, dmg: 1.15 };
+const profDefault = () => ({ v: 1, xp: 0, games: 0, wins: 0, losses: 0, best: {}, medals: {}, threat: 1, eq: { trail: 'team', boom: 'classic' }, facWins: {}, aces: 0 });
+let prof = profDefault();
+try { const v = JSON.parse(localStorage.getItem(PROF_KEY) || 'null');
+  if (v && v.v === 1) prof = Object.assign(profDefault(), v, { best: v.best || {}, medals: v.medals || {}, eq: Object.assign({ trail: 'team', boom: 'classic' }, v.eq || {}), facWins: v.facWins || {} }); } catch (e) {}
+const profSave = () => { try { localStorage.setItem(PROF_KEY, JSON.stringify(prof)); } catch (e) {} };
+const profRank = () => rankOf(prof.xp);
+/* the next thing a rank unlocks, for the title screen */
+function nextUnlock(r = profRank()) {
+  const all = [...Object.values(TRAILS).map(T => ({ r: T.rank, t: `${T.name} trail` })), ...Object.values(BOOMS).map(B => ({ r: B.rank, t: `${B.name} explosions` }))].filter(o => o.r > r).sort((a, b) => a.r - b.r);
+  return all[0] || null;
+}
+/* one match's tally */
+let M = { on: false };
+function matchStart() {
+  M = { on: true, medals: [], medalXp: 0, kills: 0, killTimes: [], gathKills: 0, modKills: 0, pirateKills: 0, rescues: 0, items: new Set(), lostGath: 0, maxLostMods: 0,
+    hist: [], histT: 0, tickT: 1, foes: aiTeams().length, threat: DIFF, mp: !!MP.on, done: false, mvp: null, cols: {} };
+  for (const t of Object.keys(TEAMS)) M.cols[t] = TEAMS[t].accent;
+  TEAMS.p.cos = { trail: TRAILS[prof.eq.trail] && TRAILS[prof.eq.trail].rank <= profRank() ? prof.eq.trail : 'team', boom: BOOMS[prof.eq.boom] && BOOMS[prof.eq.boom].rank <= profRank() ? prof.eq.boom : 'classic' };
+}
+function award(id) {
+  if (!M.on || M.done || SYNC.capture || prof.medals[id] || M.medals.includes(id)) return;
+  const D = MEDAL_BY[id]; if (!D) return;
+  M.medals.push(id); M.medalXp += D.xp; prof.medals[id] = Date.now(); profSave();
+  if (!M.ending) doomFx(`MEDAL · ${D.name.toUpperCase()}`, '#ffd23f'); SFX.play('medal');
+}
+function medalEvent(type, d) {
+  if (!M.on || M.done || SYNC.capture) return;
+  if (type === 'item') { M.items.add(d); if (M.items.size >= Object.keys(ITEMS).length) award('items5'); }
+  else if (type === 'geode') { if (d === 'p') award('geode'); }
+  else if (type === 'salvage') { if (d.team === 'p' && d.tier === 2) award('legendary'); }
+  else if (type === 'rescue') { if (d === 'p' && ++M.rescues >= 3) award('rescue3'); }
+  else if (type === 'hole') award('hole5');
+  else if (type === 'struct') { if (d.kind === 'module' && ++M.modKills >= 4) award('siege4'); }
+}
+/* every ship lost runs through here (see the lost() wrapper): kills, aces, medals */
+function shipLost(u) {
+  const by = u.hitBy && (u.hitBy.team || 'p'), me = u.team || 'p', f = u.hitBy;
+  if (by && by !== me && f && f.kind === 'fighter' && !f.pirate && TEAMS[by]) {   // the attack ship that landed the last hit
+    f.kills = (f.kills || 0) + 1;
+    if (by === 'p' && !f.call) f.call = CALLSIGNS[Math.floor(Math.random() * CALLSIGNS.length)];
+    if (f.kills >= ACE.kills && !f.ace) {
+      f.ace = true; f.call = f.call || CALLSIGNS[Math.floor(Math.random() * CALLSIGNS.length)];
+      if (by === 'p' && !SYNC.capture) { doomFx(`ACE · ${f.call.toUpperCase()}`, '#ffd23f'); SFX.play('medal'); prof.aces++; profSave(); award('ace');
+        if (seenByYou(f, 100)) { flashes.push({ x: f.x, y: f.y, t: 0, c: '#ffd23f', r: 90 }); floaters.push({ x: f.x, y: f.y - 50, t: 0, text: `${f.call} is an Ace`, c: '#ffd23f' }); } }
+    }
+    if (by === 'p' && f.kills >= 10) award('legend_ship');
+    if (by === 'p' && M.on && (!M.mvp || f.kills > M.mvp.kills)) M.mvp = { call: f.call, kills: f.kills, cls: f.cls || 'fighter', ace: !!f.ace };
+  }
+  if (me === 'p' && u.ace && !SYNC.capture) doomFx(`ACE LOST · ${String(u.call || '').toUpperCase()}`);
+  if (me === 'p' && u.kind === 'gatherer') M.lostGath = (M.lostGath || 0) + 1;
+  if (by !== 'p' || me === 'p' || !M.on) return;
+  M.kills++; M.killTimes.push(time); M.killTimes = M.killTimes.filter(t => time - t <= 30);
+  if (u.kind === 'fighter' || u.kind === 'drone' || u.kind === 'gatherer' || u.kind === 'scout' || u.kind === 'harvester') award('first_blood');
+  if (M.killTimes.length >= 10) award('fleet_wipe');
+  if (M.kills >= 50) award('kills50');
+  if (u.kind === 'gatherer' && ++M.gathKills >= 3) award('gath3');
+  if (u.pirate && ++M.pirateKills >= 15) award('pirates15');
+}
+/* explosions in the killer's palette: set while a ship blows up */
+let boomPal = null;
+const palOf = t => { const C = t && TEAMS[t] && TEAMS[t].cos; return C && BOOMS[C.boom] ? BOOMS[C.boom].cols : null; };
+/* trails: a style per side (your pick from the Commander screen), aces fly gold */
+function trailStyleOf(u) {
+  if (u.ace) return 'ace';
+  if (u.pirate || u.freeAgent || !(u.kind === 'fighter' || u.kind === 'drone' || u.kind === 'scout')) return null;
+  const C = TM(u).cos; return C && C.trail !== 'team' ? C.trail : null;
+}
+const ACE_TRAIL = ['#ffd23f', '#fff1a8', '#ffb03a'];
+function trailFx(st, i, base) {                         // color, size, life factor, extra spark speed, sideways wobble
+  const tt = time;
+  switch (st) {
+    case 'ace': return { c: ACE_TRAIL[i % 3], l: 1.3 };
+    case 'comet': return i % 3 === 0 ? { c: '#ffffff', s: 1, l: 1.4 } : { c: base, l: 1.35 };
+    case 'ion': return { c: i % 2 ? '#5ff2ff' : '#c58bff', w: Math.sin(tt * 16 + i * 2.1) * 4 };
+    case 'ember': return Math.random() < 0.3 ? { c: '#ffe08a', sp: rand(30, 80), l: 0.7 } : { c: Math.random() < 0.5 ? '#ff5a1a' : '#ffb03a' };
+    case 'aurora': return { c: `hsl(${Math.round(150 + 80 * Math.sin(tt * 0.9 + i * 0.4))},100%,68%)`, l: 1.2 };
+    case 'void': return Math.random() < 0.15 ? { c: '#ffffff', l: 0.8 } : { c: Math.random() < 0.5 ? '#4a1a7a' : '#6a2aa8', s: 1 };
+    case 'prism': return { c: `hsl(${Math.round((tt * 140 + i * 45) % 360)},100%,70%)` };
+  }
+  return { c: base };
+}
+/* chevrons over attack ships that have kills; aces get a gold star and their call sign */
+function drawAceMarks() {
+  ctx.save(); ctx.lineWidth = 2 / cam.z; ctx.textAlign = 'center';
+  for (const f of fighters) {
+    if (!f.kills || f.pirate || !seenByYou(f)) continue;
+    const n = Math.min(4, f.kills), y0 = f.y - (f.cls === 'bomber' ? 62 : 40), c = f.ace ? '#ffd23f' : 'rgba(220,235,255,.85)';
+    ctx.strokeStyle = c; ctx.beginPath();
+    for (let k = 0; k < n; k++) { const x = f.x - (n - 1) * 5 + k * 10; ctx.moveTo(x - 4, y0 + 3); ctx.lineTo(x, y0 - 1); ctx.lineTo(x + 4, y0 + 3); }
+    ctx.stroke();
+    if (f.ace) { ctx.font = '700 10px "Chakra Petch", sans-serif'; ctx.fillStyle = '#ffd23f'; ctx.globalAlpha = 0.9; ctx.fillText(`★ ${f.call || 'ACE'}`, f.x, y0 - 8); ctx.globalAlpha = 1; }
+  }
+  ctx.restore();
+}
+/* once a second: medals that depend on what you have; every 15s: the history the victory screen graphs */
+function metaTick(dt) {
+  if (!M.on || M.done || gameOver || dt <= 0) return;
+  if ((M.histT -= dt) <= 0) {
+    M.histT = 15;
+    const snap = { t: time, f: {}, m: {} };
+    for (const t of Object.keys(TEAMS)) { snap.f[t] = TEAMS[t].base.hp > 0 ? own(fighters, t).filter(f => !f.freeAgent).length + own(drones, t).length : 0; snap.m[t] = Math.round((STATS[t] || {}).mined || 0); }
+    M.hist.push(snap);
+  }
+  if ((M.tickT -= dt) > 0) return; M.tickT = 1;
+  if (!TEAMS.p.base || TEAMS.p.base.hp <= 0) return;
+  M.maxLostMods = Math.max(M.maxLostMods, lostMods(TEAMS.p));
+  const mined = (STATS.p || {}).mined || 0; if (mined >= 5000) award('mined5k'); if (mined >= 10000) award('mined10k');
+  if (XPS.p && XPS.p.lvl >= 20) award('lvl20');
+  if (Object.entries(NODE).filter(([k]) => k !== 'radar').every(([, N]) => N.has(upgrades))) award('all_up');
+  if (facOf('p') === 'militia' && own(fighters, 'p').filter(f => f.freeAgent).length >= 6) award('militia6');
+  const gs = own(gatherers, 'p'); if (gs.length >= 3 && gs.every(g => homeCount(g) >= harvPer('p'))) award('full_crew');
+}
+/* the match is over: pay out Commander XP, check the win medals, keep personal bests */
+function matchEnd(win) {
+  if (!M.on || M.done) return null;
+  M.ending = true;                                     // the win medals show as chips on the end screen, not as plates
+  const R = { win, old: prof.xp, oldRank: profRank(), medals: [], bests: [], unlocks: [] };
+  const fac = facOf('p'), tIdx = M.mp ? 1 : threatIdx(M.threat), human = Object.values(TEAMS).some(T => T !== TEAMS.p && T.player && T.player.human);
+  if (win) {
+    award('win1'); award('win_' + fac);
+    prof.facWins[fac] = (prof.facWins[fac] || 0) + 1;
+    if (['guild', 'sol', 'bank', 'militia'].every(k => prof.facWins[k])) award('win_all4');
+    if (!M.lostGath) award('untouched');
+    M.maxLostMods = Math.max(M.maxLostMods, lostMods(TEAMS.p));
+    if (!M.maxLostMods) award('iron'); if (M.maxLostMods >= 3) award('comeback');
+    if (time < 720) award('blitz');
+    if (M.foes >= 3) award('ffa3');
+    if (SKIRMISH) award('skirmish');
+    if (!M.mp && tIdx >= 2) award('hard'); if (!M.mp && tIdx >= 3) award('brutal');
+    if (M.mp && human) award('rivals');
+  }
+  M.done = true;
+  const base = Math.round((XPS.p && XPS.p.earned) || 0), bonus = win ? Math.round(base * 0.5) : 0, k = THREATS[tIdx].k;
+  R.parts = [['Match XP', base], ...(win ? [['Victory bonus', bonus]] : []), ...(k !== 1 ? [[`${THREATS[tIdx].name} threat x${k}`, Math.round((base + bonus) * (k - 1))]] : []), ...(M.medalXp ? [['Medals', M.medalXp]] : [])];
+  R.gain = Math.round((base + bonus) * k) + M.medalXp;
+  prof.xp += R.gain; prof.games++; if (win) prof.wins++; else prof.losses++;
+  const B = prof.best, st = STATS.p || {}, chk = (key, v, better) => { if (v == null) return; if (B[key] == null || better(v, B[key])) { if (B[key] != null) R.bests.push(key); B[key] = v; } };
+  if (win) chk('fast', Math.round(time), (a, b) => a < b);
+  chk('kills', Math.round(st.kills || 0), (a, b) => a > b); chk('mined', Math.round(st.mined || 0), (a, b) => a > b); chk('level', (XPS.p || {}).lvl || 1, (a, b) => a > b);
+  if (win && !M.mp && tIdx >= prof.threat && prof.threat < THREATS.length - 1) { prof.threat = tIdx + 1; R.threatUp = THREATS[prof.threat].name; }
+  R.newRank = profRank();
+  for (const T of Object.values(TRAILS)) if (T.rank > R.oldRank && T.rank <= R.newRank) R.unlocks.push(`${T.name} trail`);
+  for (const Bm of Object.values(BOOMS)) if (Bm.rank > R.oldRank && Bm.rank <= R.newRank) R.unlocks.push(`${Bm.name} explosions`);
+  R.medals = M.medals.slice(); R.mvp = M.mvp; R.hist = M.hist.slice(); R.cols = M.cols;
+  profSave();
+  return R;
+}
+/* ---------- the victory / defeat screen ---------- */
+const BEST_NAME = { fast: 'Fastest win', kills: 'Ships destroyed', mined: 'Resources gathered', level: 'Level' };
+function countUp(el, to, ms = 1100, fmt = v => Math.round(v).toLocaleString('en-US')) {
+  const t0 = performance.now(); const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function rankBar(R) {                                    // fills from the old total to the new one; ranks roll over on the way
+  const bar = $('erFill'), nameEl = $('erName'), numEl = $('erNum'), t0 = performance.now(), ms = 1800;
+  let shown = R.oldRank;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3), xp = R.old + (prof.xp - R.old) * e, r = rankOf(xp);
+    const lo = rankXp(r), hi = rankXp(Math.min(RANK_NAMES.length - 1, r + 1)), f = r >= RANK_NAMES.length - 1 ? 1 : (xp - lo) / Math.max(1, hi - lo);
+    bar.style.width = (f * 100).toFixed(1) + '%'; nameEl.textContent = `${RANK_NAMES[r]} · Rank ${r + 1}`;
+    numEl.textContent = r >= RANK_NAMES.length - 1 ? `${Math.round(xp).toLocaleString('en-US')} XP` : `${Math.round(xp - lo).toLocaleString('en-US')} / ${(hi - lo).toLocaleString('en-US')}`;
+    if (r > shown) { shown = r; const box = $('endRank'); box.classList.remove('up'); void box.offsetWidth; box.classList.add('up'); SFX.play('medal'); }
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function drawEndChart(R) {
+  const cvs = $('endChart'); if (!cvs || R.hist.length < 3) { if (cvs) cvs.hidden = true; return; }
+  cvs.hidden = false;
+  const w = cvs.clientWidth || 300, h = cvs.clientHeight || 120; cvs.width = Math.round(w * DPR); cvs.height = Math.round(h * DPR);
+  const c = cvs.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+  const teams = Object.keys(R.cols), pad = 18, gap = 18, cw = (w - gap) / 2;
+  const panel = (x0, key, label) => {
+    const max = Math.max(1, ...R.hist.flatMap(s => teams.map(t => s[key][t] || 0))), tMax = Math.max(60, R.hist[R.hist.length - 1].t);
+    c.fillStyle = 'rgba(159,224,255,.75)'; c.font = '600 11px "Chakra Petch", sans-serif'; c.textAlign = 'left'; c.fillText(label, x0, 11);
+    c.strokeStyle = 'rgba(111,211,255,.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, h - 4.5); c.lineTo(x0 + cw, h - 4.5); c.stroke();
+    for (const t of [...teams.filter(t => t !== 'p'), 'p']) {
+      c.strokeStyle = R.cols[t] || '#fff'; c.lineWidth = t === 'p' ? 2.5 : 1.5; c.globalAlpha = t === 'p' ? 1 : 0.75; c.beginPath();
+      R.hist.forEach((s, i) => { const x = x0 + s.t / tMax * cw, y = h - 6 - (s[key][t] || 0) / max * (h - pad - 8); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+      c.stroke(); c.globalAlpha = 1;
+    }
+  };
+  panel(0, 'f', 'FLEET'); panel(cw + gap, 'm', 'GATHERED');
+}
+let endResult = null;
+function showEnd(mine) {
+  const R = endResult = matchEnd(!mine);
+  doomQ.length = 0; clearTimeout(doomT); for (const id of ['doomPlate', 'lvlUp']) { const el = $(id); if (el) el.hidden = true; }
+  $('endTitle').textContent = mine ? 'Defeat' : 'Victory';
+  const box = $('endBox'); box.classList.toggle('win', !mine);
+  $('endRank').hidden = !R; $('endMore').hidden = !R; $('endShare').hidden = !R;
+  if (!R) return;
+  $('erGain').textContent = `+${R.gain.toLocaleString('en-US')} Commander XP`;
+  $('erParts').textContent = R.parts.map(([n, v]) => `${n} ${v.toLocaleString('en-US')}`).join(' · ');
+  rankBar(R);
+  const notes = [];
+  if (R.newRank > R.oldRank) notes.push(`<b class="eg">Rank up: ${esc(RANK_NAMES[R.newRank])}</b>`);
+  for (const u of R.unlocks) notes.push(`<span class="eg">Unlocked: ${esc(u)}</span>`);
+  if (R.threatUp) notes.push(`<span class="eg">${esc(R.threatUp)} threat unlocked</span>`);
+  const nu = nextUnlock(R.newRank); if (nu && !R.unlocks.length) notes.push(`<span>Next: ${esc(nu.t)} at Rank ${nu.r + 1}</span>`);
+  $('erNotes').innerHTML = notes.join('');
+  $('endMedals').innerHTML = R.medals.length ? R.medals.map(id => `<span class="em-chip">${medalSvg}${esc(MEDAL_BY[id].name)}</span>`).join('') : '';
+  $('endMedals').hidden = !R.medals.length;
+  $('endMvp').innerHTML = R.mvp ? `MVP: <b>${esc(R.mvp.call || 'Unnamed')}</b> · ${esc(SHIP[R.mvp.cls] ? SHIP[R.mvp.cls].name : 'Fighter')} · ${R.mvp.kills} kill${R.mvp.kills === 1 ? '' : 's'}${R.mvp.ace ? ' · Ace' : ''}` : '';
+  $('endMvp').hidden = !R.mvp;
+  // count the stat cells up, then flag the new personal bests
+  const map = { mined: 'Resources gathered', kills: 'Ships destroyed' };
+  for (const td of $('endStats').querySelectorAll('td[data-v]')) countUp(td, +td.dataset.v);
+  setTimeout(() => {
+    for (const k of R.bests) { const row = [...$('endStats').querySelectorAll('tr')].find(tr => tr.firstChild && tr.firstChild.textContent === map[k]);
+      if (row && row.children[1]) row.children[1].insertAdjacentHTML('beforeend', '<i class="nb">NEW BEST</i>'); }
+    const extra = R.bests.filter(k => !map[k]).map(k => `<i class="nb">NEW BEST</i> ${BEST_NAME[k]}${k === 'fast' ? ' ' + clockText(prof.best.fast) : k === 'level' ? ' ' + prof.best.level : ''}`);
+    $('endBests').innerHTML = extra.join(' '); $('endBests').hidden = !extra.length;
+  }, 1200);
+  requestAnimationFrame(() => drawEndChart(R));
+}
+const medalSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-2 6h-4z"/><circle cx="12" cy="15" r="6"/><path d="m12 12 1 2 2 .3-1.5 1.4.4 2.1L12 16.8 10.1 17.8l.4-2.1L9 14.3l2-.3z"/></svg>';
+/* a picture of the result to share: saves or opens the share sheet */
+function shareCard() {
+  const R = endResult; if (!R) return;
+  const W2 = 1200, H2 = 675, c2 = document.createElement('canvas'); c2.width = W2; c2.height = H2; const c = c2.getContext('2d');
+  const g = c.createLinearGradient(0, 0, W2 * 0.4, H2); g.addColorStop(0, '#2b0a3e'); g.addColorStop(0.55, '#4a0f3c'); g.addColorStop(1, '#3a0c2a'); c.fillStyle = g; c.fillRect(0, 0, W2, H2);
+  for (let k = 0; k < 260; k++) { c.globalAlpha = rand(0.3, 1); c.fillStyle = ['#ffffff', '#ffe2b0', '#ffd0f0', '#bfe8ff'][k % 4]; const s = Math.random() < 0.2 ? 3 : 2; c.fillRect(Math.round(rand(0, W2)), Math.round(rand(0, H2)), s, s); }
+  c.globalAlpha = 1;
+  const F = FACTIONS[facOf('p')], acc = TEAMS.p.accent, win = R.win;
+  c.strokeStyle = 'rgba(111,211,255,.7)'; c.lineWidth = 3; c.strokeRect(36, 36, W2 - 72, H2 - 72);
+  c.textAlign = 'left'; c.fillStyle = '#9fe0ff'; c.font = '700 30px "Chakra Petch", sans-serif'; c.fillText('ETHER WARS', 80, 110);
+  c.fillStyle = win ? '#ffd23f' : '#ff8a8a'; c.font = '700 120px "Chakra Petch", sans-serif'; c.fillText(win ? 'VICTORY' : 'DEFEAT', 74, 250);
+  c.fillStyle = '#ffffff'; c.font = '600 34px "Chakra Petch", sans-serif';
+  c.fillText(`${playerName()} · ${F.name}`, 80, 310);
+  c.fillStyle = F.c; c.fillRect(80, 330, 120, 4); c.fillStyle = acc; c.fillRect(200, 330, 60, 4);
+  const st = STATS.p || {}, rows = [['TIME', clockText(time)], ['KILLS', Math.round(st.kills || 0)], ['GATHERED', Math.round(st.mined || 0).toLocaleString('en-US')], ['LEVEL', (XPS.p || {}).lvl || 1]];
+  rows.forEach(([k, v], i) => { const x = 80 + i * 260; c.fillStyle = 'rgba(159,224,255,.8)'; c.font = '600 22px "Chakra Petch", sans-serif'; c.fillText(k, x, 420); c.fillStyle = '#ffffff'; c.font = '700 52px "Chakra Petch", sans-serif'; c.fillText(String(v), x, 478); });
+  c.fillStyle = '#ffe2b0'; c.font = '600 28px "Chakra Petch", sans-serif';
+  c.fillText(`${RANK_NAMES[profRank()]} · Rank ${profRank() + 1}${M.mp ? ' · Multiplayer' : ' · ' + THREATS[threatIdx(M.threat)].name}${SKIRMISH ? ' Skirmish' : ''}`, 80, 560);
+  if (R.mvp && R.mvp.ace) { c.fillStyle = '#ffd23f'; c.fillText(`★ Ace ${R.mvp.call}: ${R.mvp.kills} kills`, 80, 600); }
+  c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.6)'; c.font = '500 22px "Chakra Petch", sans-serif'; c.fillText('Mine the void. Hold the station.', W2 - 80, 600);
+  c2.toBlob(async blob => {
+    if (!blob) return;
+    const file = new File([blob], `ether-wars-${win ? 'victory' : 'defeat'}.png`, { type: 'image/png' });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Ether Wars' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    toast('Result card saved');
+  }, 'image/png');
+}
+$('endShare').onclick = shareCard;
+/* ---------- the Commander screen on the title ---------- */
+function renderCmd() {
+  const r = profRank(), lo = rankXp(r), hi = rankXp(Math.min(RANK_NAMES.length - 1, r + 1)), top = r >= RANK_NAMES.length - 1, f = top ? 1 : (prof.xp - lo) / Math.max(1, hi - lo);
+  const nu = nextUnlock(r), B = prof.best, got = MEDALS.filter(m => prof.medals[m.id]).length;
+  const tile = (kind, id, T) => { const lock = T.rank > r, on = prof.eq[kind] === id;
+    return `<button type="button" class="cm-t${on ? ' on' : ''}${lock ? ' lock' : ''}" data-eq="${kind}:${id}" role="radio" aria-checked="${on}" aria-disabled="${lock}"><i class="cm-sw">${T.sw.map(cc => `<b style="background:${cc}"></b>`).join('')}</i><span>${esc(T.name)}</span><small>${lock ? `Rank ${T.rank + 1}` : on ? 'Equipped' : ''}</small></button>`; };
+  $('tCmdBody').innerHTML = `
+    <div class="cm-rank"><div class="cm-rn">${esc(RANK_NAMES[r])}</div><div class="cm-rs">Rank ${r + 1} of ${RANK_NAMES.length} · ${prof.xp.toLocaleString('en-US')} Commander XP</div>
+      <div class="cm-bar"><i style="width:${(f * 100).toFixed(1)}%"></i></div><div class="cm-rs">${top ? 'Top rank' : `${Math.round(prof.xp - lo).toLocaleString('en-US')} / ${(hi - lo).toLocaleString('en-US')} to ${esc(RANK_NAMES[r + 1])}`}${nu ? ` · next unlock: ${esc(nu.t)}` : ''}</div></div>
+    <div class="cm-stats"><div><b>${prof.games}</b><span>Games</span></div><div><b>${prof.wins}</b><span>Wins</span></div><div><b>${B.fast ? clockText(B.fast) : '–'}</b><span>Fastest win</span></div><div><b>${B.kills ?? '–'}</b><span>Most kills</span></div><div><b>${prof.aces}</b><span>Aces</span></div></div>
+    <div class="t-lbl">Trail</div><div class="cm-tiles" role="radiogroup" aria-label="Trail">${Object.entries(TRAILS).map(([id, T]) => tile('trail', id, T)).join('')}</div>
+    <div class="t-lbl">Explosions</div><div class="cm-tiles" role="radiogroup" aria-label="Explosions">${Object.entries(BOOMS).map(([id, T]) => tile('boom', id, T)).join('')}</div>
+    <div class="t-lbl">Medals · ${got} of ${MEDALS.length}</div><div class="cm-medals">${MEDALS.map(m => `<div class="cm-m${prof.medals[m.id] ? ' got' : ''}" title="${esc(m.desc)}">${medalSvg}<b>${esc(m.name)}</b><span>${esc(m.desc)}</span></div>`).join('')}</div>`;
+}
+function cmdLine() {                                     // under the title: your rank and what comes next
+  const el = $('tRank'); if (!el) return; const r = profRank(), nu = nextUnlock(r);
+  el.textContent = prof.games ? `${RANK_NAMES[r]} · Rank ${r + 1}${nu ? ` · next: ${nu.t}` : ''}` : '';
+}
+$('tCmdBtn').onclick = () => { renderCmd(); $('tMain').hidden = true; $('tCmd').hidden = false; titleEl.classList.add('cmd'); $('tCmdBack').focus(); };
+$('tCmdBack').onclick = () => { $('tCmd').hidden = true; $('tMain').hidden = false; titleEl.classList.remove('cmd'); cmdLine(); $('tCmdBtn').focus(); };
+$('tCmdBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-eq]'); if (!b) return;
+  const [kind, id] = b.dataset.eq.split(':'), T = (kind === 'trail' ? TRAILS : BOOMS)[id];
+  if (!T) return; if (T.rank > profRank()) { toast(`Reach Rank ${T.rank + 1} to unlock ${T.name}`); return; }
+  prof.eq[kind] = id; profSave(); renderCmd();
+});
+cmdLine();
+
 /* ---------- Title screen: drifting pixel stars over the space gradient ---------- */
 let DIFF = 'medium';
 const titleEl = $('title'), sky = $('titleSky'), sctx = sky.getContext('2d');
@@ -6334,8 +6821,8 @@ const facSvg = k => `<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" str
 $('tNew').onclick = () => { $('tMain').hidden = true; $('tSetup').hidden = false; titleEl.querySelector(`[data-fac=${setup.faction}]`).focus(); };
 $('tBack').onclick = () => { ddOpen(false); $('tSetup').hidden = true; $('tMain').hidden = false; $('tNew').focus(); };
 /* new game setup: faction, your name and color, and how many computer players (1-3); remembered for next time */
-const setup = { color: 'blue', foes: 1, faction: 'guild', name: 'Player' };   // name + color form the player profile (kept for multiplayer later)
-try { const v = JSON.parse(localStorage.getItem('ew-setup') || 'null'); if (v && PALETTE[v.color]) setup.color = v.color; if (v && v.foes >= 1 && v.foes <= 3) setup.foes = v.foes; if (v && FACTIONS[v.faction]) setup.faction = v.faction; if (v && typeof v.name === 'string' && v.name.trim()) setup.name = v.name.slice(0, 16); } catch (e) {}
+const setup = { color: 'blue', foes: 1, faction: 'guild', name: 'Player', threat: 'medium', mode: 'standard' };   // name + color form the player profile (kept for multiplayer later)
+try { const v = JSON.parse(localStorage.getItem('ew-setup') || 'null'); if (v && PALETTE[v.color]) setup.color = v.color; if (v && v.foes >= 1 && v.foes <= 3) setup.foes = v.foes; if (v && FACTIONS[v.faction]) setup.faction = v.faction; if (v && typeof v.name === 'string' && v.name.trim()) setup.name = v.name.slice(0, 16); if (v && THREATS.some(T => T.id === v.threat)) setup.threat = v.threat; if (v && (v.mode === 'skirmish' || v.mode === 'standard')) setup.mode = v.mode; } catch (e) {}
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const playerName = () => (setup.name || '').trim() || 'Player';
 const facDesc = sel => Object.entries(FACTIONS).map(([k, F]) => `<div class="fd" style="--fc:${F.c}"${k === sel ? '' : ' aria-hidden="true"'}><b>${F.name}</b><p>${F.desc}</p><ul>${F.perks.map(p => `<li>${p}</li>`).join('')}</ul></div>`).join('');   // all four stacked in one cell: the box keeps the tallest one's height, so switching never resizes the menu
@@ -6348,6 +6835,11 @@ function renderSetup() {
   $('tDdBtn').innerHTML = `<i style="--c:${P.accent}"></i>${P.name}`;
   $('tColors').innerHTML = Object.entries(PALETTE).map(([k, P]) => `<button type="button" class="${setup.color === k ? 'on' : ''}" data-color="${k}" role="option" aria-selected="${setup.color === k}"><i style="--c:${P.accent}"></i>${P.name}</button>`).join('');
   $('tFoes').querySelectorAll('[data-foes]').forEach(b => { const on = +b.dataset.foes === setup.foes; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  if (threatIdx(setup.threat) > prof.threat) setup.threat = THREATS[prof.threat].id;   // (v1.09) threat levels unlock in order by winning
+  $('tThreat').innerHTML = THREATS.map((T, i) => { const lock = i > prof.threat, on = setup.threat === T.id;
+    return `<button type="button" data-threat="${T.id}" class="${on ? 'on' : ''}${lock ? ' lock' : ''}" role="radio" aria-checked="${on}" aria-disabled="${lock}">${lock ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>' : ''}${T.name}</button>`; }).join('');
+  $('tMode').querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === setup.mode; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $('tFoesF').classList.toggle('off', setup.mode === 'skirmish');
   if (document.activeElement !== $('tName')) $('tName').value = setup.name;
 }
 renderSetup();
@@ -6361,7 +6853,7 @@ $('tColors').addEventListener('keydown', e => {
 });
 function applySetup(mp) {                           // mp: the lobby's seats [{name, faction, color, me}] in a multiplayer launch
   const meS = mp && mp.find(x => x.me), others = mp ? mp.filter(x => !x.me) : null;
-  const myCol = meS ? meS.color : setup.color, myFac = meS ? meS.faction : setup.faction, foes = others ? others.length : setup.foes;
+  const myCol = meS ? meS.color : setup.color, myFac = meS ? meS.faction : setup.faction, foes = others ? others.length : SKIRMISH ? 1 : setup.foes;
   const paint = (T, col) => { Object.assign(T, { color: col, name: PALETTE[col].name, accent: PALETTE[col].accent, mini: PALETTE[col].mini, trail: PALETTE[col].trail, laser: PALETTE[col].laser, shot: PALETTE[col].shot, gen: PALETTE[col].gen }); };
   paint(TEAMS.p, myCol);
   const cols = AI_COLOR_ORDER.filter(c => c !== myCol);
@@ -6388,6 +6880,7 @@ function applySetup(mp) {                           // mp: the lobby's seats [{n
     if (F === 'guild') { const g = own(gatherers, t)[0]; if (g) makeHarvester(g.x, g.y, 0, g); }   // a second harvester from the start
     if (F === 'bank') { for (const k of ['metal', 'water', 'crystal']) T.resources[k] = Math.round(T.resources[k] * 1.1); XPS[t].sp += 1; }   // (v69) a skill point to spend instead of a free Fleet Discount
   }
+  if (SKIRMISH && !mp) for (const T of Object.values(TEAMS)) for (const k of ['metal', 'water', 'crystal']) T.resources[k] = Math.round(T.resources[k] * 2);   // (v1.09) Skirmish starts richer
   recalcRes(); updateCaps();
   if (!MP.server) try { localStorage.setItem('ew-setup', JSON.stringify(setup)); } catch (e) {}
 }
@@ -6396,18 +6889,25 @@ titleEl.addEventListener('click', e => {
   if (e.target.closest('#tDdBtn')) { ddOpen($('tColors').hidden); return; }
   if (!e.target.closest('#tDd')) ddOpen(false);
   const sw = e.target.closest('[data-color]'); if (sw) { setup.color = sw.dataset.color; ddOpen(false); renderSetup(); $('tDdBtn').focus(); return; }
-  const fo = e.target.closest('[data-foes]'); if (fo) { setup.foes = +fo.dataset.foes; renderSetup(); return; }
+  const fo = e.target.closest('[data-foes]'); if (fo) { if (setup.mode === 'skirmish') { toast('Skirmish is always one rival'); return; } setup.foes = +fo.dataset.foes; renderSetup(); return; }
+  const th = e.target.closest('[data-threat]'); if (th) { const i = threatIdx(th.dataset.threat); if (i > prof.threat) { toast(`Win on ${THREATS[i - 1].name} to unlock ${THREATS[i].name}`); return; } setup.threat = th.dataset.threat; renderSetup(); return; }
+  const md = e.target.closest('[data-mode]'); if (md) { setup.mode = md.dataset.mode; renderSetup(); return; }
   const fc = e.target.closest('[data-fac]'); if (fc) { setup.faction = fc.dataset.fac; renderSetup(); titleEl.querySelector(`[data-fac=${setup.faction}]`).focus(); return; }
   if (e.target.closest('#tGo')) startGame(null);
 });
 function startGame(mp) {
   setup.name = playerName().slice(0, 16); $('tName').value = setup.name;
+  if (!mp && !MP.server && !testDiff && (setup.mode === 'skirmish') !== SKIRMISH) {   // (v1.09) the other map size: reload into it and launch straight away
+    try { sessionStorage.setItem('ew-world', setup.mode); sessionStorage.setItem('ew-go', '1'); localStorage.setItem('ew-setup', JSON.stringify(setup)); } catch (e) {}
+    location.reload(); return;
+  }
   applySetup(mp);
-  DIFF = testDiff || 'medium'; titleEl.hidden = true;
-  const hello = mp ? `Multiplayer · ${mp.length} players · good luck, ${esc(playerName())}` : `${FACTIONS[setup.faction].name} · ${setup.foes} ${setup.foes > 1 ? 'enemies' : 'enemy'} · good luck, ${esc(playerName())}`;
+  DIFF = testDiff || (mp || MP.server ? 'medium' : THREATS[Math.min(threatIdx(setup.threat), prof.threat)].id); titleEl.hidden = true;
+  const nFoes = aiTeams().length, hello = mp ? `Multiplayer · ${mp.length} players · good luck, ${esc(playerName())}` : `${FACTIONS[setup.faction].name} · ${SKIRMISH ? 'Skirmish' : `${nFoes} ${nFoes > 1 ? 'enemies' : 'enemy'}`} · ${THREATS[threatIdx(DIFF)].name} · good luck, ${esc(playerName())}`;
   if (!mp && !MP.server && !window.__ewNoIntro) introStart(hello); else { if (!mp) setTimeout(guideStart, 600); toast(hello); }   // (v81) no guided opening in multiplayer; (v96) solo games open with the intro
-  if (DIFF !== 'easy') BRAINS.forEach((B, i) => B.setRaid((DIFF === 'hard' ? 240 : 300) + i * 60));            // aggressive rivals come sooner
+  if (DIFF !== 'easy') BRAINS.forEach((B, i) => B.setRaid((DIFF === 'brutal' ? 180 : DIFF === 'hard' ? 240 : 300) * (SKIRMISH ? 0.7 : 1) + i * 60));            // aggressive rivals come sooner
   if (mp) { MP.on = true; MP.roster = mp; syncStart(mp); }
+  if (!MP.server) matchStart();
   cv.focus();
 }
 /* ---------- (v70) Multiplayer: Host / Join, a 4-seat lobby, Ready, a 5s countdown ----------
@@ -6999,18 +7499,19 @@ let invKey = '';
 function toggleInv(v = $('inv').hidden) { if (v && !Object.values(inv).some(Boolean)) { toast('No items yet · buy them in the Store'); return; } $('inv').hidden = !v; invKey = ''; if (v) renderInv(); SFX.play('click'); }
 function renderInv() {
   const el = $('inv'); if (el.hidden) return;
-  const live = TEAMS.p.overUntil > time ? Math.ceil(TEAMS.p.overUntil - time) : 0, k = Object.values(inv).join(',') + ':' + live;
+  const live = TEAMS.p.overUntil > time ? Math.ceil(TEAMS.p.overUntil - time) : 0, cd = Math.ceil(itemWait()), k = Object.values(inv).join(',') + ':' + live + ':' + cd;
   if (k === invKey) return; invKey = k;
   if (!Object.values(inv).some(Boolean)) { el.hidden = true; return; }
   el.innerHTML = Object.entries(ITEMS).filter(([id]) => inv[id] > 0 || (id === 'overcharge' && live)).map(([id, I]) => { const on = id === 'overcharge' && live;
-    return `<button class="inv-slot${on ? ' live' : ''}" data-item="${id}" type="button" aria-disabled="${inv[id] && !on ? 'false' : 'true'}" title="${I.name} (${I.key}) · ${I.note}" aria-label="Use ${I.name}, ${inv[id]} left">
-      <span class="inv-k">${I.key}</span>${I.svg}<span>${on ? live + 's' : I.short}</span>${inv[id] ? `<b class="inv-n">${inv[id]}</b>` : ''}</button>`; }).join('')
+    return `<button class="inv-slot${on ? ' live' : ''}${cd && !on ? ' cd' : ''}" data-item="${id}" type="button" aria-disabled="${inv[id] && !on && !cd ? 'false' : 'true'}" title="${I.name} (${I.key}) · ${I.note}" aria-label="Use ${I.name}, ${inv[id]} left">
+      <span class="inv-k">${I.key}</span>${I.svg}<span>${on ? live + 's' : cd ? cd + 's' : I.short}</span>${inv[id] ? `<b class="inv-n">${inv[id]}</b>` : ''}</button>`; }).join('')
     + `<button class="inv-x" data-item="close" type="button" aria-label="Close inventory">${X_ICON}</button>`;
 }
 $('inv').addEventListener('click', e => {
   const b = e.target.closest('[data-item]'); if (!b) return;
   if (b.dataset.item === 'close') { toggleInv(false); return; }
   if (b.getAttribute('aria-disabled') === 'true' && !inv[b.dataset.item]) { toast(`No ${ITEMS[b.dataset.item].name} left · buy more in the Store`); return; }
+  if (b.classList.contains('cd')) { itemBusy(); return; }
   if (!paused && b.getAttribute('aria-disabled') !== 'true') { useItem(b.dataset.item); invKey = ''; renderInv(); recalcRes(); }
 });
 $('abil').addEventListener('click', () => { if (!paused && !(guide.step && guide.step !== 'scan')) abilitySelected(); });
@@ -7072,6 +7573,7 @@ function frame(now) {
   if (SYNC.role === 'host') syncTick(realDt);
   if (intro.phase) introTick(realDt);
   engineTick(realDt, dt > 0);
+  metaTick(dt);
 
   drawBackground(time);
   const sx0 = cam.x, sy0 = cam.y;
@@ -7109,6 +7611,7 @@ function frame(now) {
   drawBullets();
   drawBeams(time);
   drawHpBars();
+  drawAceMarks();
   drawMarks(time);
   drawFog();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); worldTransform(); drawHoles(time); drawAimMark(time); drawGuideMark(time);
@@ -7145,12 +7648,12 @@ requestAnimationFrame(frame);
   const xpKill = u => { const by = u.hitBy && (u.hitBy.team || 'p'), me = u.team || 'p'; if (!by || by === me || !XPS[by]) return;
     const n = u.pirate ? XP.pirate * (u.cls === 'bomber' ? 1.5 : 1) : u.kind === 'fighter' ? XP.kill[u.cls] || XP.kill.fighter : XP.kill[u.kind] || 0;
     addXP(by, n, u.x, u.y); };
-  const lost = (orig, arr) => u => { const live = arr().includes(u); orig(u); if (live) { militiaPay(u); piratePay(u); } if (live) xpKill(u); if (live && S(u)) { S(u).lost++; const k = u.hitBy && STATS[u.hitBy.team || 'p']; if (k && (u.hitBy.team || 'p') !== (u.team || 'p')) k.kills++; } };   // credit whoever landed the last hit (pirate kills count for nobody)
+  const lost = (orig, arr) => u => { const live = arr().includes(u); boomPal = live ? palOf(u.hitBy && (u.hitBy.team || 'p')) : null; orig(u); boomPal = null; if (live) shipLost(u); if (live) { militiaPay(u); piratePay(u); } if (live) xpKill(u); if (live && S(u)) { S(u).lost++; const k = u.hitBy && STATS[u.hitBy.team || 'p']; if (k && (u.hitBy.team || 'p') !== (u.team || 'p')) k.kills++; } };   // credit whoever landed the last hit (pirate kills count for nobody)
   const dg = lost(destroyGatherer, () => gatherers);
   destroyGatherer = g => { const px = g.hitBy && g.hitBy.team === 'px' && g.hitBy.grp; dg(g); if (px) for (const f of fighters) if (f.grp === px) f.leave = true; };   // pirates take one Gatherer, then jump away
   destroyFighter = lost(destroyFighter, () => fighters);
   destroyDrone = lost(destroyDrone, () => drones); destroyHarvester = lost(destroyHarvester, () => harvesters); destroyScout = lost(destroyScout, () => scouts);
-  const ds = destroyStruct; destroyStruct = u => { const was = !u.ruined, up = u.kind === 'gun' ? !(u.downT > 0) : !u.dead; ds(u); { const by = u.hitBy && (u.hitBy.team || 'p'); if (by && by !== u.team && XPS[by] && (u.kind === 'module' ? was : up)) addXP(by, u.kind === 'module' ? XP.module : u.kind === 'gun' ? XP.turret : XP.generator, u.x, u.y); } const by = (u.hitBy && u.hitBy.team) || 'p'; if (u.kind === 'module' && was && by !== u.team && STATS[by]) STATS[by].mods++; };
+  const ds = destroyStruct; destroyStruct = u => { const was = !u.ruined, up = u.kind === 'gun' ? !(u.downT > 0) : !u.dead; ds(u); { const by = u.hitBy && (u.hitBy.team || 'p'); if (by && by !== u.team && XPS[by] && (u.kind === 'module' ? was : up)) addXP(by, u.kind === 'module' ? XP.module : u.kind === 'gun' ? XP.turret : XP.generator, u.x, u.y); } const by = (u.hitBy && u.hitBy.team) || 'p'; if (u.kind === 'module' && was && by !== u.team && STATS[by]) STATS[by].mods++; if (by === 'p' && u.team !== 'p' && (u.kind === 'module' ? was : false)) medalEvent('struct', u); };
   const td = tryDeposit; tryDeposit = (h, g) => { const t = g.team || 'p', b = tot(t), r = td(h, g); const got = Math.max(0, tot(t) - b); if (STATS[t]) STATS[t].mined += got; if (got) addXP(t, got / 10 * XP.per10 * (facOf(t) === 'guild' ? XP.guildMine : 1)); return r; };
   const gs = grantSalvage; grantSalvage = (team, w, rescue) => { const b = tot(team); gs(team, w, rescue); STATS[team].mined += Math.max(0, tot(team) - b); };
 }
@@ -7538,7 +8041,7 @@ async function mpRejoin(o) {
   const seats = Array.isArray(r.roster) ? r.roster.filter(x => x && typeof x.name === 'string' && PALETTE[x.color] && FACTIONS[x.faction]).slice(0, 4) : [];
   Object.assign(MP, { conn, code: o.code, host: false, ready: true, seats: seats.map(x => x.id), cd: 0, cdTok: 0, sawHost: true, inGame: true, on: true, roster: seats, t: Date.now() });
   myCard();
-  DIFF = 'medium'; titleEl.hidden = true; SYNC.rejoin = true; SYNC.gen = gen;
+  DIFF = 'medium'; titleEl.hidden = true; SYNC.rejoin = true; SYNC.gen = gen; matchStart(); M.mp = true;
   syncStart(seats); cv.focus();
 }
 function askRejoin(conn, key, ms) {                   // ask a host for your seat back; null if nobody answers
@@ -7735,7 +8238,9 @@ function syncPeers() {
     }, 3000);
   }
 }
-window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen, SFX, findResource, guideGo, openBigMap, endBox: () => $('endBox'), destroyGatherer, grantSalvage: (...a) => grantSalvage(...a), rewardMult, freeGathOk, panelAct, autoResOf };
+try { if (sessionStorage.getItem('ew-go')) { sessionStorage.removeItem('ew-go'); setTimeout(() => startGame(null), 60); } } catch (e) {}   // (v1.09) we reloaded into the right map size: launch
+
+window.__ew = { prof, get M() { return M; }, matchEnd, showEnd, award, RANK_NAMES, rankXp, MEDALS, TRAILS, BOOMS, THREATS, SKIRMISH, RING, shareCard, renderCmd, SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); metaTick(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen, SFX, findResource, guideGo, openBigMap, endBox: () => $('endBox'), destroyGatherer, grantSalvage: (...a) => grantSalvage(...a), rewardMult, freeGathOk, panelAct, autoResOf };
 })();
 </script>
 
