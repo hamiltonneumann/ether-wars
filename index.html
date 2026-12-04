@@ -108,7 +108,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;height:var(--fullh,100%);di
 #tLobby.srv .lb-name,#tLobby.srv .lb-l,#tLobby.srv #lbFacs,#tLobby.srv #lbDesc,#tLobby.srv #lbCols,#tLobby.srv #lbReady,#tLobby.srv #lbLeave{display:none}
 #srvShield{position:fixed;inset:0;z-index:9000;background:transparent}
 #srvBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 44px);transform:translateX(-50%);z-index:9001;font:600 12px var(--display);letter-spacing:.14em;color:#7dffb0;background:rgba(4,20,14,.82);border:1.5px solid #7dffb0;border-radius:8px;padding:7px 14px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
-#srvShield[hidden],#srvBar[hidden]{display:none}
+#srvShield[hidden],#srvBar[hidden],#srvPings[hidden]{display:none}
+#srvPings{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 82px);transform:translateX(-50%);z-index:9001;min-width:220px;font:600 12px var(--display);letter-spacing:.1em;color:#d8ffe9;background:rgba(4,20,14,.82);border:1.5px solid rgba(125,255,176,.55);border-radius:8px;padding:6px 12px;text-transform:uppercase}
+.sp-row{display:flex;align-items:center;gap:8px;padding:3px 0}.sp-row i{width:8px;height:8px;flex:none}.sp-row span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-row b{font-family:'JetBrains Mono',monospace;font-weight:600}
 #doomPlate{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);z-index:41;pointer-events:none;font:700 20px var(--display);letter-spacing:.35em;color:#ffe1e1;background:rgba(40,4,8,.82);border:1.5px solid #ff4a4a;border-radius:5px;padding:6px 14px 6px 18px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;transform:translateX(-50%);animation:dpIn 4.2s cubic-bezier(.3,0,.3,1) both}
 #doomPlate[hidden]{display:none}
 @keyframes dpIn{0%{opacity:0;transform:translate(-50%,-30%)}12%,80%{opacity:1;transform:translate(-50%,0)}84%{opacity:.2}86%{opacity:.9}100%{opacity:0;transform:translate(-50%,12%)}}
@@ -622,7 +624,7 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
 </div>
 <div id="toast" hidden></div>
 <div id="doomPlate" hidden role="status"></div>
-<div id="srvShield" hidden></div><div id="srvBar" hidden role="status"></div>
+<div id="srvShield" hidden></div><div id="srvBar" hidden role="status"></div><div id="srvPings" hidden aria-label="Player pings"></div>
 <div id="lvlUp" hidden aria-live="polite" aria-label="Level up"><div class="lu-hex"><svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round"><path class="hx" d="M50 4 90 27v46L50 96 10 73V27z" fill="rgba(6,18,54,.85)" stroke="#6fd3ff" stroke-width="3.5"/><path d="M50 14 81 32v36L50 86 19 68V32z" stroke="#6fd3ff" stroke-opacity=".45" stroke-width="2"/></svg><div class="lu-roll"><span class="old" id="luOld">1</span><span class="new" id="luN">2</span></div></div><div class="lu-plate">LEVEL UP</div></div>
 
 <div class="hud bl" id="sel" hidden></div>
@@ -661,7 +663,7 @@ body:has(#upg:not([hidden])) #guide{bottom:calc(8px + env(safe-area-inset-bottom
   <div class="t-box">
     <h1 class="t-name">ETHER WARS</h1>
     <p class="t-tag">Mine the void. Hold the station.</p>
-    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div><div class="t-ver" id="tVer">v1.03</div>
+    <div class="t-step" id="tMain"><button class="t-btn primary" id="tNew" type="button">New Game</button><button class="t-btn" id="tMp" type="button">Multiplayer</button><button class="t-btn" id="tRejoin" type="button" hidden>Rejoin match</button><div class="t-err" id="tRjErr" role="alert"></div><button class="t-back fs-only" id="tFs" type="button">Full screen</button></div><div class="t-ver" id="tVer">v1.06</div>
     <div class="t-step" id="tMpStep" hidden>
       <div class="gx-head"><span class="t-lbl">Servers</span><span class="gx-count" id="gxCount">0/4</span></div>
       <div class="gx-list" id="gxList" aria-live="polite"></div>
@@ -747,7 +749,7 @@ function resize() {
     if (full > H && full - H < 120) H = full;
   }
   document.documentElement.style.setProperty('--fullh', H + 'px');
-  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.03';
+  const ver = document.getElementById('tVer'); if (ver) ver.textContent = 'v1.06';
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 addEventListener('resize', resize); resize();
@@ -967,7 +969,8 @@ const price = (kind, team = 'p') => { const k = kind === 'gatherer' ? 1 : DISC[T
 const cargoCap = h => DEPOSIT + 5 * (TM(h).upgrades.cargo || 0);      // Cargo Pods: 10, 15, then 20 per trip
 const START_STOCK = { metal: 150, water: 50, crystal: 25 };
 const STORE_PER_GATHERER = 250, BASE_STORE = 250;   // the command center banks everything: 250 of each, +250 per Gatherer
-const storageCap = (team = 'p') => BASE_STORE + STORE_PER_GATHERER * own(gatherers, team).length;
+const STORE_CAP = 1000;                                // (v1.04, hamilton) one fixed cap for each resource, the whole game
+const storageCap = (team = 'p') => STORE_CAP;
 const mineTime = h => MINE_TIME / (facOf(h.team) === 'guild' ? 1.1 : 1);        // Mining Guild: +10% mining speed
 const GATH_BOUNTY = { metal: 100, water: 40, crystal: 30 };   // paid to whoever destroys a Gatherer
 const RADAR_RANGE = 1200;
@@ -1169,6 +1172,15 @@ const holes = [];
 const HOLE_COLS = ['#ffffff', '#e6c8ff', '#b98bff', '#ff5ad1', '#6fd3ff', '#ffd23f', '#ff8a3d'];
 const holeFrom = h => (h.src = h.src || { team: 'p', kind: 'hole', x: h.x, y: h.y });
 function holePower(h) { return h.t < HOLE.grow ? h.t / HOLE.grow : h.t > HOLE.fade ? Math.max(0, (HOLE.dur - h.t) / (HOLE.dur - HOLE.fade)) : 1; }
+/* the accretion swirl: pixels spiral inward and vanish at the core. (v1.05) Pure looks: each screen makes its own, never sent */
+function holeSwirl(h, dt, P = holePower(h)) {
+  const parts = h.parts || (h.parts = []);
+  if (h.t < HOLE.fade + 0.3) for (let k = 0; k < Math.round(70 * P + 8); k++) if (parts.length < 1400)
+    parts.push({ a: rand(0, TAU), r: rand(HOLE.R * 0.35, HOLE.R * 1.05), c: HOLE_COLS[Math.floor(Math.random() * HOLE_COLS.length)], s: Math.random() < 0.3 ? 3 : 2 });
+  for (let j = parts.length - 1; j >= 0; j--) { const q = parts[j];
+    q.pa = q.a; q.pr = q.r; q.r -= (60 + 26000 / Math.max(30, q.r)) * dt * (0.4 + 0.6 * P); q.a += (0.6 + 220 / Math.max(30, q.r)) * dt;
+    if (q.r < HOLE.core * 0.7) parts.splice(j, 1); }
+}
 function updateHoles(dt) {
   for (let i = holes.length - 1; i >= 0; i--) {
     const h = holes[i]; h.t += dt; const P = holePower(h);
@@ -1182,12 +1194,7 @@ function updateHoles(dt) {
     }
     for (const r of drifters.slice()) { const dx = h.x - r.x, dy = h.y - r.y, d = Math.hypot(dx, dy); if (d > HOLE.R) continue;
       if (d < HOLE.core + r.r * 0.5) { crushDrifter(r); continue; } const pull = P * 300 * (1 - d / HOLE.R); r.x += dx / d * pull * dt; r.y += dy / d * pull * dt; }
-    // the accretion swirl: pixels spiral inward and vanish at the core
-    if (h.t < HOLE.fade + 0.3) for (let k = 0; k < Math.round(70 * P + 8); k++) if (h.parts.length < 1400)
-      h.parts.push({ a: rand(0, TAU), r: rand(HOLE.R * 0.35, HOLE.R * 1.05), c: HOLE_COLS[Math.floor(Math.random() * HOLE_COLS.length)], s: Math.random() < 0.3 ? 3 : 2 });
-    for (let j = h.parts.length - 1; j >= 0; j--) { const q = h.parts[j];
-      q.pa = q.a; q.pr = q.r; q.r -= (60 + 26000 / Math.max(30, q.r)) * dt * (0.4 + 0.6 * P); q.a += (0.6 + 220 / Math.max(30, q.r)) * dt;
-      if (q.r < HOLE.core * 0.7) h.parts.splice(j, 1); }
+    holeSwirl(h, dt, P);
     if (h.t >= HOLE.dur) {                              // it collapses with one last flash
       holes.splice(i, 1);
       boom(h.x, h.y, 900, 260, ['#ffffff', '#b98bff', '#ff5ad1', '#6fd3ff', '#ffd23f']);
@@ -1209,7 +1216,7 @@ function drawHoles(t) {
     if (!onScreen(h.x, h.y, HOLE.R)) continue;
     const P = holePower(h);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (const q of h.parts) {                           // each pixel with a short tail along its spiral
+    for (const q of h.parts || []) {                     // each pixel with a short tail along its spiral
       const x = h.x + Math.cos(q.a) * q.r, y = h.y + Math.sin(q.a) * q.r, near = 1 - q.r / (HOLE.R * 1.05);
       ctx.globalAlpha = Math.min(1, 0.25 + near * 1.1) * Math.max(0.2, P); ctx.fillStyle = q.c;
       ctx.fillRect(Math.round(x - q.s / 2), Math.round(y - q.s / 2), q.s, q.s);
@@ -4209,6 +4216,7 @@ function updateDeaths(dt) {
       const cols = ['p', ...aiTeams()], head = t => t === 'p' ? esc(playerName()) : TEAMS[t].player ? esc(TEAMS[t].player.name) : aiTeams().length > 1 ? TEAMS[t].name : 'Computer';
       $('endStats').innerHTML = `<tr><th></th>${cols.map(t => `<th style="color:${TEAMS[t].mini}">${head(t)}</th>`).join('')}</tr>` + rows.map(([n, k]) => `<tr><td>${n}</td>${cols.map(t => `<td>${Math.round(STATS[t][k])}</td>`).join('')}</tr>`).join('')
         + `<tr><td>Research done</td>${cols.map(t => `<td>${rs(t)}</td>`).join('')}</tr>`;
+      clearSel(); closeFtog(); selBase = false; selModule = -1; $('inv').hidden = true; bigMap.hidden = true; if (aiming) setAim(null);   // (v1.04) nothing else stays open over the end screen
       $('endBox').hidden = false;
     }
   }
@@ -4400,7 +4408,13 @@ const SFX = (() => {
   let ac = null, sfx = null, rev = null, master = null, amb = null, bed = null, muted = false, VOL = 0.8, ambOn = true;
   try { muted = localStorage.getItem('ew-sfx') === 'off'; } catch (e) {}
   const N = {}, last = {}, R = (a, b) => a + Math.random() * (b - a);
-  let live = 0;
+  /* (v1.04) voice budget by end time (not onended, which iOS can skip, leaving the old counter stuck at full = silence).
+     Big battles used to pile up hundreds of nodes: the phone's audio thread overloaded and cut in and out. */
+  let ends = [];
+  const CAP = matchMedia('(pointer:coarse)').matches ? 56 : 96;
+  const LOW = new Set(['shot', 'dshot', 'tshot', 'hit', 'laser', 'shell', 'mine', 'crush', 'pickup']);   // dropped first when it gets busy
+  function load() { if (!ac) return 0; const n = ac.currentTime; if (ends.length > 40 || Math.random() < 0.2) ends = ends.filter(e => e > n); return ends.length; }
+  function track(end) { ends.push(end); }
   function noiseBuf(kind, secs) {
     const n = Math.round(ac.sampleRate * secs), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
     let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, br = 0, pk = 0;
@@ -4424,12 +4438,13 @@ const SFX = (() => {
     return b;
   }
   function init() {
-    if (ac) { if (ac.state === 'suspended' && !muted) ac.resume(); return; }
+    if (ac && ac.state === 'closed') { ac = null; ends = []; }
+    if (ac) { if (ac.state !== 'running' && !muted) ac.resume().catch(() => {}); return; }   // iOS also reports 'interrupted' after a call or the app going to the background
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try { ac = new C(); } catch (e) { return; }
     N.w = noiseBuf('w', 2); N.p = noiseBuf('p', 3); N.b = noiseBuf('b', 4);
     const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.25;
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.45;   // (v1.04) slower release: less pumping
     master = ac.createGain(); master.gain.value = muted ? 0 : VOL;
     const top = ac.createBiquadFilter(); top.type = 'lowpass'; top.frequency.value = 11000;
     comp.connect(top); top.connect(master); master.connect(ac.destination);
@@ -4483,12 +4498,12 @@ const SFX = (() => {
     x.type = s.type || 'sine'; ramp(x.frequency, s.f, t, s.dur, s.lin);
     if (s.det) x.detune.value = s.det;
     if (s.vib) mod(x.frequency, s.vib[0], s.vib[1], t, s.dur, s.vib[2]);
-    chain(x, o, s, t); x.start(t); x.stop(t + s.dur + 0.1); live++; x.onended = () => live--;
+    chain(x, o, s, t); x.start(t); x.stop(t + s.dur + 0.1); track(t + s.dur + 0.1);
   }
   function nz(o, s) {
     const t = o.t + (s.delay || 0), x = ac.createBufferSource();
     x.buffer = N[s.c || 'w']; x.loop = true; if (s.rate) x.playbackRate.value = s.rate;
-    chain(x, o, s, t); x.start(t, Math.random() * 1.5); x.stop(t + s.dur + 0.1); live++; x.onended = () => live--;
+    chain(x, o, s, t); x.start(t, Math.random() * 1.5); x.stop(t + s.dur + 0.1); track(t + s.dur + 0.1);
   }
   const clank = (o, f, vol, delay = 0, dur = 0.35) => {          // a struck metal plate: inharmonic partials + a hit of noise
     for (const [m, g] of [[1, 1], [1.47, 0.6], [2.09, 0.45], [2.56, 0.3], [3.9, 0.18]])
@@ -4564,7 +4579,7 @@ const SFX = (() => {
   }
 
   /* ---- the sounds ---- */
-  const GAP = { shot: 0.045, dshot: 0.06, tshot: 0.07, hit: 0.035, deposit: 0.1, laser: 0.12, shell: 0.08, mine: 0.3, click: 0.03, build: 0.15,
+  const GAP = { shot: 0.045, dshot: 0.06, tshot: 0.07, hit: 0.035, deposit: 0.1, laser: 0.12, shell: 0.08, mine: 0.3, click: 0.03, select: 0.03, build: 0.15,
     crush: 0.12, pickup: 0.08, gatherBoot: 0.4, droneAck: 0.3, ackFighter: 0.3, ackBomber: 0.25, ackViper: 0.18, ackScout: 0.18, shield: 0.3 };
   const S = {
     /* Gatherer: a heavy engine turning over: a deep thunk, a shaking low rumble you feel, a turbine spooling up */
@@ -4772,6 +4787,8 @@ const SFX = (() => {
     },
     /* menu tap: a quiet, low tick */
     click: p => { const o = voice(p, 0.03); osc(o, { f: [820, 560], dur: 0.025, vol: 0.05 }); osc(o, { f: [210, 120], dur: 0.04, vol: 0.06 }); },
+    /* (v1.06) picking one of several options (tabs, factions, colors, toggles): a soft rising two-step, a touch brighter than a tap */
+    select: p => { const o = voice(p, 0.05); osc(o, { type: 'triangle', f: 440, dur: 0.035, vol: 0.05 }); osc(o, { type: 'triangle', f: 660, dur: 0.05, vol: 0.045, delay: 0.035 }); osc(o, { f: [180, 110], dur: 0.05, vol: 0.05 }); },
     /* under attack: the same two-pulse pattern as a low, gritty warning horn */
     alert: p => { const o = voice(p, 0.25);
       for (let i = 0; i < 2; i++) { for (const d of [-8, 8]) osc(o, { type: 'sawtooth', f: [470, 400], det: d, dur: 0.22, vol: 0.09, a: 0.02, h: 0.1, delay: i * 0.28, lp: 1300, lq: 2, dist: 1.5 });
@@ -4791,18 +4808,23 @@ const SFX = (() => {
   /* loudness trim per sound, measured so frequent sounds sit low and big moments stand out */
   const LVL = { gatherBoot: 0.4, shield: 0.63, boost: 0.6, ackScout: 1.8, warp: 0.7, pickup: 2.2, victory: 0.8, defeat: 0.55, tick: 2.5, deny: 1.4, ackFighter: 0.55, ackViper: 0.3, hit: 0.7, ackBomber: 0.6,
     mine: 0.22, deposit: 0.8, droneAck: 0.87, shot: 0.85, laser: 0.23, shell: 0.8, tshot: 0.5, build: 0.6, jump: 0.2, crush: 0.62, anomaly: 0.14,
-    levelUp: 0.8, item_overcharge: 0.25, item_blackhole: 0.18, item_bounty: 0.4, click: 1.6, alert: 0.48 };
+    levelUp: 0.8, item_overcharge: 0.25, item_blackhole: 0.18, item_bounty: 0.4, click: 1.6, select: 1.4, alert: 0.48 };
   let locate = () => ({ v: 1, pan: 0 });
-  function ready() { return ac && !muted && ac.state !== 'closed' && live < 120; }
+  function ready() { return ac && !muted && ac.state === 'running'; }
+  function duck(n) { if (sfx) sfx.gain.setTargetAtTime(1 / Math.sqrt(1 + n / 24), ac.currentTime, 0.15); }   // (v1.04) many sounds at once: each a little quieter, so the compressor isn't slammed
   function play(k, x, y) {
     if (!ready() || !S[k]) return;
-    const now = ac.currentTime; if (now - (last[k] || -9) < (GAP[k] || 0.05)) return;
+    const n = load(); if (n >= CAP || (LOW.has(k) && n >= CAP * 0.55)) return;
+    const now = ac.currentTime; if (now - (last[k] || -9) < (GAP[k] || 0.05) * (1 + n / 16)) return;   // busy: the same sound repeats less often
+    duck(n);
     const p = x == null ? { v: 1, pan: 0 } : locate(x, y); if (p.v <= 0.02) return;
     last[k] = now; S[k]({ v: p.v * (LVL[k] || 1), pan: p.pan });
   }
   function boom(x, y, r) {
     if (!ready()) return;
-    const now = ac.currentTime; if (now - (last.boom || -9) < 0.05) return;
+    const n = load(); if (n >= CAP || (n >= CAP * 0.7 && r < 200)) return;   // small pops give way when it's crowded
+    const now = ac.currentTime; if (now - (last.boom || -9) < 0.05 * (1 + n / 12)) return;
+    duck(n);
     const p = x == null ? { v: 1, pan: 0 } : locate(x, y); if (p.v <= 0.02) return;
     last.boom = now; boomSound(p, r);
   }
@@ -4811,7 +4833,10 @@ const SFX = (() => {
   function setMuted(m) {
     muted = m; try { localStorage.setItem('ew-sfx', m ? 'off' : 'on'); } catch (e) {}
     if (!ac) { if (!m) init(); return; }
-    master.gain.value = m ? 0 : VOL; if (m) ac.suspend(); else ac.resume();
+    master.gain.value = m ? 0 : VOL;
+    if (m) { ac.suspend().catch(() => {}); return; }
+    if (ac.state === 'closed') { ac = null; ends = []; init(); return; }
+    ends = []; ac.resume().catch(() => {});             // (v1.04) on again: clear the budget so it can't stay full
   }
   function setVolume(v) { VOL = v; if (master && !muted) master.gain.value = v; }
   addEventListener('pointerdown', init, true); addEventListener('keydown', init, true);
@@ -5149,7 +5174,7 @@ function setRes(type) {
   resEls[type].textContent = resources[type];
   resEls[type].classList.toggle('full', full);
   // (v1.02) a capped resource turns red, and the top text says so once until it drops back down
-  if (full && !capWarned[type] && document.getElementById('title').hidden) { capWarned[type] = true; toast(`${RES[type].name} storage full (${cap}) · spend it or build a Gatherer for more room`); }
+  if (full && !capWarned[type] && document.getElementById('title').hidden) { capWarned[type] = true; toast(`${RES[type].name} storage full (${cap}) · spend some to keep mining it`); }
   else if (resources[type] < cap - 20) capWarned[type] = false;
 }
 const canAfford = (c, team = 'p') => Object.entries(c).every(([k, v]) => TEAMS[team].resources[k] >= v);
@@ -5500,7 +5525,7 @@ function hangarTiles(tab) {
     if (freeGathOk('p')) tiles += tile({ act: 'buy-freegath', name: 'Gatherer' + qIcon('gath'), art: ART.gatherer, cost: '<span class="c-free">FREE</span>',
       note: 'All yours were lost · launches now', ok: true });
     else tiles += tile({ act: 'build-gath', name: 'Gatherer' + qIcon('gath'), art: ART.gatherer, cost: costHtml(price('gatherer')),
-      note: kindCapped('gatherer') ? `${MAX_GATH} Gatherers at most` : full ? QF : !unitRoom('gatherer') ? `At unit cap · waits in the queue` : `${BUILD_TIME.gatherer}s · comes with 1 harvester · +${STORE_PER_GATHERER} storage`, ok: !sh && !full && !kindCapped('gatherer') });
+      note: kindCapped('gatherer') ? `${MAX_GATH} Gatherers at most` : full ? QF : !unitRoom('gatherer') ? `At unit cap · waits in the queue` : `${BUILD_TIME.gatherer}s · comes with 1 harvester`, ok: !sh && !full && !kindCapped('gatherer') });
     { const sh = shortBy(price('harvester')), g = harvRoom('p');
       tiles += tile({ act: 'build-harv', name: 'Harvester', art: ART.harvester, cost: costHtml(price('harvester')),
         note: !g ? `Every Gatherer has ${harvPer()}` : full ? QF : !unitRoom('harvester') ? `At unit cap · waits in the queue` : `${BUILD_TIME.harvester}s · joins the nearest Gatherer with room`, ok: g && !sh && !full }); }
@@ -5536,7 +5561,6 @@ function onPanelClick(e) {
   const m = panelModel(); if (!m) return;
   const act = b.dataset.act;
   if (guide.step && !(guide.step === 'harv' && act === 'build-harv')) return;
-  SFX.play('click');
   if (SYNC.role === 'client' && SYNC_ACT.test(act)) syncSend('panel', [act]);   // (v81) the host runs it as your side too
   panelAct(act);
   panelKey = ''; renderPanel();
@@ -5619,8 +5643,9 @@ function updateHud() {
   document.body.classList.toggle('sheet', !upgEl.hidden && !panelEl.hidden);
   const bsel = own(fighters).filter(f => f.sel && f.cls === 'bomber'), abil = $('abil');
   const ssel = bsel.length ? null : own(scouts).find(s => s.sel);
-  abil.hidden = (!bsel.length && !ssel) || !menuEl.hidden;
-  const abil2 = $('abil2'); abil2.hidden = !ssel || !menuEl.hidden;
+  const endUp = !$('endBox').hidden;
+  abil.hidden = (!bsel.length && !ssel) || !menuEl.hidden || endUp;
+  const abil2 = $('abil2'); abil2.hidden = !ssel || !menuEl.hidden || endUp;
   document.body.classList.toggle('abon', !abil.hidden || !abil2.hidden);
   syncFtog(); renderInv();
   { const ni = Object.values(inv).reduce((a, b) => a + b, 0); $('qn-i').textContent = ni; $('qn-i').hidden = !ni; document.querySelector('[data-q=inv]').setAttribute('aria-disabled', ni ? 'false' : 'true'); if (!ni && !$('inv').hidden && !(overUntil > time)) $('inv').hidden = true; }
@@ -6009,15 +6034,28 @@ function drawMapOn(cvs, mctx, z) {                     // (v1.01) the same map, 
   mctx.strokeRect(Math.round(mx(cam.x) - vw / 2) + 0.5, Math.round(my(cam.y) - vh / 2) + 0.5, vw, vh);
 }
 /* (v1.01, hamilton) tapping the mini map no longer moves the camera: it opens a large map to look at. Tap anywhere or X closes it. */
-const bigMap = $('bigMap'), bigCv = $('bigMapCv'), bigCtx = bigCv.getContext('2d');
+const bigMap = $('bigMap'), bigCv = $('bigMapCv'), bigCtx = bigCv.getContext('2d');   // (v1.06) tap a spot on it to jump the camera there
 function openBigMap(v = bigMap.hidden) { bigMap.hidden = !v; bigMap.style.setProperty('--bm-you', TEAMS.p.mini); if (v) drawMini(); SFX.play('click'); }
 mini.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
 mini.addEventListener('click', e => { e.stopPropagation(); openBigMap(true); });
 // v1.01: any tap on the big map or around it closes it, on pointerup so iOS always gets it.
-let bmDown = false;
-bigMap.addEventListener('pointerdown', e => { e.stopPropagation(); bmDown = true; });
-bigMap.addEventListener('pointerup', e => { e.stopPropagation(); if (bmDown && !bigMap.hidden) openBigMap(false); bmDown = false; });
-bigMap.addEventListener('pointercancel', () => { bmDown = false; });
+// (v1.06, hamilton) a press on the map itself also snaps the camera to that spot. No sliding: only the spot you pressed counts.
+let bmDown = false, bmAt = null;
+bigMap.addEventListener('pointerdown', e => {
+  e.stopPropagation(); bmDown = true; bmAt = null;
+  const r = bigCv.getBoundingClientRect();
+  if (r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
+    bmAt = { x: MC.x - HALF + (e.clientX - r.left) / r.width * HALF * 2, y: MC.y - HALF + (e.clientY - r.top) / r.height * HALF * 2 };
+});
+bigMap.addEventListener('pointerup', e => {
+  e.stopPropagation();
+  if (bmDown && !bigMap.hidden) {
+    if (bmAt) { camFollow = null; stopCam(); cam.x = bmAt.x; cam.y = bmAt.y; clampCam(); }
+    openBigMap(false);
+  }
+  bmDown = false; bmAt = null;
+});
+bigMap.addEventListener('pointercancel', () => { bmDown = false; bmAt = null; });
 bigMap.addEventListener('click', e => e.stopPropagation());
 addEventListener('keydown', () => { if (!bigMap.hidden) openBigMap(false); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden && !bigMap.hidden) bigMap.hidden = true; });
@@ -6663,10 +6701,18 @@ function quickSelect(q) {
   if (sc.sel && !gatherers.some(u => u.sel) && !drones.some(u => u.sel) && !fighters.some(u => u.sel)) { glideTo(0, 0, sc); return; }
   clearSel(); closeFtog(); sc.sel = true;
 }
+/* (v1.06, hamilton) menu sounds: a soft tap for any button, a brighter two-step when you pick between options.
+   One listener for every menu, so each press makes exactly one sound. */
+const PICK_Q = '[role=tab],[role=radio],[role=option],[aria-pressed],[data-ft],[data-act^="node-"],[data-act="automode"],[data-gx],.t-dd-btn';
+document.addEventListener('click', e => {
+  if (MP.server || !e.target || !e.target.closest) return;
+  const b = e.target.closest('button,[role=button],[role=option],[data-act]'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+  SFX.play(b.matches(PICK_Q) ? 'select' : 'click');
+}, true);
 $('ftog').addEventListener('click', e => {
   const b = e.target.closest('[data-ft]'); if (!b || b.getAttribute('aria-disabled') === 'true' || !ftogOn) return;
   const c = b.dataset.ft; if (ftogOn.has(c)) ftogOn.delete(c); else ftogOn.add(c);
-  SFX.play('click'); applyFtog();
+  applyFtog();
 });
 function syncFtog() {                                  // keep the toggles honest: close them when the selection moves on to something else
   if (!ftogOn) return;
@@ -7122,10 +7168,13 @@ const SLOW_ARRS = new Set(['asteroids', 'clusters', 'wrecks']);       // these b
 const UNIT_ARRS = [gatherers, harvesters, drones, scouts, fighters];
 /* (v1.03) smaller updates: a wreck's spinning fragments and a rock's spin are sent once (each screen turns them itself);
    countdown timers each screen also runs itself are only corrected on every 5th send */
-const SYNC_ONCE = new Set(['frags', 'pieces']);
-const SYNC_LAZY = new Set(['scanT', 'autoT', 'idleT', 'age', 'cool', 'breakT']);
+const SYNC_ONCE = new Set(['frags', 'pieces', 'rot', 'scanT', 'autoT', 'idleT', 'cool', 'breakT']);   // (v1.05) rot: everything spins on each screen; the timers only pace the host's own decisions
+const SYNC_LAZY = new Set(['age', 'tAng']);              // (v1.05) turret aim: each screen steers it itself, corrected every 5th send (lazy speed made ships jitter)
+const SYNC_UNITS = new Set(['gatherers', 'harvesters', 'drones', 'scouts', 'fighters']);
+const SYNC_NEVER = new Set(['parts']);                  // (v1.05) the black hole swirl: made on each screen (holeSwirl)
+const SYNC_DEAD = { ang: 0.04 };                          // (v1.05) tiny turns wait for the next full correction (every 5th send); x/y dead-band made ships jitter back
 const SYNC_FNS = ['commandAt', 'panel', 'useItem', 'dropItem', 'abilitySelected', 'jumpSelected', 'found', 'seen'];
-Object.assign(SYNC, { keys: {}, peerTeam: {}, out: new Map(), byId: new Map(), mirror: new Map(), arrIds: {}, tk: null, n: 0, acc: 0, seenSent: new Set(), seenT: 0, gx: {} });
+Object.assign(SYNC, { ping: {}, keys: {}, peerTeam: {}, out: new Map(), byId: new Map(), mirror: new Map(), arrIds: {}, tk: null, n: 0, acc: 0, seenSent: new Set(), seenT: 0, gx: {} });
 
 /* the world through another side's eyes: that side becomes 'p' (run it again to swap back) */
 function persp(S) {
@@ -7197,16 +7246,19 @@ function snapFor(S, st, slow) {
       const id = uidOf(o); let mem = st.props.get(id); if (!mem) st.props.set(id, mem = new Map());
       let out = null;
       for (const k in o) {
-        if (k === 'sel' || k[0] === '_' || k.startsWith('k_')) continue;
-        if (mem.has(k) && (SYNC_ONCE.has(k) || (SLOW_ARRS.has(n) && k === 'rot') || (!slow && SYNC_LAZY.has(k)))) continue;   // (v1.03) see SYNC_ONCE
+        if (k === 'sel' || k[0] === '_' || k.startsWith('k_') || SYNC_NEVER.has(k)) continue;
+        if (mem.has(k) && (SYNC_ONCE.has(k) || (!slow && SYNC_LAZY.has(k)))) continue;   // (v1.03) see SYNC_ONCE
         const e = encV(o[k], 1); if (e === undefined) continue;
+        if (!slow && typeof e === 'number' && SYNC_DEAD[k] && mem.has(k) && Math.abs(e - +mem.get(k)) < SYNC_DEAD[k]) continue;
         const js = JSON.stringify(e);
         if (mem.get(k) !== js) { (out ||= {})[k] = e; mem.set(k, js); }
       }
       for (const k of mem.keys()) if (!(k in o)) { (out ||= {})[k] = { $d: 1 }; mem.delete(k); }
       if (out) m.e[id] = out;
     };
-    for (const [n, arr] of Object.entries(SYNC.groups)) if (slow || !SLOW_ARRS.has(n)) arr.forEach(o => diff(o, n));
+    // (v1.05) enemy ships this player can't see (plus a 300 margin) only update on every 5th send: nothing of them is drawn
+    const sv = slow ? null : sightSources(), unseen = o => (o.team || 'p') !== 'p' && !sv.some(q => (q.x - o.x) ** 2 + (q.y - o.y) ** 2 < (q.r + 300) ** 2);
+    for (const [n, arr] of Object.entries(SYNC.groups)) if (slow || !SLOW_ARRS.has(n)) arr.forEach(o => { if (sv && SYNC_UNITS.has(n) && st.props.has(uidOf(o)) && unseen(o)) return; diff(o, n); });   // a ship seen for the first time always goes out in full
     for (const T of Object.values(TEAMS)) diff(T);
     const gx = { xps: XPS, stats: STATS };
     for (const [k, v] of Object.entries(gx)) { const js = JSON.stringify(encV(v, 1)); if (js !== st.gx[k]) { st.gx[k] = js; (m.x ||= {})[k] = JSON.parse(js); } }
@@ -7229,6 +7281,7 @@ function syncTick(dt) {
     if (peer === succ && st.hk !== hks) { st.hk = hks; m.hk = hk; }                             // ...and only they get the seat keys to do it
     st.n = (st.n || 0) + 1;
     if (ev.length) m.ev = ev;
+    if (MP.server && SYNC.n % 20 === 0) m.pg = Math.round(performance.now());   // (v1.06) server mode: a ping stamp every 2s, echoed back
     SYNC.conn.send(m, peer);
     if (SYNC.n % 100 === 0) for (const id of st.props.keys()) if (!SYNC.byId.has(id)) st.props.delete(id);   // forget the dead
   }
@@ -7254,6 +7307,8 @@ function runAs(S, sel, fn) {
 const argOk = a => a === null || typeof a === 'string' && a.length < 40 || typeof a === 'number' && isFinite(a);
 function hostHeard(d, peer) {
   if (d && d.fn === 'rejoin') { hostRejoin(d.key, peer); return; }
+  if (d && d.fn === 'pong') { const t0 = Array.isArray(d.a) ? +d.a[0] : NaN, rtt = performance.now() - t0;   // (v1.06) round trip to this player
+    if (isFinite(rtt) && rtt >= 0 && rtt < 30000) { const o = SYNC.ping[peer]; SYNC.ping[peer] = o == null ? rtt : o * 0.6 + rtt * 0.4; } return; }
   const S = SYNC.peerTeam[peer]; if (!S || !TEAMS[S] || !d || typeof d !== 'object' || !SYNC_FNS.includes(d.fn)) return;
   if (SYNC.byId.size === 0) syncGather();
   const obj = id => typeof id === 'number' ? SYNC.byId.get(id) || null : null;
@@ -7286,6 +7341,7 @@ function applySnap(m) {
     if (m.seat && typeof m.seat.key === 'string') rjSave({ code: m.seat.code, key: m.seat.key, gen: +m.seat.gen || 0, name: playerName(), at: Date.now() });
     if ('succ' in m) { SYNC.succ = m.succ; SYNC.gen = +m.gen || 0; }
     if (m.hk && m.hk.keys) SYNC.hk = m.hk;
+    if (typeof m.pg === 'number' && SYNC.conn) SYNC.conn.send({ fn: 'pong', a: [m.pg] });   // (v1.06) the server measures your ping
     if (m.ev && SYNC.started) for (const e of m.ev) syncDie(e);
     if (m.tk) syncBindTeams(m.tk, m.mc);
     if (m.a) Object.assign(SYNC.arrIds, m.a);
@@ -7381,6 +7437,9 @@ function clientSimulate(dt) {
   if (!SYNC.started) return;                           // nothing to show until the host's first update
   if (gameOver && !SYNC.rjCleared) { SYNC.rjCleared = true; rjSave(null); }   // your part is over: nothing to rejoin
   for (const a of asteroids) { a.rot += (a.spin || 0) * dt; if (a.grow < 1) a.grow = Math.min(1, a.grow + dt * 1.6); }
+  for (const o of pickups) o.rot = (o.rot || 0) + (o.spin || 0) * dt;           // (v1.05) spin is no longer sent: turn them here
+  for (const o of drifters) o.rot = (o.rot || 0) + (o.spin || 0) * dt;
+  for (const h of holes) holeSwirl(h, dt);                   // the black hole's swirl is drawn from local pixels
   for (const g of gatherers) updateGatherer(g, dt);
   for (const h of harvesters) updateHarvester(h, dt);
   for (const d of drones) updateDrone(d, dt);
@@ -7529,7 +7588,14 @@ function serverTick() {
   const end = alive <= 1 ? 20 : on === 0 ? 60 : 0;      // the match is decided, or everyone is gone (they get a minute to rejoin)
   if (!end) SYNC.endAt = 0; else if (!SYNC.endAt) SYNC.endAt = performance.now() + end * 1000;
   if (SYNC.endAt && performance.now() > SYNC.endAt) { SYNC.endAt = Infinity; try { MP.conn.leave(); } catch (e) {} setTimeout(() => location.reload(), 1500); }
-  if (SYNC.n % 10 === 0) $('srvBar').textContent = `Server · ${galaxyName(MP.code)} · ${on} player${on === 1 ? '' : 's'} connected · ${clockText(time)}${SYNC.endAt ? ' · new lobby soon' : ''}`;
+  if (SYNC.n % 10 === 0) {
+    $('srvBar').textContent = `Server · ${galaxyName(MP.code)} · ${on} player${on === 1 ? '' : 's'} connected · ${clockText(time)}${SYNC.endAt ? ' · new lobby soon' : ''}`;
+    // (v1.06) each connected player's ping, measured from the stamp the server sends every 2s
+    const rows = Object.entries(SYNC.peerTeam).filter(([p, t]) => TEAMS[t] && TEAMS[t].remote).map(([p, t]) => {
+      const T = TEAMS[t], ms = SYNC.ping[p], c = ms == null ? '#9aa3b5' : ms < 80 ? '#7dffb0' : ms < 160 ? '#ffd23f' : '#ff6a5a';
+      return `<div class="sp-row"><i style="background:${T.mini}"></i><span>${esc(T.player ? T.player.name : t)}</span><b style="color:${c}">${ms == null ? '…' : Math.round(ms) + ' ms'}</b></div>`; });
+    const el = $('srvPings'); el.hidden = !rows.length; el.innerHTML = rows.join('');
+  }
 }
 function serverBoot() {
   MP.server = true; setup.name = 'Server';
@@ -7669,7 +7735,7 @@ function syncPeers() {
     }, 3000);
   }
 }
-window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen, SFX, findResource, guideGo, openBigMap, destroyGatherer, grantSalvage: (...a) => grantSalvage(...a), rewardMult, freeGathOk, panelAct, autoResOf };
+window.__ew = { SYNC, syncTick: dt => syncTick(dt), cmdAt: (...a) => commandAt(...a), get BRAINS() { return BRAINS; }, get baseObj() { return base; }, doomFx, crush: a => crushAsteroid(a), unitsLive, makeFighter: (...a) => makeFighter(...a), destroyFighter: f => destroyFighter(f), makeBrain, addBrain: b => BRAINS.push(b), XPS, XP, xpNeed, addXP, NODE, MAX_LVL, guide, guideEnd, guideStart, holes, hirePirates, dropItem, setAim, get aiming() { return aiming; }, tut, TUTS, PIRATE_SHIP, PCL, MC, makePirate, PIRATE_K, PIRATE_CLS_K, inv, useItem, buyItem, queueOf, enqueue, queued, ITEMS, get time() { return time; }, set time(v) { time = v; }, pirateRaid, lonePirate, get loneClock() { return loneClock; }, detour, storageCap, bankPut, fill: () => { for (const t of Object.keys(TEAMS)) for (const k of ['metal', 'water', 'crystal']) TEAMS[t].resources[k] = t === 'p' ? storageCap('p') : TEAMS[t].resources[k]; recalcRes(); }, start: d => { testDiff = d || null; $('tGo').click(); }, get DIFF() { return DIFF; }, STATS, get camFollow() { return camFollow; }, followUnit, launchHarvester, harvHome, sos, spawnSOS, price, cargoCap, autoField, PIRATES, GTYPE, GHP, NODE, buyNode, setGunType, setGunArmor, repairTurret, get baseTab() { return baseTab; }, drifters, wrecks, junk, spawnDrifter, SHIP, quickSelect, deaths,  get gameOver() { return gameOver; }, buildModule, base, enemyStructAt, fighters, makeFighter, FGUN, FHULL, setFighterLevel, bullets, damage, fastForward: (sec) => { for (let k = 0; k < sec * 20; k++) { time += 0.05; simulate(0.05); } }, TEAMS, aiBase, get aiExplored() { return BRAINS[0].explored; }, own, destroyScout, scouts, makeScout, unitsUsed, unitCap, inSight, get sights() { return sights; }, makeDrone, research, checkResearch, get selBase() { return selBase; }, drones, destroyHarvester, pickups, recalcRes, commandAt, anomalies, spawnAnomaly, updateCaps, get anomalyClock() { return anomalyClock; }, harvesters, gatherers, modules, upgrades, resources, asteroids, clusters, cam, cmdHarvest, cmdMove, toScreen, SFX, findResource, guideGo, openBigMap, endBox: () => $('endBox'), destroyGatherer, grantSalvage: (...a) => grantSalvage(...a), rewardMult, freeGathOk, panelAct, autoResOf };
 })();
 </script>
 
